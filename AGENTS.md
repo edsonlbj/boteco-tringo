@@ -1,0 +1,166 @@
+# AGENTS.md
+
+Instruções para agentes de IA (e humanos) que trabalham neste repositório.
+Informação de status (fase atual, o que já foi feito) fica no `README.md` e no
+histórico do git, não aqui.
+
+## O projeto
+
+**Boteco Tringo** é um app web para sugerir receitas a partir dos
+ingredientes disponíveis:
+
+- O usuário cadastra e atualiza os ingredientes que tem na geladeira/despensa.
+- O usuário cadastra receitas com seus ingredientes.
+- O app sugere receitas que dá para fazer agora, ou que estão "quase" (falta pouco).
+
+Decisões de produto já tomadas:
+
+- **Local-first, sem login e sem backend.** Os dados ficam no aparelho do
+  usuário (IndexedDB via Dexie). Sincronização na nuvem (ex.: Supabase) é uma
+  possibilidade futura, que **não** deve ser introduzida sem pedido explícito.
+- **PWA**: instalável no celular e funcional offline. Um app nativo, se vier,
+  deve reaproveitar o mesmo código (ex.: Capacitor), não reescrevê-lo.
+- **Idioma da interface: português do Brasil.**
+
+## Quem é o usuário (importante)
+
+O dono do projeto é engenheiro de verificação de ASIC, **não é desenvolvedor
+web**, e usa este projeto para **aprender** desenvolvimento web. Por isso:
+
+1. **Comente bem o código, em português**, explicando o *porquê* e os
+   conceitos (não só o *o quê*). Os comentários fazem parte da entrega.
+2. **Explique o que foi feito** ao final de cada tarefa, de forma didática.
+3. **Inclua links de referência** para estudo (preferir documentação oficial:
+   MDN, react.dev, typescriptlang.org, vitest.dev, tailwindcss.com, vite.dev).
+4. **Analogias com verificação de hardware** ajudam: testes ≈ testbench,
+   `expect` ≈ assertion, cleanup entre testes ≈ reset do DUT, linter ≈ lint de
+   RTL, TypeScript ≈ checagem de largura/tipo de sinais, componente ≈ módulo
+   instanciado com portas (props).
+5. Quando surgir um bug ou uma armadilha durante o trabalho, aproveite como
+   lição: explique a causa e, se for relevante, registre em `docs/`.
+6. Prefira soluções simples e legíveis a soluções "espertas". Evite adicionar
+   bibliotecas sem necessidade e explique o motivo quando adicionar uma.
+
+## Stack
+
+| Área | Ferramenta |
+|---|---|
+| Interface | React + TypeScript |
+| Build / servidor dev | Vite |
+| Estilos | Tailwind CSS v4 (classes utilitárias; `@import 'tailwindcss'` em `src/index.css`) |
+| Dados locais | Dexie (IndexedDB) |
+| Testes | Vitest + jsdom + Testing Library (+ jest-dom) |
+| Lint | oxlint (`.oxlintrc.json`) |
+| PWA | vite-plugin-pwa (manifest configurado em `vite.config.ts`) |
+| Node | versão definida em `.nvmrc` |
+
+## Comandos
+
+```bash
+npm install                  # instala dependências
+npm run dev                  # servidor de desenvolvimento (http://localhost:5173)
+npm test                     # testes em modo watch
+npm run test:run             # testes uma vez
+npm run typecheck            # checagem de tipos (tsc -b)
+npm run lint                 # oxlint
+npm run build                # build de produção em dist/ (inclui typecheck)
+npm run preview              # serve dist/ (para testar PWA/offline)
+npm run generate-pwa-assets  # regera ícones PNG a partir de public/icon.svg
+```
+
+**Antes de considerar uma tarefa concluída**, rode: `npm run test:run`,
+`npm run lint` e `npm run build`. Todos devem passar.
+
+### Ambiente
+
+- O Node é instalado via **nvm** no diretório do usuário. Em shells não
+  interativos (como os usados por agentes), `node`/`npm` podem não estar no
+  PATH. Carregue o nvm antes:
+  `export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh"`.
+- `npm audit` acusa vulnerabilidades "moderate" em `workbox-build` (dependência
+  de build do vite-plugin-pwa). Isso não afeta o app final. Não rode
+  `npm audit fix --force`: ele rebaixa o vite-plugin-pwa para uma versão major
+  anterior, o que é uma mudança incompatível.
+
+## Arquitetura e organização
+
+Estrutura alvo de `src/`:
+
+```
+src/
+  domain/      # lógica pura: tipos, normalização, algoritmo de sugestão (+ testes)
+  db/          # Dexie: schema e acesso aos dados
+  features/
+    despensa/  # tela "Minha geladeira"
+    receitas/  # cadastro de receitas
+    sugestoes/ # tela de sugestões
+  components/  # componentes de UI compartilhados
+  test/        # setup dos testes
+```
+
+Princípios:
+
+- **A lógica de negócio fica em `domain/` como funções puras**, sem React e sem
+  banco, para ser fácil de testar. A UI e o `db/` dependem do `domain/`, nunca o
+  contrário.
+- Separe **dados** de **apresentação** (ex.: listas de itens em constantes, e
+  componentes que só as desenham).
+- Nomes de domínio em português (`receita`, `ingrediente`, `despensa`), já que o
+  usuário é brasileiro e o código serve para estudo. Nomes de bibliotecas e
+  APIs continuam em inglês, naturalmente.
+
+### Modelo de dados planejado
+
+```
+Ingrediente        { id, nome, nomeNormalizado, sinonimos[], basico? }
+ItemDespensa       { id, ingredienteId, quantidade?, unidade?, validade? }
+Receita            { id, nome, modoPreparo, porcoes, tempo?, tags[] }
+IngredienteReceita { receitaId, ingredienteId, quantidade?, unidade?, opcional? }
+```
+
+- **Ingrediente é uma entidade única e compartilhada**: a despensa e as
+  receitas referenciam o mesmo registro. Não compare ingredientes por texto livre.
+- **Normalização de nomes**: minúsculas, sem acentos, singular/plural
+  ("Tomates" → "tomate") e sinônimos ("aipim" = "mandioca").
+- **Ingredientes básicos** (sal, água, óleo, açúcar...) são considerados
+  sempre disponíveis por padrão.
+- **Quantidade é opcional**. O essencial é saber se o usuário tem ou não tem o
+  ingrediente.
+
+### Algoritmo de sugestão planejado
+
+Função pura (ex.: `sugerirReceitas(despensa, receitas)` em `domain/`):
+
+1. Considerar só os ingredientes obrigatórios (ignorar os opcionais e os básicos).
+2. Cobertura = ingredientes que o usuário tem ÷ total de obrigatórios.
+3. Agrupar: **"Dá para fazer agora"** (100%) e **"Falta pouco"** (falta 1–2,
+   listando quais).
+4. Ordenar por: uso de ingredientes perto do vencimento → cobertura → tempo de
+   preparo.
+
+## Convenções de teste
+
+- Arquivos de teste ficam **ao lado** do código: `Arquivo.test.ts(x)`.
+- Importe `describe`/`it`/`expect` **explicitamente** de `vitest` (não usamos
+  `globals: true`). Consequência: o `cleanup()` da Testing Library é registrado
+  manualmente em `src/test/setup.ts`. Não remova, ou os testes passam a
+  enxergar o que sobrou dos testes anteriores.
+- Na UI, consulte elementos como o usuário os vê (`getByRole`, `getByText`),
+  não por detalhes de implementação.
+- A lógica de `domain/` deve ter testes unitários abrangentes, incluindo casos
+  de borda (acentos, plural, lista vazia, receita sem ingredientes obrigatórios).
+
+## Git
+
+- Branch principal: `main`. Remoto: GitHub (`origin`).
+- Mensagens de commit em português, com um título curto e um corpo explicando o quê e o porquê.
+- Faça commit ou push só quando o usuário pedir.
+- Nunca versione `node_modules/` ou `dist/` (já estão no `.gitignore`).
+
+## Documentação
+
+- `README.md`: visão geral, comandos e roadmap/status.
+- `docs/`: guias de estudo, por exemplo `docs/fase-N.md`, explicando
+  conceitos, arquivos criados, lições aprendidas e exercícios. Ao concluir uma
+  etapa significativa, crie ou atualize o guia correspondente.
+- Arquivos JSON (`package.json`) não aceitam comentários. Explique-os em `docs/`.
