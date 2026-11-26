@@ -1,0 +1,50 @@
+# 🍲 Boteco Tringo
+
+Diga o que tem na geladeira e descubra o que cozinhar.
+
+Um app web **local-first** (seus dados ficam no seu aparelho, sem login), que
+pode ser instalado no celular como um app (PWA). Também é um projeto de
+**aprendizado** de desenvolvimento web: o código é bem comentado e há guias
+em [`docs/`](docs/).
+
+## Como rodar
+
+Pré-requisito: [Node.js](https://nodejs.org/) (versão em `.nvmrc`). Com o
+[nvm](https://github.com/nvm-sh/nvm) instalado: `nvm use`.
+
+```bash
+npm install          # baixa as dependências (cria a pasta node_modules/)
+npm run dev          # servidor de desenvolvimento em http://localhost:5173
+```
+
+## Comandos
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Servidor local com recarga automática ao salvar |
+| `npm test` | Roda os testes em modo "watch" (re-executa ao salvar) |
+| `npm run test:run` | Roda os testes uma vez (é o que um CI usaria) |
+| `npm run typecheck` | Checa os tipos do TypeScript |
+| `npm run lint` | Procura problemas comuns no código (oxlint) |
+| `npm run build` | Gera a versão de produção em `dist/` |
+| `npm run preview` | Serve a pasta `dist/` localmente (teste do PWA/offline) |
+| `npm run generate-pwa-assets` | Regera os ícones PNG a partir de `public/icon.svg` |
+
+## Stack
+
+- [React](https://react.dev/): construção da interface com componentes
+- [TypeScript](https://www.typescriptlang.org/): JavaScript com tipos
+- [Vite](https://vite.dev/): servidor de desenvolvimento e build
+- [Tailwind CSS](https://tailwindcss.com/): estilos com classes utilitárias
+- [Vitest](https://vitest.dev/) + [Testing Library](https://testing-library.com/): testes
+- [vite-plugin-pwa](https://vite-pwa-org.netlify.app/): app instalável e offline
+- [Dexie](https://dexie.org/) (a partir da Fase 1): banco de dados no navegador (IndexedDB)
+
+## Roadmap
+
+- [x] **Fase 0**: setup do projeto ([guia](docs/fase-0.md))
+- [ ] **Fase 1**: modelo de dados, normalização de nomes de ingredientes
+- [ ] **Fase 2**: tela "Minha geladeira"
+- [ ] **Fase 3**: cadastro de receitas
+- [ ] **Fase 4**: algoritmo e tela de sugestões ← MVP
+- [ ] **Fase 5**: validade, "cozinhei", backup em JSON

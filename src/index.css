@@ -1,0 +1,17 @@
+/*
+ * index.css — estilos globais
+ * ===========================
+ * Com o Tailwind CSS v4, basta esta linha para ativar o framework.
+ * Em vez de escrever CSS "na mão" (ex.: .titulo { font-size: 24px }),
+ * usamos classes utilitárias direto no JSX: <h1 className="text-2xl">.
+ *
+ * Docs do Tailwind: https://tailwindcss.com/docs/styling-with-utility-classes
+ * Básico de CSS (vale a pena entender por baixo): https://developer.mozilla.org/pt-BR/docs/Learn/CSS
+ */
+@import 'tailwindcss';
+
+/* Estilos de base aplicados à página inteira. */
+body {
+  /* Fonte padrão do sistema operacional: rápida e com cara de app nativo. */
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Ícone do Boteco Tringo: uma panela estilizada.
+       SVG é um formato de imagem vetorial descrito em XML (texto!),
+       então escala para qualquer tamanho sem perder qualidade.
+       Referência: https://developer.mozilla.org/pt-BR/docs/Web/SVG -->
+  <rect width="512" height="512" rx="96" fill="#c2410c"/>
+  <!-- vapor -->
+  <path d="M196 118c-14 22 14 36 0 58M256 102c-14 22 14 36 0 58M316 118c-14 22 14 36 0 58"
+        stroke="#fff7ed" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <!-- tampa -->
+  <rect x="120" y="214" width="272" height="30" rx="15" fill="#fff7ed"/>
+  <!-- corpo da panela -->
+  <path d="M140 258h232v96a56 56 0 0 1-56 56H196a56 56 0 0 1-56-56z" fill="#fff7ed"/>
+  <!-- alças -->
+  <rect x="88" y="276" width="64" height="26" rx="13" fill="#fff7ed"/>
+  <rect x="360" y="276" width="64" height="26" rx="13" fill="#fff7ed"/>
+</svg>

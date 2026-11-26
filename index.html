@@ -1,0 +1,28 @@
+<!doctype html>
+<!--
+  index.html — a única página HTML do app.
+  Isto é uma "SPA" (Single Page Application): o navegador carrega este HTML
+  quase vazio uma vez, e o JavaScript (React) desenha e troca o conteúdo
+  dentro da <div id="root">, sem recarregar a página.
+  Conceito: https://developer.mozilla.org/pt-BR/docs/Glossary/SPA
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Faz a página se ajustar à largura do celular (essencial para mobile). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Diga o que tem na geladeira e descubra o que cozinhar." />
+    <!-- Cor da barra de status/navegador no celular. -->
+    <meta name="theme-color" content="#c2410c" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <!-- Ícone usado quando alguém "adiciona à tela inicial" no iPhone. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <title>Boteco Tringo</title>
+  </head>
+  <body>
+    <!-- O React vai "montar" o app aqui dentro (veja src/main.tsx). -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
