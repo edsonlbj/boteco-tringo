@@ -8,12 +8,15 @@
  * dentro de outros (<Secao ... />) e passa "portas" de entrada chamadas
  * PROPS. Quando as entradas mudam, o React "re-renderiza" a saída.
  *
- * Nesta Fase 0 o App é só uma tela de boas-vindas com as seções planejadas.
- * Elas ganharão vida nas próximas fases.
+ * Na Fase 2 o App mostra a tela "Minha geladeira" (TelaGeladeira) e, abaixo,
+ * as seções que ainda vão chegar. Quando houver mais de uma tela pronta
+ * (Fase 3), entra uma navegação entre elas.
  *
  * Tutorial oficial (excelente, comece por aqui):
  *   https://react.dev/learn
  */
+
+import { TelaGeladeira } from './features/despensa/TelaGeladeira'
 
 // `type` define o FORMATO de um dado (só existe para o TypeScript; some no
 // JavaScript final). Aqui descrevemos as props que o componente Secao recebe.
@@ -27,6 +30,9 @@ type SecaoProps = {
 
 /**
  * Um cartão que descreve uma seção futura do app.
+ * Usa <h3> porque fica abaixo do título "Em breve" (<h2>): os níveis de
+ * título formam um sumário da página, como um índice de capítulos.
+ * Docs: https://developer.mozilla.org/pt-BR/docs/Web/HTML/Element/Heading_Elements
  * Repare na "desestruturação" `{ emoji, titulo, ... }`: pega cada campo do
  * objeto de props direto em uma variável.
  */
@@ -42,7 +48,7 @@ function Secao({ emoji, titulo, descricao, fase }: SecaoProps) {
           {emoji}
         </span>
         <div>
-          <h2 className="font-semibold text-stone-800">{titulo}</h2>
+          <h3 className="font-semibold text-stone-800">{titulo}</h3>
           <p className="text-sm text-stone-600">{descricao}</p>
         </div>
       </div>
@@ -55,13 +61,7 @@ function Secao({ emoji, titulo, descricao, fase }: SecaoProps) {
  * Dados das seções. Mantê-los numa lista separada da apresentação é uma boa
  * prática: para adicionar uma seção, mexemos só nos dados, não no layout.
  */
-const secoes: SecaoProps[] = [
-  {
-    emoji: '🧊',
-    titulo: 'Minha geladeira',
-    descricao: 'Cadastre e atualize os ingredientes que você tem.',
-    fase: 2,
-  },
+const secoesFuturas: SecaoProps[] = [
   {
     emoji: '📖',
     titulo: 'Receitas',
@@ -82,26 +82,36 @@ export default function App() {
     // min-h-dvh = altura mínima de 100% da tela do dispositivo.
     <div className="min-h-dvh bg-orange-50">
       {/* mx-auto + max-w-md = centraliza e limita a largura (fica bom no celular e no PC). */}
-      <main className="mx-auto max-w-md px-4 py-10">
-        <header className="mb-8 text-center">
-          <img src="/icon.svg" alt="" className="mx-auto mb-4 size-20" />
-          <h1 className="text-3xl font-bold text-stone-900">Boteco Tringo</h1>
-          <p className="mt-2 text-stone-600">
-            Diga o que tem na geladeira e descubra o que cozinhar.
-          </p>
+      <main className="mx-auto max-w-md space-y-10 px-4 py-8">
+        <header className="flex items-center gap-3">
+          <img src="/icon.svg" alt="" className="size-12" />
+          <div>
+            <h1 className="text-2xl font-bold text-stone-900">Boteco Tringo</h1>
+            <p className="text-sm text-stone-600">
+              Diga o que tem na geladeira e descubra o que cozinhar.
+            </p>
+          </div>
         </header>
 
-        <ul className="space-y-3">
-          {/*
-            .map() transforma cada item da lista em um componente.
-            A prop especial `key` ajuda o React a identificar cada item
-            quando a lista muda. Docs: https://react.dev/learn/rendering-lists
-            O `{...secao}` ("spread") passa todos os campos como props.
-          */}
-          {secoes.map((secao) => (
-            <Secao key={secao.titulo} {...secao} />
-          ))}
-        </ul>
+        {/* Componente da tela, instanciado como um módulo sem portas (sem props). */}
+        <TelaGeladeira />
+
+        <section aria-labelledby="titulo-em-breve">
+          <h2 id="titulo-em-breve" className="mb-3 text-lg font-semibold text-stone-800">
+            Em breve
+          </h2>
+          <ul className="space-y-3">
+            {/*
+              .map() transforma cada item da lista em um componente.
+              A prop especial `key` ajuda o React a identificar cada item
+              quando a lista muda. Docs: https://react.dev/learn/rendering-lists
+              O `{...secao}` ("spread") passa todos os campos como props.
+            */}
+            {secoesFuturas.map((secao) => (
+              <Secao key={secao.titulo} {...secao} />
+            ))}
+          </ul>
+        </section>
       </main>
     </div>
   )

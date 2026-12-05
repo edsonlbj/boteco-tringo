@@ -1,0 +1,82 @@
+/**
+ * Testes do acesso à despensa no banco (IndexedDB falso, ver src/test/setup.ts).
+ */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { db } from './db'
+import { adicionarNaDespensa, listarDespensa, removerDaDespensa } from './despensa'
+
+// Reset do "DUT" (o banco) antes de cada teste.
+beforeEach(async () => {
+  await Promise.all(db.tables.map((tabela) => tabela.clear()))
+})
+
+describe('adicionarNaDespensa', () => {
+  it('cria o ingrediente e o coloca na despensa', async () => {
+    const resultado = await adicionarNaDespensa('Tomates')
+
+    expect(resultado.jaEstava).toBe(false)
+    expect(resultado.ingrediente.nomeNormalizado).toBe('tomate')
+    expect(await db.despensa.count()).toBe(1)
+  })
+
+  it('não duplica quando o ingrediente já está na despensa', async () => {
+    await adicionarNaDespensa('tomate')
+    const segunda = await adicionarNaDespensa('TOMATES')
+
+    expect(segunda.jaEstava).toBe(true)
+    expect(await db.despensa.count()).toBe(1)
+  })
+
+  it('reconhece sinônimos como o mesmo item', async () => {
+    await adicionarNaDespensa('Mandioca')
+    const resultado = await adicionarNaDespensa('Aipim')
+
+    expect(resultado.jaEstava).toBe(true)
+    expect(resultado.ingrediente.nome).toBe('Mandioca')
+  })
+
+  it('reaproveita um ingrediente que já existia fora da despensa', async () => {
+    // Ex.: o ingrediente foi criado por uma receita, mas não está na geladeira.
+    const id = await db.ingredientes.add({ nome: 'Ovo', nomeNormalizado: 'ovo', sinonimos: [] })
+
+    const resultado = await adicionarNaDespensa('ovos')
+
+    expect(resultado.ingrediente.id).toBe(id)
+    expect(await db.ingredientes.count()).toBe(1)
+  })
+
+  it('recusa nome sem letras nem números, sem gravar nada', async () => {
+    await expect(adicionarNaDespensa('  ')).rejects.toThrow('Nome de ingrediente inválido')
+    expect(await db.despensa.count()).toBe(0)
+  })
+})
+
+describe('removerDaDespensa', () => {
+  it('tira o item da despensa, mas mantém o ingrediente', async () => {
+    await adicionarNaDespensa('cebola')
+    const [{ item }] = await listarDespensa()
+
+    await removerDaDespensa(item.id)
+
+    expect(await db.despensa.count()).toBe(0)
+    expect(await db.ingredientes.count()).toBe(1)
+  })
+})
+
+describe('listarDespensa', () => {
+  it('devolve lista vazia quando a despensa está vazia', async () => {
+    expect(await listarDespensa()).toEqual([])
+  })
+
+  it('junta cada item com o seu ingrediente, em ordem alfabética (pt-BR)', async () => {
+    await adicionarNaDespensa('Tomate')
+    await adicionarNaDespensa('Açúcar')
+    await adicionarNaDespensa('banana')
+    await adicionarNaDespensa('Zucchini')
+
+    const nomes = (await listarDespensa()).map(({ ingrediente }) => ingrediente.nome)
+
+    // "Açúcar" fica no "A", e "banana" (minúscula) no "B".
+    expect(nomes).toEqual(['Açúcar', 'banana', 'Tomate', 'Zucchini'])
+  })
+})

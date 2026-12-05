@@ -44,7 +44,7 @@ npm run dev          # servidor de desenvolvimento em http://localhost:5173
 
 - [x] **Fase 0**: setup do projeto ([guia](docs/fase-0.md))
 - [x] **Fase 1**: modelo de dados, normalização de nomes de ingredientes ([guia](docs/fase-1.md))
-- [ ] **Fase 2**: tela "Minha geladeira"
+- [x] **Fase 2**: tela "Minha geladeira" ([guia](docs/fase-2.md))
 - [ ] **Fase 3**: cadastro de receitas
 - [ ] **Fase 4**: algoritmo e tela de sugestões ← MVP
 - [ ] **Fase 5**: validade, "cozinhei", backup em JSON
