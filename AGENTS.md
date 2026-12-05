@@ -153,8 +153,18 @@ Função pura (ex.: `sugerirReceitas(despensa, receitas)` em `domain/`):
 ## Git
 
 - Branch principal: `main`. Remoto: GitHub (`origin`).
+- **Toda atividade nova começa em um branch próprio**, criado a partir da
+  `main` atualizada. "Atividade nova" = implementação de uma feature ou uma
+  nova fase do projeto. Não desenvolva direto na `main`.
+  - Nomes sugeridos: `feature/<descricao-curta>` (ex.: `feature/tela-despensa`)
+    ou `fase-N/<descricao-curta>` (ex.: `fase-1/modelo-de-dados`).
+- **Ao concluir a atividade, abra uma Pull Request** do branch para a `main`
+  (ex.: `gh pr create`), depois que `npm run test:run`, `npm run lint` e
+  `npm run build` passarem. A descrição da PR deve resumir o que foi feito, o
+  porquê e como testar. Não faça o merge da PR: quem revisa e aprova é o usuário.
 - Mensagens de commit em português, com um título curto e um corpo explicando o quê e o porquê.
-- Faça commit ou push só quando o usuário pedir.
+- Fora do fluxo acima (branch → PR ao fim da atividade), faça commit ou push
+  só quando o usuário pedir.
 - Nunca versione `node_modules/` ou `dist/` (já estão no `.gitignore`).
 
 ## Documentação
