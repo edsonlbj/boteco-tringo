@@ -24,26 +24,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { adicionarNaDespensa, listarDespensa, removerDaDespensa } from '../../db/despensa'
 import type { Id } from '../../domain/tipos'
+import { AreaDeAviso, type Aviso } from '../../components/Aviso'
 import { FormularioAdicionar } from './FormularioAdicionar'
-
-/** Mensagem de retorno mostrada depois de uma ação do usuário. */
-type Aviso = {
-  tipo: 'sucesso' | 'info' | 'erro'
-  texto: string
-}
-
-/**
- * Cores de cada tipo de aviso. Um objeto "tipo → classes" (dados) evita um
- * if/else no meio do JSX (apresentação).
- * `Record<K, V>`: objeto cujas chaves são K e valores são V. O TypeScript
- * reclama se faltar algum tipo de aviso aqui.
- * Docs: https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type
- */
-const CORES_DO_AVISO: Record<Aviso['tipo'], string> = {
-  sucesso: 'bg-green-50 text-green-800 ring-green-200',
-  info: 'bg-sky-50 text-sky-800 ring-sky-200',
-  erro: 'bg-red-50 text-red-800 ring-red-200',
-}
 
 export function TelaGeladeira() {
   const itens = useLiveQuery(listarDespensa)
@@ -83,20 +65,8 @@ export function TelaGeladeira() {
 
       <FormularioAdicionar onAdicionar={adicionar} />
 
-      {/*
-        `role="status"` cria uma "live region": leitores de tela anunciam o
-        texto quando ele muda, sem o usuário precisar navegar até ele.
-        Docs: https://developer.mozilla.org/pt-BR/docs/Web/Accessibility/ARIA/Roles/status_role
-        A região existe sempre (mesmo vazia) para o anúncio funcionar.
-        `{aviso && ...}`: só desenha o <p> se houver aviso.
-      */}
-      <div role="status">
-        {aviso && (
-          <p className={`rounded-xl px-3 py-2 text-sm ring-1 ${CORES_DO_AVISO[aviso.tipo]}`}>
-            {aviso.texto}
-          </p>
-        )}
-      </div>
+      {/* Área de avisos, compartilhada com a tela de receitas (components/Aviso.tsx). */}
+      <AreaDeAviso aviso={aviso} />
 
       {/*
         Três situações possíveis, escolhidas com o operador ternário

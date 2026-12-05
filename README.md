@@ -51,6 +51,6 @@ aba **Checks** da PR. Detalhes em [`docs/ci.md`](docs/ci.md).
 - [x] **Fase 0**: setup do projeto ([guia](docs/fase-0.md))
 - [x] **Fase 1**: modelo de dados, normalização de nomes de ingredientes ([guia](docs/fase-1.md))
 - [x] **Fase 2**: tela "Minha geladeira" ([guia](docs/fase-2.md))
-- [ ] **Fase 3**: cadastro de receitas
+- [x] **Fase 3**: cadastro de receitas ([guia](docs/fase-3.md))
 - [ ] **Fase 4**: algoritmo e tela de sugestões ← MVP
 - [ ] **Fase 5**: validade, "cozinhei", backup em JSON

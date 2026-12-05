@@ -38,6 +38,16 @@ export async function buscarIngrediente(nome: string): Promise<Ingrediente | und
 }
 
 /**
+ * Lista todos os ingredientes conhecidos, em ordem alfabética (pt-BR).
+ * Usado para SUGERIR nomes no formulário de receita (autocompletar), o que
+ * ajuda o usuário a reaproveitar o ingrediente que já existe.
+ */
+export async function listarIngredientes(): Promise<Ingrediente[]> {
+  const todos = await db.ingredientes.toArray()
+  return todos.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }))
+}
+
+/**
  * Devolve o ingrediente com este nome, criando-o se ainda não existir.
  * É a porta de entrada para cadastrar ingredientes: a despensa e as receitas
  * devem sempre passar por aqui, para que ambas apontem para o MESMO registro.
