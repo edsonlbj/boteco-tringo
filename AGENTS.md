@@ -53,6 +53,7 @@ web**, e usa este projeto para **aprender** desenvolvimento web. Por isso:
 | Lint | oxlint (`.oxlintrc.json`) |
 | PWA | vite-plugin-pwa (manifest configurado em `vite.config.ts`) |
 | Node | versão definida em `.nvmrc` |
+| CI | GitHub Actions (`.github/workflows/ci.yml`) |
 
 ## Comandos
 
@@ -163,6 +164,18 @@ Função pura (ex.: `sugerirReceitas(despensa, receitas)` em `domain/`):
   `npm run build` passarem. A descrição da PR deve resumir o que foi feito, o
   porquê e como testar. Não faça o merge da PR: quem revisa e aprova é o usuário.
 - Mensagens de commit em português, com um título curto e um corpo explicando o quê e o porquê.
+- **CI (GitHub Actions)**: o workflow `.github/workflows/ci.yml` roda
+  `npm ci`, `npm run lint`, `npm run test:run` e `npm run build` em toda PR
+  para a `main` e em todo push na `main`. O resultado aparece na aba "Checks"
+  da PR. Guia: `docs/ci.md`.
+  - O CI **não substitui** rodar os comandos localmente antes da PR.
+  - Depois de abrir a PR, acompanhe o check (`gh pr checks --watch`). Se
+    falhar, leia o log (`gh run view --log-failed`), corrija no mesmo branch e
+    faça push. Não considere a atividade concluída com o check vermelho.
+  - Se um passo for adicionado ou alterado nos comandos obrigatórios acima,
+    atualize o `ci.yml` (e o `docs/ci.md`) para continuarem iguais.
+  - Ao mexer no `package.json`, commite o `package-lock.json` junto: o `npm ci`
+    falha se os dois estiverem dessincronizados.
 - Fora do fluxo acima (branch → PR ao fim da atividade), faça commit ou push
   só quando o usuário pedir.
 - Nunca versione `node_modules/` ou `dist/` (já estão no `.gitignore`).
@@ -172,5 +185,6 @@ Função pura (ex.: `sugerirReceitas(despensa, receitas)` em `domain/`):
 - `README.md`: visão geral, comandos e roadmap/status.
 - `docs/`: guias de estudo, por exemplo `docs/fase-N.md`, explicando
   conceitos, arquivos criados, lições aprendidas e exercícios. Ao concluir uma
-  etapa significativa, crie ou atualize o guia correspondente.
+  etapa significativa, crie ou atualize o guia correspondente. Guias de temas
+  transversais (que não são uma fase) usam o nome do tema, ex.: `docs/ci.md`.
 - Arquivos JSON (`package.json`) não aceitam comentários. Explique-os em `docs/`.
