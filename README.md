@@ -38,12 +38,12 @@ npm run dev          # servidor de desenvolvimento em http://localhost:5173
 - [Tailwind CSS](https://tailwindcss.com/): estilos com classes utilitárias
 - [Vitest](https://vitest.dev/) + [Testing Library](https://testing-library.com/): testes
 - [vite-plugin-pwa](https://vite-pwa-org.netlify.app/): app instalável e offline
-- [Dexie](https://dexie.org/) (a partir da Fase 1): banco de dados no navegador (IndexedDB)
+- [Dexie](https://dexie.org/): banco de dados no navegador (IndexedDB)
 
 ## Roadmap
 
 - [x] **Fase 0**: setup do projeto ([guia](docs/fase-0.md))
-- [ ] **Fase 1**: modelo de dados, normalização de nomes de ingredientes
+- [x] **Fase 1**: modelo de dados, normalização de nomes de ingredientes ([guia](docs/fase-1.md))
 - [ ] **Fase 2**: tela "Minha geladeira"
 - [ ] **Fase 3**: cadastro de receitas
 - [ ] **Fase 4**: algoritmo e tela de sugestões ← MVP
