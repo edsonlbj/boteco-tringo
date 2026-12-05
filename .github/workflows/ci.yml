@@ -1,0 +1,94 @@
+# =============================================================================
+# CI (Integração Contínua) do Boteco Tringo
+# =============================================================================
+# Este arquivo é um "workflow" do GitHub Actions. O GitHub lê todo arquivo
+# .yml dentro de .github/workflows/ e executa os passos descritos aqui numa
+# máquina virtual limpa, sempre que acontece um dos eventos listados em `on:`.
+#
+# Analogia com verificação de hardware: é a "regressão automática". A cada
+# mudança proposta, uma máquina da "farm" roda lint + testbenches + build e
+# publica o resultado (✅/❌) na aba "Checks" da Pull Request.
+#
+# Os passos aqui são os mesmos que o AGENTS.md manda rodar à mão antes de
+# abrir uma PR: `npm run lint`, `npm run test:run` e `npm run build`.
+#
+# Guia completo, linha a linha: docs/ci.md
+# Referência da sintaxe:
+#   https://docs.github.com/pt/actions/writing-workflows/workflow-syntax-for-github-actions
+# =============================================================================
+
+# Nome que aparece na aba "Actions" e na lista de checks da PR.
+name: CI
+
+# QUANDO rodar (os "gatilhos"):
+on:
+  # Em toda PR cujo destino é a main (ao abrir e a cada novo push no branch).
+  pull_request:
+    branches: [main]
+  # Em todo push na main (ex.: quando você faz o merge de uma PR). Garante que
+  # a main, depois do merge, continua passando.
+  push:
+    branches: [main]
+  # Permite disparar à mão pela aba "Actions" do GitHub (botão "Run workflow").
+  workflow_dispatch:
+
+# Princípio do menor privilégio: este workflow só precisa LER o código.
+# Sem isso, o token automático do GitHub poderia ter permissões de escrita.
+permissions:
+  contents: read
+
+# Se você fizer dois pushes seguidos no mesmo branch, a execução antiga é
+# cancelada: só interessa o resultado do código mais recente. Economiza tempo.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Um "job" é um conjunto de passos que roda numa mesma máquina. Temos um só.
+  # O id `verificar` e o `name` abaixo aparecem na aba Checks.
+  verificar:
+    name: Lint, testes e build
+    # A máquina virtual: Ubuntu mantido pelo GitHub, criada do zero a cada vez
+    # (como dar reset no DUT antes de cada teste: nada sobra da execução anterior).
+    runs-on: ubuntu-latest
+    # Trava de segurança: se algo travar, o job é morto após 15 minutos.
+    timeout-minutes: 15
+
+    steps:
+      # 1. Baixa o código do repositório para a máquina virtual.
+      #    `uses:` chama uma "action" pronta, publicada por outra pessoa/empresa
+      #    (aqui, pelo próprio GitHub). `@v7` fixa a versão major da action.
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      # 2. Instala o Node.js na versão definida em .nvmrc, a mesma que usamos
+      #    localmente com o nvm (assim CI e máquina local não divergem).
+      #    `cache: npm` guarda os pacotes baixados entre execuções, para o
+      #    `npm ci` seguinte ficar mais rápido.
+      - name: Instalar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # 3. Instala as dependências. `npm ci` (de "clean install") é a versão do
+      #    `npm install` feita para CI: instala EXATAMENTE as versões do
+      #    package-lock.json e falha se ele estiver dessincronizado do
+      #    package.json, em vez de "consertar" o lock silenciosamente.
+      #    `run:` executa um comando de shell, como no seu terminal.
+      - name: Instalar dependências
+        run: npm ci
+
+      # 4. Lint (oxlint): o "lint de RTL" do projeto. É o passo mais rápido,
+      #    então vem primeiro: se falhar, nem gastamos tempo com o resto.
+      - name: Lint
+        run: npm run lint
+
+      # 5. Testes (Vitest), uma vez só (sem modo watch, que nunca terminaria).
+      - name: Testes
+        run: npm run test:run
+
+      # 6. Build de produção. O script `build` roda `tsc -b` (checagem de tipos)
+      #    antes do `vite build`, então este passo também cobre o typecheck.
+      - name: Build
+        run: npm run build

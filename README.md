@@ -30,6 +30,12 @@ npm run dev          # servidor de desenvolvimento em http://localhost:5173
 | `npm run preview` | Serve a pasta `dist/` localmente (teste do PWA/offline) |
 | `npm run generate-pwa-assets` | Regera os ícones PNG a partir de `public/icon.svg` |
 
+## Integração contínua (CI)
+
+Toda Pull Request para a `main` passa automaticamente por lint, testes e build
+no [GitHub Actions](https://docs.github.com/pt/actions). O resultado aparece na
+aba **Checks** da PR. Detalhes em [`docs/ci.md`](docs/ci.md).
+
 ## Stack
 
 - [React](https://react.dev/): construção da interface com componentes
