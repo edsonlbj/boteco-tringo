@@ -12,9 +12,10 @@
  * A Testing Library incentiva testar o que o USUÁRIO vê (textos, botões,
  * papéis de acessibilidade), e não detalhes internos de implementação.
  *
- * Os detalhes da tela da geladeira são testados em
- * features/despensa/TelaGeladeira.test.tsx. Aqui só conferimos que o App
- * monta as peças certas (um teste de "integração" do topo).
+ * Os detalhes de cada tela são testados nos arquivos TelaGeladeira.test.tsx
+ * e TelaReceitas.test.tsx, dentro de features/.
+ * Aqui só conferimos que o App monta as peças certas e que a navegação
+ * entre as telas funciona (um teste de "integração" do topo).
  *
  * Docs:
  *   Vitest:          https://vitest.dev/guide/
@@ -22,6 +23,7 @@
  *   Queries (getBy…): https://testing-library.com/docs/queries/about
  */
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import App from './App'
 
@@ -48,11 +50,27 @@ describe('App', () => {
     await screen.findByText(/Sua geladeira está vazia/)
   })
 
+  it('troca entre as telas pela navegação', async () => {
+    const usuario = userEvent.setup()
+    render(<App />)
+    await screen.findByText(/Sua geladeira está vazia/)
+
+    // A tela atual é marcada com aria-current="page".
+    expect(screen.getByRole('button', { name: 'Geladeira' })).toHaveAttribute('aria-current', 'page')
+
+    await usuario.click(screen.getByRole('button', { name: 'Receitas' }))
+
+    expect(screen.getByRole('heading', { name: /Receitas/ })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /Minha geladeira/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Receitas' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('button', { name: 'Geladeira' })).not.toHaveAttribute('aria-current')
+    await screen.findByText(/Nenhuma receita ainda/)
+  })
+
   it('lista as seções que ainda vão chegar', async () => {
     render(<App />)
 
     expect(screen.getByRole('heading', { name: 'Em breve' })).toBeInTheDocument()
-    expect(screen.getByText('Receitas')).toBeInTheDocument()
     expect(screen.getByText('Sugestões')).toBeInTheDocument()
     await screen.findByText(/Sua geladeira está vazia/)
   })

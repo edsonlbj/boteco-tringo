@@ -99,4 +99,13 @@ export type IngredienteReceita = {
   unidade?: string
   /** Ingrediente opcional não conta para "dá para fazer" (ex.: "salsinha a gosto"). */
   opcional?: boolean
+  /**
+   * Posição do ingrediente na lista da receita (0, 1, 2...), para mostrar na
+   * mesma ordem em que o usuário escreveu. Sem isso, a ordem viria da chave
+   * do banco ([receitaId+ingredienteId]), ou seja, a ordem de CRIAÇÃO dos
+   * ingredientes, e não a da receita.
+   * Adicionado na Fase 3. Como não é um índice, o schema do banco não muda
+   * (veja o comentário em db/db.ts).
+   */
+  ordem?: number
 }

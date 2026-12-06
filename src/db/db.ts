@@ -60,6 +60,10 @@ export const db = new Dexie('boteco-tringo') as Dexie & {
  * Campos que não aparecem aqui (ex.: `basico`, `modoPreparo`) são gravados
  * normalmente, só não servem para `where()`. Observação: o IndexedDB nem
  * permite indexar booleanos, então `basico` ficaria de fora de qualquer jeito.
+ *
+ * Consequência prática: acrescentar um campo NÃO indexado a um tipo (como o
+ * `ordem` de IngredienteReceita, na Fase 3) não exige versão nova do schema.
+ * Só é preciso `db.version(2)` ao criar/remover tabelas ou índices.
  */
 db.version(1).stores({
   // Chave normalizada única: impede ingredientes duplicados ("Tomate" e

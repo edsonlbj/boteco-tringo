@@ -8,15 +8,43 @@
  * dentro de outros (<Secao ... />) e passa "portas" de entrada chamadas
  * PROPS. Quando as entradas mudam, o React "re-renderiza" a saída.
  *
- * Na Fase 2 o App mostra a tela "Minha geladeira" (TelaGeladeira) e, abaixo,
- * as seções que ainda vão chegar. Quando houver mais de uma tela pronta
- * (Fase 3), entra uma navegação entre elas.
+ * Desde a Fase 3 o App tem duas telas prontas, "Geladeira" e "Receitas", e
+ * uma barra de navegação para alternar entre elas. Abaixo, a seção "Em
+ * breve" mostra o que ainda vai chegar.
+ *
+ * NAVEGAÇÃO SEM BIBLIOTECA: apps maiores usam um "roteador" (ex.: React
+ * Router), que liga cada tela a um endereço (/receitas) e faz o botão
+ * "voltar" do navegador funcionar. Com só duas telas, um `useState` com a
+ * tela atual resolve, e evitamos uma dependência. Se o app crescer, trocar
+ * por um roteador é uma mudança localizada aqui.
  *
  * Tutorial oficial (excelente, comece por aqui):
  *   https://react.dev/learn
  */
 
+import { useState } from 'react'
 import { TelaGeladeira } from './features/despensa/TelaGeladeira'
+import { TelaReceitas } from './features/receitas/TelaReceitas'
+
+/**
+ * As telas do app, como DADOS: para criar uma tela nova, acrescente uma
+ * linha aqui e escolha o componente dela lá embaixo, no JSX do App.
+ * `as const` congela a lista e faz o TypeScript guardar os valores exatos
+ * ('geladeira', 'receitas') em vez de só "string".
+ * Docs: https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-4.html#const-assertions
+ */
+const TELAS = [
+  { id: 'geladeira', emoji: '🧊', rotulo: 'Geladeira' },
+  { id: 'receitas', emoji: '📖', rotulo: 'Receitas' },
+] as const
+
+/**
+ * O tipo "um dos ids da lista acima": 'geladeira' | 'receitas'.
+ * `(typeof TELAS)[number]` = o tipo de um item qualquer da lista; `['id']`
+ * pega o tipo do campo id. Se uma tela for acrescentada em TELAS, este tipo
+ * se atualiza sozinho.
+ */
+type IdTela = (typeof TELAS)[number]['id']
 
 // `type` define o FORMATO de um dado (só existe para o TypeScript; some no
 // JavaScript final). Aqui descrevemos as props que o componente Secao recebe.
@@ -63,12 +91,6 @@ function Secao({ emoji, titulo, descricao, fase }: SecaoProps) {
  */
 const secoesFuturas: SecaoProps[] = [
   {
-    emoji: '📖',
-    titulo: 'Receitas',
-    descricao: 'Guarde suas receitas e os ingredientes de cada uma.',
-    fase: 3,
-  },
-  {
     emoji: '✨',
     titulo: 'Sugestões',
     descricao: 'Descubra o que dá para cozinhar agora (ou quase).',
@@ -78,6 +100,9 @@ const secoesFuturas: SecaoProps[] = [
 
 // `export default` permite que outros arquivos façam `import App from './App'`.
 export default function App() {
+  // Qual tela está aberta. Começa na geladeira.
+  const [tela, setTela] = useState<IdTela>('geladeira')
+
   return (
     // min-h-dvh = altura mínima de 100% da tela do dispositivo.
     <div className="min-h-dvh bg-orange-50">
@@ -93,8 +118,38 @@ export default function App() {
           </div>
         </header>
 
-        {/* Componente da tela, instanciado como um módulo sem portas (sem props). */}
-        <TelaGeladeira />
+        {/*
+          <nav>: uma região de navegação. Cada botão troca a tela.
+          `aria-current="page"` marca o botão da tela atual: leitores de tela
+          anunciam "página atual", e usamos o mesmo atributo no CSS
+          (`aria-[current=page]:...`, uma variante do Tailwind) para destacá-lo.
+          Docs: https://developer.mozilla.org/pt-BR/docs/Web/Accessibility/ARIA/Attributes/aria-current
+                https://tailwindcss.com/docs/hover-focus-and-other-states#aria-states
+        */}
+        <nav aria-label="Telas do app">
+          <ul className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-orange-100">
+            {TELAS.map(({ id, emoji, rotulo }) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  onClick={() => setTela(id)}
+                  // `undefined` = o atributo nem aparece no HTML.
+                  aria-current={tela === id ? 'page' : undefined}
+                  className="w-full rounded-xl px-3 py-2 font-medium text-stone-700 hover:bg-orange-50 aria-[current=page]:bg-orange-700 aria-[current=page]:text-white"
+                >
+                  <span aria-hidden="true">{emoji}</span> {rotulo}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/*
+          Só a tela escolhida é desenhada. Trocar de tela DESMONTA a outra:
+          o estado dela (ex.: um formulário pela metade) se perde, mas os
+          dados já salvos estão no banco e voltam ao abrir a tela de novo.
+        */}
+        {tela === 'geladeira' ? <TelaGeladeira /> : <TelaReceitas />}
 
         <section aria-labelledby="titulo-em-breve">
           <h2 id="titulo-em-breve" className="mb-3 text-lg font-semibold text-stone-800">
