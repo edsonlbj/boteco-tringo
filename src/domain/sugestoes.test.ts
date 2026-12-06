@@ -10,10 +10,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   compararSugestoes,
-  paraDataISO,
-  somarDias,
   sugerirReceitas,
-  venceEmBreve,
   type ReceitaParaSugestao,
 } from './sugestoes'
 import type { Ingrediente, ItemDespensa } from './tipos'
@@ -77,47 +74,6 @@ function naDespensa(...ingredientes: Ingrediente[]): ItemDespensa[] {
 function nomes(sugestoes: { receita: ReceitaParaSugestao }[]): string[] {
   return sugestoes.map((s) => s.receita.receita.nome)
 }
-
-// ---------------------------------------------------------------------------
-// Datas
-// ---------------------------------------------------------------------------
-
-describe('paraDataISO', () => {
-  it('usa o dia LOCAL, com zeros à esquerda', () => {
-    // new Date(ano, mês, dia, hora) usa o fuso local; o mês começa em 0.
-    expect(paraDataISO(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05')
-    expect(paraDataISO(new Date(2026, 11, 31, 0, 0))).toBe('2026-12-31')
-  })
-})
-
-describe('somarDias', () => {
-  it('soma dentro do mês', () => {
-    expect(somarDias('2026-12-06', 3)).toBe('2026-12-09')
-  })
-
-  it('vira o mês e o ano', () => {
-    expect(somarDias('2026-12-30', 3)).toBe('2027-01-02')
-    expect(somarDias('2028-02-28', 1)).toBe('2028-02-29') // ano bissexto
-  })
-
-  it('aceita zero e números negativos', () => {
-    expect(somarDias('2026-12-06', 0)).toBe('2026-12-06')
-    expect(somarDias('2026-03-01', -1)).toBe('2026-02-28')
-  })
-})
-
-describe('venceEmBreve', () => {
-  it('considera de hoje até 3 dias à frente', () => {
-    expect(venceEmBreve('2026-12-06', HOJE)).toBe(true)
-    expect(venceEmBreve('2026-12-09', HOJE)).toBe(true)
-  })
-
-  it('ignora validade distante, já vencida ou não informada', () => {
-    expect(venceEmBreve('2026-12-10', HOJE)).toBe(false)
-    expect(venceEmBreve('2026-12-05', HOJE)).toBe(false)
-    expect(venceEmBreve(undefined, HOJE)).toBe(false)
-  })
-})
 
 // ---------------------------------------------------------------------------
 // O algoritmo
@@ -200,6 +156,25 @@ describe('sugerirReceitas: agrupamento', () => {
     const { agora } = sugerirReceitas(naDespensa(ovo, queijo, tomate, leite), [omelete], HOJE)
 
     expect(nomes(agora)).toEqual(['Omelete'])
+  })
+})
+
+describe('sugerirReceitas: naGeladeira (para o "Cozinhei!")', () => {
+  it('lista o que a receita usa e está na despensa, inclusive opcionais, sem básicos', () => {
+    const omelete = receita('Omelete', [ovo, queijo, sal, opc(cebolinha)])
+
+    const { agora } = sugerirReceitas(naDespensa(ovo, queijo, cebolinha, sal, tomate), [omelete], HOJE)
+
+    // Nem o sal (básico) nem o tomate (fora da receita) entram.
+    expect(agora[0].naGeladeira).toEqual([ovo, queijo, cebolinha])
+  })
+
+  it('não inclui o que falta', () => {
+    const bolo = receita('Bolo', [ovo, leite])
+
+    const { faltaPouco } = sugerirReceitas(naDespensa(ovo), [bolo], HOJE)
+
+    expect(faltaPouco[0].naGeladeira).toEqual([ovo])
   })
 })
 

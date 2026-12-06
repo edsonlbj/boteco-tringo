@@ -17,10 +17,11 @@
  *   - `within(elemento)`: restringe a busca a um pedaço da tela.
  *     Docs: https://testing-library.com/docs/dom-testing-library/api-within
  */
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../db/db'
+import { adicionarNaDespensa, definirValidade, listarDespensa } from '../../db/despensa'
 import { TelaGeladeira } from './TelaGeladeira'
 
 beforeEach(async () => {
@@ -145,5 +146,73 @@ describe('TelaGeladeira', () => {
     render(<TelaGeladeira />)
 
     expect(await screen.findByRole('button', { name: 'Remover Leite' })).toBeInTheDocument()
+  })
+})
+
+describe('TelaGeladeira: validade (Fase 5)', () => {
+  /**
+   * RELÓGIO FALSO: a tela lê "hoje" com `new Date()`. Para o teste não
+   * depender do dia em que roda, congelamos a data em 6/12/2026.
+   * `toFake: ['Date']` troca SÓ o Date; setTimeout e cia. continuam reais,
+   * senão as esperas do banco e do `findBy` travariam.
+   * Analogia: forçar o valor de um contador de tempo real no testbench.
+   * Docs: https://vitest.dev/api/vi.html#vi-usefaketimers
+   */
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 6, 12, 0)) // meio-dia, horário local
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  /** Põe um item na geladeira com a validade dada, direto pelo banco. */
+  async function itemComValidade(nome: string, validade: string) {
+    await adicionarNaDespensa(nome)
+    const item = (await listarDespensa()).find(({ ingrediente }) => ingrediente.nome === nome)
+    await definirValidade(item!.item.id, validade)
+  }
+
+  it('mostra um selo conforme a validade', async () => {
+    await itemComValidade('Leite', '2026-12-07')
+    await itemComValidade('Iogurte', '2026-12-04')
+    await itemComValidade('Queijo', '2026-12-25')
+
+    render(<TelaGeladeira />)
+
+    expect(await screen.findByText('vence amanhã')).toBeInTheDocument()
+    expect(screen.getByText('venceu há 2 dias')).toBeInTheDocument()
+    expect(screen.getByText('vence em 25/12/2026')).toBeInTheDocument()
+  })
+
+  it('grava a validade digitada e a apaga quando o campo é limpo', async () => {
+    render(<TelaGeladeira />)
+    await act(() => adicionarNaDespensa('Leite'))
+    const campo = await screen.findByLabelText('Validade de Leite')
+    expect(campo).toHaveValue('')
+
+    // `fireEvent.change` dispara a mudança de uma vez: o jeito mais confiável
+    // de preencher um <input type="date"> no jsdom, que não tem o seletor de
+    // data de verdade.
+    // Docs: https://testing-library.com/docs/dom-testing-library/api-events#fireevent
+    fireEvent.change(campo, { target: { value: '2026-12-06' } })
+
+    expect(await screen.findByText('vence hoje')).toBeInTheDocument()
+    expect(campo).toHaveValue('2026-12-06')
+    expect((await db.despensa.toArray())[0].validade).toBe('2026-12-06')
+
+    fireEvent.change(campo, { target: { value: '' } })
+
+    await waitFor(() => expect(screen.queryByText('vence hoje')).not.toBeInTheDocument())
+    expect((await db.despensa.toArray())[0].validade).toBeUndefined()
+  })
+
+  it('ingrediente básico não tem campo de validade', async () => {
+    await adicionarNaDespensa('Sal')
+
+    render(<TelaGeladeira />)
+
+    await screen.findByRole('button', { name: 'Remover Sal' })
+    expect(screen.queryByLabelText('Validade de Sal')).not.toBeInTheDocument()
   })
 })

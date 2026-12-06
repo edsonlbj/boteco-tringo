@@ -8,13 +8,14 @@
  * dentro de outros (<Secao ... />) e passa "portas" de entrada chamadas
  * PROPS. Quando as entradas mudam, o React "re-renderiza" a saída.
  *
- * O App tem três telas, "Geladeira", "Receitas" (Fase 3) e "Sugestões"
- * (Fase 4), e uma barra de navegação para alternar entre elas. Abaixo, a
- * seção "Em breve" mostra o que ainda vai chegar.
+ * O App tem quatro telas, "Geladeira", "Receitas" (Fase 3), "Sugestões"
+ * (Fase 4) e "Backup" (Fase 5), e uma barra de navegação para alternar
+ * entre elas. (Até a Fase 4 havia também uma seção "Em breve" com o que
+ * faltava; com a Fase 5, tudo o que ela listava chegou, e ela saiu.)
  *
  * NAVEGAÇÃO SEM BIBLIOTECA: apps maiores usam um "roteador" (ex.: React
  * Router), que liga cada tela a um endereço (/receitas) e faz o botão
- * "voltar" do navegador funcionar. Com só três telas, um `useState` com a
+ * "voltar" do navegador funcionar. Com só quatro telas, um `useState` com a
  * tela atual resolve, e evitamos uma dependência. Se o app crescer, trocar
  * por um roteador é uma mudança localizada aqui.
  *
@@ -23,6 +24,7 @@
  */
 
 import { useState, type ComponentType } from 'react'
+import { TelaBackup } from './features/backup/TelaBackup'
 import { TelaGeladeira } from './features/despensa/TelaGeladeira'
 import { TelaReceitas } from './features/receitas/TelaReceitas'
 import { TelaSugestoes } from './features/sugestoes/TelaSugestoes'
@@ -38,10 +40,11 @@ const TELAS = [
   { id: 'geladeira', emoji: '🧊', rotulo: 'Geladeira' },
   { id: 'receitas', emoji: '📖', rotulo: 'Receitas' },
   { id: 'sugestoes', emoji: '✨', rotulo: 'Sugestões' },
+  { id: 'backup', emoji: '💾', rotulo: 'Backup' },
 ] as const
 
 /**
- * O tipo "um dos ids da lista acima": 'geladeira' | 'receitas' | 'sugestoes'.
+ * O tipo "um dos ids da lista acima": 'geladeira' | 'receitas' | 'sugestoes' | 'backup'.
  * `(typeof TELAS)[number]` = o tipo de um item qualquer da lista; `['id']`
  * pega o tipo do campo id. Se uma tela for acrescentada em TELAS, este tipo
  * se atualiza sozinho.
@@ -64,71 +67,8 @@ const COMPONENTE_DA_TELA: Record<IdTela, ComponentType> = {
   geladeira: TelaGeladeira,
   receitas: TelaReceitas,
   sugestoes: TelaSugestoes,
+  backup: TelaBackup,
 }
-
-// `type` define o FORMATO de um dado (só existe para o TypeScript; some no
-// JavaScript final). Aqui descrevemos as props que o componente Secao recebe.
-// Docs: https://www.typescriptlang.org/docs/handbook/2/objects.html
-type SecaoProps = {
-  emoji: string
-  titulo: string
-  descricao: string
-  fase: number
-}
-
-/**
- * Um cartão que descreve uma seção futura do app.
- * Usa <h3> porque fica abaixo do título "Em breve" (<h2>): os níveis de
- * título formam um sumário da página, como um índice de capítulos.
- * Docs: https://developer.mozilla.org/pt-BR/docs/Web/HTML/Element/Heading_Elements
- * Repare na "desestruturação" `{ emoji, titulo, ... }`: pega cada campo do
- * objeto de props direto em uma variável.
- */
-function Secao({ emoji, titulo, descricao, fase }: SecaoProps) {
-  return (
-    // `className` (e não `class`) porque `class` é palavra reservada em JS.
-    // As classes são do Tailwind: rounded-2xl = cantos arredondados,
-    // p-4 = padding, shadow-sm = sombra leve, etc.
-    <li className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-orange-100">
-      <div className="flex items-center gap-3">
-        {/* Chaves { } no JSX = "aqui vai uma expressão JavaScript". */}
-        <span className="text-3xl" aria-hidden="true">
-          {emoji}
-        </span>
-        <div>
-          <h3 className="font-semibold text-stone-800">{titulo}</h3>
-          <p className="text-sm text-stone-600">{descricao}</p>
-        </div>
-      </div>
-      <p className="mt-2 text-xs font-medium text-orange-700">Chega na fase {fase}</p>
-    </li>
-  )
-}
-
-/**
- * Dados das seções. Mantê-los numa lista separada da apresentação é uma boa
- * prática: para adicionar uma seção, mexemos só nos dados, não no layout.
- */
-const secoesFuturas: SecaoProps[] = [
-  {
-    emoji: '⏰',
-    titulo: 'Validade',
-    descricao: 'Anote a validade e use primeiro o que vai vencer.',
-    fase: 5,
-  },
-  {
-    emoji: '🍳',
-    titulo: 'Cozinhei!',
-    descricao: 'Tire da geladeira o que a receita gastou.',
-    fase: 5,
-  },
-  {
-    emoji: '💾',
-    titulo: 'Backup',
-    descricao: 'Guarde e restaure seus dados num arquivo.',
-    fase: 5,
-  },
-]
 
 // `export default` permite que outros arquivos façam `import App from './App'`.
 export default function App() {
@@ -163,7 +103,9 @@ export default function App() {
                 https://tailwindcss.com/docs/hover-focus-and-other-states#aria-states
         */}
         <nav aria-label="Telas do app">
-          <ul className="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-orange-100">
+          {/* 4 colunas: com 4 telas num celular, o emoji fica EM CIMA do
+              rótulo (flex-col), como numa barra de abas de app. */}
+          <ul className="grid grid-cols-4 gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-orange-100">
             {TELAS.map(({ id, emoji, rotulo }) => (
               <li key={id}>
                 <button
@@ -171,9 +113,12 @@ export default function App() {
                   onClick={() => setTela(id)}
                   // `undefined` = o atributo nem aparece no HTML.
                   aria-current={tela === id ? 'page' : undefined}
-                  className="w-full rounded-xl px-2 py-2 font-medium text-stone-700 hover:bg-orange-50 aria-[current=page]:bg-orange-700 aria-[current=page]:text-white"
+                  className="flex w-full flex-col items-center rounded-xl px-1 py-2 text-sm font-medium text-stone-700 hover:bg-orange-50 aria-[current=page]:bg-orange-700 aria-[current=page]:text-white"
                 >
-                  <span aria-hidden="true">{emoji}</span> {rotulo}
+                  <span aria-hidden="true" className="text-lg">
+                    {emoji}
+                  </span>
+                  {rotulo}
                 </button>
               </li>
             ))}
@@ -186,23 +131,6 @@ export default function App() {
           dados já salvos estão no banco e voltam ao abrir a tela de novo.
         */}
         <Tela />
-
-        <section aria-labelledby="titulo-em-breve">
-          <h2 id="titulo-em-breve" className="mb-3 text-lg font-semibold text-stone-800">
-            Em breve
-          </h2>
-          <ul className="space-y-3">
-            {/*
-              .map() transforma cada item da lista em um componente.
-              A prop especial `key` ajuda o React a identificar cada item
-              quando a lista muda. Docs: https://react.dev/learn/rendering-lists
-              O `{...secao}` ("spread") passa todos os campos como props.
-            */}
-            {secoesFuturas.map((secao) => (
-              <Secao key={secao.titulo} {...secao} />
-            ))}
-          </ul>
-        </section>
       </main>
     </div>
   )

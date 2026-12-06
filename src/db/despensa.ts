@@ -97,3 +97,31 @@ export async function listarDespensa(): Promise<ItemDaGeladeira[]> {
     )
   })
 }
+
+/**
+ * Define (ou apaga) a validade de um item da despensa (Fase 5).
+ *
+ * `update` muda só os campos informados, sem regravar o registro inteiro.
+ * Passar `validade: undefined` faz o Dexie APAGAR o campo do registro, o que
+ * é exatamente "sem validade" (campo opcional ausente).
+ * Docs: https://dexie.org/docs/Table/Table.update()
+ *
+ * @param validade "AAAA-MM-DD", ou `undefined` para tirar a validade
+ */
+export async function definirValidade(itemId: Id, validade: string | undefined): Promise<void> {
+  await db.despensa.update(itemId, { validade })
+}
+
+/**
+ * Tira vários ingredientes da despensa de uma vez: usado pelo "Cozinhei!"
+ * (Fase 5), para tirar o que a receita gastou. Recebe ids de INGREDIENTES
+ * (é o que a sugestão conhece), não de itens da despensa.
+ *
+ * `where('ingredienteId').anyOf(ids)` usa o índice para achar os itens, e
+ * `.delete()` apaga todos numa operação só. Devolve quantos foram apagados.
+ * Docs: https://dexie.org/docs/WhereClause/WhereClause.anyOf()
+ */
+export async function removerIngredientesDaDespensa(ingredienteIds: readonly Id[]): Promise<number> {
+  if (ingredienteIds.length === 0) return 0
+  return db.despensa.where('ingredienteId').anyOf(ingredienteIds).delete()
+}

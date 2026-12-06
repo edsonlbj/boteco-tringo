@@ -19,12 +19,23 @@
  * como o `useLiveQuery` observa todas as tabelas que a consulta leu, a tela
  * se atualiza sozinha quando o usuário mexe na geladeira OU nas receitas.
  * Docs: https://dexie.org/docs/dexie-react-hooks/useLiveQuery()
+ *
+ * Fase 5: os cartões de "Dá para fazer agora" ganharam o botão "Cozinhei!".
+ * Quem grava no banco é esta tela (`cozinhar`); o cartão só pergunta o que
+ * acabou. Depois de tirar os ingredientes, o useLiveQuery recalcula as
+ * sugestões sozinho, e a receita pode até mudar de grupo. Por isso o aviso
+ * ("Bom apetite!") fica AQUI, na tela, e não dentro do cartão: o cartão pode
+ * sumir da lista, mas a tela continua.
  */
 import { useLiveQuery } from 'dexie-react-hooks'
-import type { ReactNode } from 'react'
-import { listarDespensa } from '../../db/despensa'
+import { useState, type ReactNode } from 'react'
+import { AreaDeAviso, type Aviso } from '../../components/Aviso'
+import { listarDespensa, removerIngredientesDaDespensa } from '../../db/despensa'
 import { listarReceitas } from '../../db/receitas'
-import { MAXIMO_FALTANDO, paraDataISO, sugerirReceitas, type Sugestao } from '../../domain/sugestoes'
+import { juntarNomes } from '../../domain/receitas'
+import { MAXIMO_FALTANDO, sugerirReceitas, type Sugestao } from '../../domain/sugestoes'
+import type { Ingrediente } from '../../domain/tipos'
+import { paraDataISO } from '../../domain/validade'
 import { CartaoSugestao } from './CartaoSugestao'
 
 /**
@@ -65,10 +76,12 @@ type GrupoProps = {
   titulo: string
   descricao: string
   sugestoes: Sugestao[]
+  /** Se vier, os cartões do grupo mostram o botão "Cozinhei!". */
+  onCozinhar?: (acabou: Ingrediente[]) => Promise<void>
 }
 
 /** Um grupo de sugestões ("Dá para fazer agora" ou "Falta pouco"). */
-function Grupo({ id, titulo, descricao, sugestoes }: GrupoProps) {
+function Grupo({ id, titulo, descricao, sugestoes, onCozinhar }: GrupoProps) {
   return (
     <section aria-labelledby={id} className="space-y-3">
       <div>
@@ -78,7 +91,12 @@ function Grupo({ id, titulo, descricao, sugestoes }: GrupoProps) {
         <p className="text-sm text-stone-600">{descricao}</p>
       </div>
       {sugestoes.map((sugestao) => (
-        <CartaoSugestao key={sugestao.receita.receita.id} sugestao={sugestao} />
+        <CartaoSugestao
+          key={sugestao.receita.receita.id}
+          sugestao={sugestao}
+          // Repassa a função para o cartão. `undefined` = cartão sem botão.
+          onCozinhar={onCozinhar}
+        />
       ))}
     </section>
   )
@@ -102,6 +120,20 @@ function Mensagem({ children }: { children: ReactNode }) {
 export function TelaSugestoes() {
   // `undefined` enquanto a primeira consulta não termina.
   const dados = useLiveQuery(carregarSugestoes)
+  const [aviso, setAviso] = useState<Aviso | null>(null)
+
+  /** "Cozinhei!": tira da geladeira o que acabou e avisa. */
+  async function cozinhar(acabou: Ingrediente[]) {
+    await removerIngredientesDaDespensa(acabou.map((ingrediente) => ingrediente.id))
+    const nomes = acabou.map((ingrediente) => ingrediente.nome)
+    // (Não dizemos "Omelete feita": "Bolo feita" erraria a concordância, e o
+    // app não sabe o gênero do nome da receita.)
+    const saiu =
+      nomes.length === 0
+        ? 'Nada saiu da geladeira.'
+        : `${juntarNomes(nomes)} ${nomes.length === 1 ? 'saiu' : 'saíram'} da geladeira.`
+    setAviso({ tipo: 'sucesso', texto: `Bom apetite! ${saiu}` })
+  }
 
   return (
     <section aria-labelledby="titulo-sugestoes" className="space-y-6">
@@ -111,6 +143,8 @@ export function TelaSugestoes() {
         </h2>
         <p className="text-sm text-stone-600">O que dá para cozinhar com o que você tem.</p>
       </div>
+
+      <AreaDeAviso aviso={aviso} />
 
       {/*
         Uma cadeia de condições (cond ? A : cond2 ? B : C) escolhe o que
@@ -134,6 +168,7 @@ export function TelaSugestoes() {
               titulo="✅ Dá para fazer agora"
               descricao="Você tem todos os ingredientes."
               sugestoes={dados.sugestoes.agora}
+              onCozinhar={cozinhar}
             />
           )}
           {dados.sugestoes.faltaPouco.length > 0 && (
