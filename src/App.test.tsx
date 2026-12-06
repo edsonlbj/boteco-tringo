@@ -12,8 +12,8 @@
  * A Testing Library incentiva testar o que o USUÁRIO vê (textos, botões,
  * papéis de acessibilidade), e não detalhes internos de implementação.
  *
- * Os detalhes de cada tela são testados nos arquivos TelaGeladeira.test.tsx
- * e TelaReceitas.test.tsx, dentro de features/.
+ * Os detalhes de cada tela são testados nos arquivos TelaGeladeira.test.tsx,
+ * TelaReceitas.test.tsx e TelaSugestoes.test.tsx, dentro de features/.
  * Aqui só conferimos que o App monta as peças certas e que a navegação
  * entre as telas funciona (um teste de "integração" do topo).
  *
@@ -65,13 +65,19 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Receitas' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('button', { name: 'Geladeira' })).not.toHaveAttribute('aria-current')
     await screen.findByText(/Nenhuma receita ainda/)
+
+    await usuario.click(screen.getByRole('button', { name: 'Sugestões' }))
+
+    expect(screen.getByRole('heading', { name: /Sugestões/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sugestões' })).toHaveAttribute('aria-current', 'page')
+    await screen.findByText(/Nenhuma receita cadastrada ainda/)
   })
 
   it('lista as seções que ainda vão chegar', async () => {
     render(<App />)
 
     expect(screen.getByRole('heading', { name: 'Em breve' })).toBeInTheDocument()
-    expect(screen.getByText('Sugestões')).toBeInTheDocument()
+    expect(screen.getByText('Backup')).toBeInTheDocument()
     await screen.findByText(/Sua geladeira está vazia/)
   })
 })

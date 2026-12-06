@@ -1,0 +1,151 @@
+/**
+ * TelaSugestoes.tsx — A tela "Sugestões"
+ * =======================================
+ * Junta as duas metades do app: a geladeira (o que TEM) e as receitas (o que
+ * SABE fazer), e mostra o que dá para cozinhar.
+ *
+ * Repare como esta tela é "fina": quem decide o que sugerir é a função pura
+ * `sugerirReceitas`, do domain. A tela só:
+ *   1. lê os dados do banco (`useLiveQuery`);
+ *   2. chama o algoritmo;
+ *   3. desenha o resultado.
+ * Analogia: um top-level que só instancia e conecta blocos já verificados
+ * individualmente.
+ *
+ * UMA consulta para as duas tabelas: em vez de dois `useLiveQuery` (um para a
+ * despensa, outro para as receitas), fazemos um só, que devolve as duas
+ * listas juntas. Assim nunca desenhamos um estado intermediário em que só uma
+ * delas carregou (o que mostraria sugestões erradas por um instante). E,
+ * como o `useLiveQuery` observa todas as tabelas que a consulta leu, a tela
+ * se atualiza sozinha quando o usuário mexe na geladeira OU nas receitas.
+ * Docs: https://dexie.org/docs/dexie-react-hooks/useLiveQuery()
+ */
+import { useLiveQuery } from 'dexie-react-hooks'
+import type { ReactNode } from 'react'
+import { listarDespensa } from '../../db/despensa'
+import { listarReceitas } from '../../db/receitas'
+import { MAXIMO_FALTANDO, paraDataISO, sugerirReceitas, type Sugestao } from '../../domain/sugestoes'
+import { CartaoSugestao } from './CartaoSugestao'
+
+/**
+ * Lê o banco e calcula as sugestões. É a função que o `useLiveQuery` roda
+ * (de novo a cada mudança nas tabelas que ela leu).
+ *
+ * Por que a data de hoje é lida AQUI, e não no corpo do componente? Porque
+ * o corpo de um componente deve ser PURO: as mesmas props e o mesmo estado
+ * devem desenhar sempre a mesma tela. `new Date()` dá um valor diferente a
+ * cada chamada, e o React pode renderizar um componente mais de uma vez (de
+ * propósito, no modo de desenvolvimento, para achar esse tipo de bug). O
+ * lint (regra `react/purity`) acusou isso na primeira versão desta tela.
+ * Dentro da consulta, a leitura do relógio acontece num momento bem
+ * definido: quando os dados são (re)carregados.
+ * Analogia: amostrar uma entrada assíncrona num ponto controlado (um
+ * registrador), em vez de usá-la direto na lógica combinacional.
+ * Docs: https://react.dev/reference/rules/components-and-hooks-must-be-pure
+ *
+ * E a função `sugerirReceitas` continua pura: recebe `hoje` como parâmetro.
+ */
+async function carregarSugestoes() {
+  const [despensa, receitas] = await Promise.all([listarDespensa(), listarReceitas()])
+  const hoje = paraDataISO(new Date())
+  return {
+    temReceitas: receitas.length > 0,
+    // A despensa vem "juntada" com os ingredientes (para a tela da
+    // geladeira); o algoritmo só precisa dos itens em si.
+    sugestoes: sugerirReceitas(
+      despensa.map(({ item }) => item),
+      receitas,
+      hoje,
+    ),
+  }
+}
+
+type GrupoProps = {
+  id: string
+  titulo: string
+  descricao: string
+  sugestoes: Sugestao[]
+}
+
+/** Um grupo de sugestões ("Dá para fazer agora" ou "Falta pouco"). */
+function Grupo({ id, titulo, descricao, sugestoes }: GrupoProps) {
+  return (
+    <section aria-labelledby={id} className="space-y-3">
+      <div>
+        <h3 id={id} className="text-lg font-semibold text-stone-800">
+          {titulo} <span className="text-sm font-normal text-stone-500">({sugestoes.length})</span>
+        </h3>
+        <p className="text-sm text-stone-600">{descricao}</p>
+      </div>
+      {sugestoes.map((sugestao) => (
+        <CartaoSugestao key={sugestao.receita.receita.id} sugestao={sugestao} />
+      ))}
+    </section>
+  )
+}
+
+/**
+ * Caixa de mensagem para os estados "vazios" da tela.
+ * `children` é a prop especial com o que vai ENTRE as tags:
+ * <Mensagem>este texto</Mensagem>. `ReactNode` = "qualquer coisa que o React
+ * sabe desenhar" (texto, elementos, listas...).
+ * Docs: https://react.dev/learn/passing-props-to-a-component#passing-jsx-as-children
+ */
+function Mensagem({ children }: { children: ReactNode }) {
+  return (
+    <p className="rounded-2xl bg-white p-6 text-center text-stone-600 shadow-sm ring-1 ring-orange-100">
+      {children}
+    </p>
+  )
+}
+
+export function TelaSugestoes() {
+  // `undefined` enquanto a primeira consulta não termina.
+  const dados = useLiveQuery(carregarSugestoes)
+
+  return (
+    <section aria-labelledby="titulo-sugestoes" className="space-y-6">
+      <div>
+        <h2 id="titulo-sugestoes" className="text-xl font-bold text-stone-900">
+          ✨ Sugestões
+        </h2>
+        <p className="text-sm text-stone-600">O que dá para cozinhar com o que você tem.</p>
+      </div>
+
+      {/*
+        Uma cadeia de condições (cond ? A : cond2 ? B : C) escolhe o que
+        mostrar: carregando, sem receitas, sem sugestões ou as sugestões.
+      */}
+      {dados === undefined ? (
+        <p className="text-stone-500">Carregando...</p>
+      ) : !dados.temReceitas ? (
+        <Mensagem>Nenhuma receita cadastrada ainda. Cadastre algumas na tela "Receitas".</Mensagem>
+      ) : dados.sugestoes.agora.length === 0 && dados.sugestoes.faltaPouco.length === 0 ? (
+        <Mensagem>
+          Nenhuma receita está perto de dar certo com o que você tem. Adicione mais ingredientes na
+          geladeira.
+        </Mensagem>
+      ) : (
+        <>
+          {/* Grupos vazios não aparecem: só ocupariam espaço. */}
+          {dados.sugestoes.agora.length > 0 && (
+            <Grupo
+              id="titulo-agora"
+              titulo="✅ Dá para fazer agora"
+              descricao="Você tem todos os ingredientes."
+              sugestoes={dados.sugestoes.agora}
+            />
+          )}
+          {dados.sugestoes.faltaPouco.length > 0 && (
+            <Grupo
+              id="titulo-falta-pouco"
+              titulo="🛒 Falta pouco"
+              descricao={`Faltam até ${MAXIMO_FALTANDO} ingredientes.`}
+              sugestoes={dados.sugestoes.faltaPouco}
+            />
+          )}
+        </>
+      )}
+    </section>
+  )
+}

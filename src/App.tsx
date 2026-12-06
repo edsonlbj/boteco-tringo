@@ -8,13 +8,13 @@
  * dentro de outros (<Secao ... />) e passa "portas" de entrada chamadas
  * PROPS. Quando as entradas mudam, o React "re-renderiza" a saída.
  *
- * Desde a Fase 3 o App tem duas telas prontas, "Geladeira" e "Receitas", e
- * uma barra de navegação para alternar entre elas. Abaixo, a seção "Em
- * breve" mostra o que ainda vai chegar.
+ * O App tem três telas, "Geladeira", "Receitas" (Fase 3) e "Sugestões"
+ * (Fase 4), e uma barra de navegação para alternar entre elas. Abaixo, a
+ * seção "Em breve" mostra o que ainda vai chegar.
  *
  * NAVEGAÇÃO SEM BIBLIOTECA: apps maiores usam um "roteador" (ex.: React
  * Router), que liga cada tela a um endereço (/receitas) e faz o botão
- * "voltar" do navegador funcionar. Com só duas telas, um `useState` com a
+ * "voltar" do navegador funcionar. Com só três telas, um `useState` com a
  * tela atual resolve, e evitamos uma dependência. Se o app crescer, trocar
  * por um roteador é uma mudança localizada aqui.
  *
@@ -22,13 +22,14 @@
  *   https://react.dev/learn
  */
 
-import { useState } from 'react'
+import { useState, type ComponentType } from 'react'
 import { TelaGeladeira } from './features/despensa/TelaGeladeira'
 import { TelaReceitas } from './features/receitas/TelaReceitas'
+import { TelaSugestoes } from './features/sugestoes/TelaSugestoes'
 
 /**
  * As telas do app, como DADOS: para criar uma tela nova, acrescente uma
- * linha aqui e escolha o componente dela lá embaixo, no JSX do App.
+ * linha aqui e o componente dela em COMPONENTE_DA_TELA, logo abaixo.
  * `as const` congela a lista e faz o TypeScript guardar os valores exatos
  * ('geladeira', 'receitas') em vez de só "string".
  * Docs: https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-4.html#const-assertions
@@ -36,15 +37,34 @@ import { TelaReceitas } from './features/receitas/TelaReceitas'
 const TELAS = [
   { id: 'geladeira', emoji: '🧊', rotulo: 'Geladeira' },
   { id: 'receitas', emoji: '📖', rotulo: 'Receitas' },
+  { id: 'sugestoes', emoji: '✨', rotulo: 'Sugestões' },
 ] as const
 
 /**
- * O tipo "um dos ids da lista acima": 'geladeira' | 'receitas'.
+ * O tipo "um dos ids da lista acima": 'geladeira' | 'receitas' | 'sugestoes'.
  * `(typeof TELAS)[number]` = o tipo de um item qualquer da lista; `['id']`
  * pega o tipo do campo id. Se uma tela for acrescentada em TELAS, este tipo
  * se atualiza sozinho.
  */
 type IdTela = (typeof TELAS)[number]['id']
+
+/**
+ * Qual componente desenha cada tela. Com duas telas, um `a ? B : C` no JSX
+ * bastava; com três, ficaria uma cadeia de ternários difícil de ler.
+ *
+ * O `Record<IdTela, ...>` traz uma garantia extra: o TypeScript exige UMA
+ * entrada para CADA id de TELAS. Acrescentar uma tela em TELAS e esquecer o
+ * componente dela aqui é erro de compilação. Analogia: um `case` com
+ * checagem de completude (como um `unique case` que o lint acusa quando
+ * falta um estado da FSM).
+ * `ComponentType` = "um componente React" (aqui, sem props).
+ * Docs: https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type
+ */
+const COMPONENTE_DA_TELA: Record<IdTela, ComponentType> = {
+  geladeira: TelaGeladeira,
+  receitas: TelaReceitas,
+  sugestoes: TelaSugestoes,
+}
 
 // `type` define o FORMATO de um dado (só existe para o TypeScript; some no
 // JavaScript final). Aqui descrevemos as props que o componente Secao recebe.
@@ -91,10 +111,22 @@ function Secao({ emoji, titulo, descricao, fase }: SecaoProps) {
  */
 const secoesFuturas: SecaoProps[] = [
   {
-    emoji: '✨',
-    titulo: 'Sugestões',
-    descricao: 'Descubra o que dá para cozinhar agora (ou quase).',
-    fase: 4,
+    emoji: '⏰',
+    titulo: 'Validade',
+    descricao: 'Anote a validade e use primeiro o que vai vencer.',
+    fase: 5,
+  },
+  {
+    emoji: '🍳',
+    titulo: 'Cozinhei!',
+    descricao: 'Tire da geladeira o que a receita gastou.',
+    fase: 5,
+  },
+  {
+    emoji: '💾',
+    titulo: 'Backup',
+    descricao: 'Guarde e restaure seus dados num arquivo.',
+    fase: 5,
   },
 ]
 
@@ -102,6 +134,10 @@ const secoesFuturas: SecaoProps[] = [
 export default function App() {
   // Qual tela está aberta. Começa na geladeira.
   const [tela, setTela] = useState<IdTela>('geladeira')
+  // Nome com letra MAIÚSCULA: no JSX, `<tela />` (minúscula) seria lido como
+  // uma tag HTML; `<Tela />` é lido como componente.
+  // Docs: https://react.dev/learn/your-first-component#naming-a-component
+  const Tela = COMPONENTE_DA_TELA[tela]
 
   return (
     // min-h-dvh = altura mínima de 100% da tela do dispositivo.
@@ -127,7 +163,7 @@ export default function App() {
                 https://tailwindcss.com/docs/hover-focus-and-other-states#aria-states
         */}
         <nav aria-label="Telas do app">
-          <ul className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-orange-100">
+          <ul className="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-orange-100">
             {TELAS.map(({ id, emoji, rotulo }) => (
               <li key={id}>
                 <button
@@ -135,7 +171,7 @@ export default function App() {
                   onClick={() => setTela(id)}
                   // `undefined` = o atributo nem aparece no HTML.
                   aria-current={tela === id ? 'page' : undefined}
-                  className="w-full rounded-xl px-3 py-2 font-medium text-stone-700 hover:bg-orange-50 aria-[current=page]:bg-orange-700 aria-[current=page]:text-white"
+                  className="w-full rounded-xl px-2 py-2 font-medium text-stone-700 hover:bg-orange-50 aria-[current=page]:bg-orange-700 aria-[current=page]:text-white"
                 >
                   <span aria-hidden="true">{emoji}</span> {rotulo}
                 </button>
@@ -149,7 +185,7 @@ export default function App() {
           o estado dela (ex.: um formulário pela metade) se perde, mas os
           dados já salvos estão no banco e voltam ao abrir a tela de novo.
         */}
-        {tela === 'geladeira' ? <TelaGeladeira /> : <TelaReceitas />}
+        <Tela />
 
         <section aria-labelledby="titulo-em-breve">
           <h2 id="titulo-em-breve" className="mb-3 text-lg font-semibold text-stone-800">
