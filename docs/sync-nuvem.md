@@ -136,7 +136,137 @@ a partir da especificação: uma fonte única da verdade.
 
 ---
 
-## 5. Referências
+## 5. Integração com o GitHub e hospedagem
+
+### Duas metades de um app com nuvem
+
+| Peça | O que é | Quem faz |
+|---|---|---|
+| **Hospedagem do frontend** | Servir o HTML/JS/CSS (pasta `dist/`) num endereço público | Vercel (ou Cloudflare Pages, Netlify, GitHub Pages) |
+| **Backend de dados** | Login, banco de dados, regras de acesso por usuário | Supabase |
+
+O **Vercel não substitui o Supabase**: ele publica o app, mas não guarda os
+dados dos usuários. Na analogia de hardware, o Vercel distribui o *bitstream*
+(o app compilado) e o Supabase é a memória externa onde cada usuário guarda
+seus dados.
+
+```
+GitHub (main) ──push──► Vercel ──► app PWA no ar (URL pública)
+      │                               │
+      └──migrations──► Supabase ◄─────┘ login + dados por usuário
+```
+
+### Banco como código: migrations
+
+Com o Supabase, o esquema do banco (tabelas, colunas, políticas de RLS) fica
+em arquivos SQL versionados no repositório, as **migrations**
+(`supabase/migrations/<data>_<nome>.sql`), criadas com a linha de comando do
+Supabase (`supabase migration new <nome>`). Cada migration é um passo de
+mudança aplicado em ordem.
+
+Assim o banco evolui como o RTL: toda mudança passa por PR, revisão e CI, e
+ninguém altera a produção "na mão" pelo painel.
+
+### ✅ Opção escolhida (por ora): GitHub Actions + linha de comando do Supabase
+
+Um workflow do GitHub Actions aplica as migrations no banco de produção a
+cada push no `main`. É **grátis** (usa os minutos gratuitos do Actions e o
+plano Free do Supabase) e segue o mesmo modelo do `ci.yml` que já usamos.
+
+Esboço do workflow (ilustrativo, ainda não criado no repositório):
+
+```yaml
+# .github/workflows/supabase-deploy.yml
+name: Deploy do banco (Supabase)
+
+on:
+  push:
+    branches: [main]          # só o main mexe na produção
+    paths:
+      - 'supabase/migrations/**'   # só roda se alguma migration mudou
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      # Segredos ficam em Settings → Secrets and variables → Actions,
+      # nunca no código.
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1      # instala a linha de comando do Supabase
+        with:
+          version: latest
+      - run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+      - run: supabase db push            # aplica as migrations pendentes
+```
+
+Como fica o fluxo:
+
+1. No branch da feature: `supabase migration new <nome>`, escrever o SQL e
+   testar localmente (`supabase start` sobe um Supabase inteiro em Docker).
+2. Abrir a PR: o `ci.yml` roda lint, testes e build, como hoje.
+3. Merge no `main`: o workflow acima aplica a migration na produção.
+
+Limitação em relação à opção paga: **não há banco de preview por PR**. As
+migrations são testadas no Supabase local (Docker) antes do merge.
+
+### 🔍 A avaliar: integração oficial com o GitHub (Supabase Branching)
+
+O Supabase conecta direto ao repositório do GitHub, sem workflow escrito por
+nós:
+
+- merge no `main` → aplica as migrations na produção automaticamente;
+- cada PR → cria um **banco de preview** temporário (um "branch" do banco),
+  com as migrations da PR aplicadas, que some quando a PR fecha;
+- combinado com o preview do Vercel, cada PR teria **app + banco** próprios
+  para testar.
+
+**Custo (a confirmar antes de decidir):** quando este guia foi escrito, o
+Branching exigia um **plano pago** (Pro, na faixa de US$ 25/mês por
+organização), e cada banco de preview era cobrado **por hora de uso** de
+computação, enquanto existisse. Para um projeto pessoal com poucas PRs, o
+custo extra dos previews tende a ser pequeno, mas o plano Pro em si é o custo
+fixo principal.
+
+Pontos para avaliar:
+
+- [ ] Preço atual do plano Pro e da hora de um branch de preview
+      (<https://supabase.com/pricing>).
+- [ ] Se o Branching ainda exige plano pago ou passou a ter cota grátis.
+- [ ] Quantas PRs com mudança de banco esperamos por mês (custo variável).
+- [ ] Se o banco de preview por PR compensa, comparado a testar com o
+      Supabase local em Docker (grátis).
+- [ ] Se o banco de preview pode receber dados de teste (*seed*,
+      `supabase/seed.sql`), para a PR já abrir com receitas de exemplo.
+
+Migrar da opção escolhida para esta é simples, porque as duas usam a mesma
+pasta `supabase/migrations/`. Basta ligar a integração e remover o workflow.
+
+### Hospedagem do app: Vercel
+
+Independente do banco, o app pode ser publicado no **Vercel**, conectado ao
+GitHub:
+
+- push no `main` → publica em produção;
+- cada PR → recebe uma URL de preview (dá para testar no celular antes do
+  merge);
+- reconhece o Vite sozinho (`npm run build`, pasta `dist/`), e o PWA funciona;
+- tem integração com o Supabase no Marketplace, que preenche as variáveis de
+  ambiente (URL e chave pública do projeto).
+
+O plano grátis (Hobby) é para projetos pessoais e **não comerciais**.
+Alternativas grátis: Cloudflare Pages, Netlify ou GitHub Pages (este sem
+preview por PR).
+
+Isso pode ser feito **antes** da sincronização: hospedar o app não muda a
+arquitetura local-first, e já permite instalar o PWA no celular.
+
+---
+
+## 6. Referências
 
 - Supabase, documentação geral: <https://supabase.com/docs>
 - Supabase + MCP: <https://supabase.com/docs/guides/getting-started/mcp>
@@ -144,5 +274,12 @@ a partir da especificação: uma fonte única da verdade.
 - Supabase Auth: <https://supabase.com/docs/guides/auth>
 - Gerar tipos TypeScript: <https://supabase.com/docs/guides/api/rest/generating-types>
 - O que é MCP: <https://modelcontextprotocol.io/introduction>
+- Supabase CLI: <https://supabase.com/docs/guides/local-development/cli/getting-started>
+- Migrations no Supabase: <https://supabase.com/docs/guides/deployment/database-migrations>
+- Deploy com GitHub Actions: <https://supabase.com/docs/guides/deployment/managing-environments>
+- Supabase Branching: <https://supabase.com/docs/guides/deployment/branching>
+- Segredos no GitHub Actions: <https://docs.github.com/pt/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions>
+- Vercel + Git: <https://vercel.com/docs/git>
+- Vercel + Vite: <https://vercel.com/docs/frameworks/frontend/vite>
 - Dexie Cloud (alternativa): <https://dexie.org/cloud/>
 - `crypto.randomUUID()` (MDN): <https://developer.mozilla.org/pt-BR/docs/Web/API/Crypto/randomUUID>

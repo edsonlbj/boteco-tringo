@@ -60,6 +60,7 @@ aba **Checks** da PR. Detalhes em [`docs/ci.md`](docs/ci.md).
 - [ ] **Sincronização na nuvem por usuário**: login opcional e dados de cada
   usuário salvos no [Supabase](https://supabase.com/) (Postgres + Row Level
   Security), mantendo o app funcionando offline. O desenvolvimento será
-  apoiado pelo servidor MCP do Supabase conectado ao Orca. Planejamento,
+  apoiado pelo servidor MCP do Supabase conectado ao Orca, e as migrations
+  do banco serão aplicadas a partir do `main` via GitHub Actions. Planejamento,
   opções avaliadas e configuração do MCP em
   [`docs/sync-nuvem.md`](docs/sync-nuvem.md).
