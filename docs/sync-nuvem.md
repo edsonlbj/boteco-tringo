@@ -258,6 +258,17 @@ GitHub:
   ambiente (URL e chave pública do projeto).
 
 O plano grátis (Hobby) é para projetos pessoais e **não comerciais**.
+
+> **Nota sobre "uso comercial":** o que conta é se alguém ganha dinheiro com
+> o app (cobrança, anúncios, venda de produtos, uso por uma empresa), e não o
+> número de pessoas. Usar o Boteco Tringo em casa, com a família e com
+> parentes em outras casas, de graça, é **uso pessoal** e cabe no plano
+> Hobby. Se um dia houver anúncios ou cobrança, aí é preciso o plano pago
+> (Pro) ou trocar para uma alternativa sem essa restrição, como a Cloudflare
+> Pages. O plano Free do Supabase não restringe a finalidade, só os recursos.
+> Os termos mudam: confira em
+> <https://vercel.com/docs/limits/fair-use-guidelines> antes de publicar.
+
 Alternativas grátis: Cloudflare Pages, Netlify ou GitHub Pages (este sem
 preview por PR).
 
