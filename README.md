@@ -53,7 +53,7 @@ aba **Checks** da PR. Detalhes em [`docs/ci.md`](docs/ci.md).
 - [x] **Fase 2**: tela "Minha geladeira" ([guia](docs/fase-2.md))
 - [x] **Fase 3**: cadastro de receitas ([guia](docs/fase-3.md))
 - [x] **Fase 4**: algoritmo e tela de sugestões ← MVP ([guia](docs/fase-4.md))
-- [ ] **Fase 5**: validade, "cozinhei", backup em JSON
+- [x] **Fase 5**: validade, "cozinhei", backup em JSON ([guia](docs/fase-5.md))
 
 ### Futuro
 

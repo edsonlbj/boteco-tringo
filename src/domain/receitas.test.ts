@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatarNumero,
+  juntarNomes,
   lerNumero,
   separarTags,
   validarReceita,
@@ -63,6 +64,15 @@ describe('formatarNumero', () => {
 
   it('o texto gerado é lido de volta pelo lerNumero (ida e volta)', () => {
     expect(lerNumero(formatarNumero(2.25))).toBe(2.25)
+  })
+})
+
+describe('juntarNomes', () => {
+  it('junta com vírgulas e "e" no fim, como em português', () => {
+    expect(juntarNomes([])).toBe('')
+    expect(juntarNomes(['ovo'])).toBe('ovo')
+    expect(juntarNomes(['ovo', 'leite'])).toBe('ovo e leite')
+    expect(juntarNomes(['ovo', 'leite', 'farinha'])).toBe('ovo, leite e farinha')
   })
 })
 

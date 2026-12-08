@@ -28,6 +28,9 @@
  *   despensa (ItemDespensa[]) + receitas ─► sugerirReceitas() ─► { agora, faltaPouco }
  */
 import type { Id, Ingrediente, IngredienteReceita, ItemDespensa, Receita } from './tipos'
+// As funções de data moravam aqui na Fase 4. Na Fase 5 a tela da geladeira
+// também passou a precisar delas, então foram para um módulo próprio.
+import { venceEmBreve } from './validade'
 
 // ---------------------------------------------------------------------------
 // Parâmetros do algoritmo (dados, separados da lógica)
@@ -35,13 +38,6 @@ import type { Id, Ingrediente, IngredienteReceita, ItemDespensa, Receita } from 
 
 /** Até quantos ingredientes podem faltar para a receita entrar em "Falta pouco". */
 export const MAXIMO_FALTANDO = 2
-
-/**
- * Um item "vence em breve" se a validade cai entre hoje e hoje + este número
- * de dias. Itens já vencidos NÃO contam: não queremos incentivar o uso de
- * comida estragada.
- */
-export const DIAS_PERTO_DO_VENCIMENTO = 3
 
 // ---------------------------------------------------------------------------
 // Tipos
@@ -79,6 +75,13 @@ export type Sugestao = {
   cobertura: number
   /** Ingredientes da receita que estão na despensa e vencem em breve. */
   vencendo: Ingrediente[]
+  /**
+   * Ingredientes da receita (inclusive opcionais) que ESTÃO na despensa,
+   * fora os básicos. São os candidatos a "acabou" quando o usuário aperta
+   * "Cozinhei!" (Fase 5). Os básicos ficam de fora porque nem precisam
+   * estar na geladeira: o app os considera sempre à mão.
+   */
+  naGeladeira: Ingrediente[]
 }
 
 /** O resultado do algoritmo: os dois grupos, já ordenados. */
@@ -87,57 +90,6 @@ export type Sugestoes = {
   agora: Sugestao[]
   /** Falta pouco: faltam de 1 a MAXIMO_FALTANDO ingredientes. */
   faltaPouco: Sugestao[]
-}
-
-// ---------------------------------------------------------------------------
-// Datas (texto ISO "AAAA-MM-DD")
-// ---------------------------------------------------------------------------
-
-/**
- * Converte um `Date` (um instante) na data ISO do DIA, no fuso do aparelho.
- * Ex.: 6 de dezembro de 2026, 23h em Brasília → "2026-12-06".
- *
- * Por que não `data.toISOString().slice(0, 10)`? Porque `toISOString` usa o
- * fuso UTC: às 23h em Brasília (UTC-3) já é o dia seguinte em UTC, e o app
- * acharia que "hoje" é amanhã. Usamos os getters LOCAIS (getFullYear...).
- * `padStart(2, '0')` completa com zero à esquerda: 5 → "05".
- * Docs:
- *   Date:     https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Date
- *   padStart: https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/String/padStart
- */
-export function paraDataISO(data: Date): string {
-  const ano = data.getFullYear()
-  // getMonth() conta de 0 (janeiro) a 11 (dezembro). Pegadinha clássica!
-  const mes = String(data.getMonth() + 1).padStart(2, '0')
-  const dia = String(data.getDate()).padStart(2, '0')
-  return `${ano}-${mes}-${dia}`
-}
-
-/**
- * Soma dias a uma data ISO: somarDias("2026-12-30", 3) → "2027-01-02".
- *
- * Fazemos a conta em UTC (`Date.UTC`), onde todo dia tem exatamente 24 h. No
- * fuso local, o dia em que começa ou termina o horário de verão tem 23 ou
- * 25 h, e somar "N × 24 h" poderia cair no dia errado. O `Date` cuida sozinho
- * da virada de mês e de ano (dia 33 de dezembro = 2 de janeiro).
- * Docs: https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Date/UTC
- */
-export function somarDias(dataISO: string, dias: number): string {
-  const [ano, mes, dia] = dataISO.split('-').map(Number)
-  const resultado = new Date(Date.UTC(ano, mes - 1, dia + dias))
-  // Aqui `toISOString` é o certo: a data foi construída em UTC.
-  return resultado.toISOString().slice(0, 10)
-}
-
-/**
- * Diz se uma validade está "perto": entre hoje e hoje + DIAS_PERTO_DO_VENCIMENTO.
- * Comparamos TEXTOS: no formato ISO, a ordem alfabética é a ordem das datas
- * ("2026-12-06" < "2026-12-09"). Foi por isso que escolhemos guardar a
- * validade assim (veja o comentário em tipos.ts).
- */
-export function venceEmBreve(validade: string | undefined, hoje: string): boolean {
-  if (validade === undefined) return false
-  return validade >= hoje && validade <= somarDias(hoje, DIAS_PERTO_DO_VENCIMENTO)
 }
 
 // ---------------------------------------------------------------------------
@@ -177,7 +129,11 @@ export function analisarReceita(
     .filter(({ ingrediente }) => venceEmBreve(despensa.get(ingrediente.id)?.validade, hoje))
     .map(({ ingrediente }) => ingrediente)
 
-  return { receita, obrigatorios: obrigatorios.length, faltando, cobertura, vencendo }
+  const naGeladeira = receita.ingredientes
+    .filter(({ ingrediente }) => !ingrediente.basico && despensa.has(ingrediente.id))
+    .map(({ ingrediente }) => ingrediente)
+
+  return { receita, obrigatorios: obrigatorios.length, faltando, cobertura, vencendo, naGeladeira }
 }
 
 /**

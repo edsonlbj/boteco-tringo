@@ -144,6 +144,20 @@ export function formatarNumero(numero: number | undefined): string {
   return numero.toLocaleString('pt-BR', { maximumFractionDigits: 2, useGrouping: false })
 }
 
+/**
+ * Junta nomes numa frase: ["ovo"] → "ovo"; ["ovo", "leite"] → "ovo e leite";
+ * ["a", "b", "c"] → "a, b e c". `Intl.ListFormat` já sabe fazer isso em
+ * português, incluindo o "e" no lugar certo.
+ * (Na Fase 4 isto morava em CartaoSugestao.tsx; na Fase 5 a TelaSugestoes
+ * também precisou, e a função veio para cá.)
+ * Docs: https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Intl/ListFormat
+ */
+const FORMATO_LISTA = new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' })
+
+export function juntarNomes(nomes: readonly string[]): string {
+  return FORMATO_LISTA.format(nomes)
+}
+
 // ---------------------------------------------------------------------------
 // Etiquetas (tags)
 // ---------------------------------------------------------------------------

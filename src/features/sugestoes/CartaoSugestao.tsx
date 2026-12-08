@@ -9,21 +9,30 @@
  * pelo domain e a desenha. Não sabe nada de banco nem de algoritmo.
  * Analogia: um módulo de saída (display) que só decodifica o que recebe nas
  * portas, sem lógica de decisão.
+ *
+ * Fase 5, "Cozinhei!": nos cartões de "Dá para fazer agora", um botão abre
+ * uma pequena lista "O que acabou?", com os ingredientes da receita que
+ * estão na geladeira. Por que perguntar, em vez de tirar tudo? Porque a
+ * quantidade é opcional no app: fazer uma omelete gasta 2 ovos, mas não
+ * necessariamente a dúzia inteira. Só o usuário sabe o que acabou.
+ *
+ * O cartão guarda o estado LOCAL do formulário (aberto? o que está
+ * marcado?), mas não grava nada: ao confirmar, chama `onCozinhar`, e quem
+ * mexe no banco é a tela (o "pai"). Mesmo padrão do FormularioAdicionar.
  */
-import { formatarNumero } from '../../domain/receitas'
+import { useState } from 'react'
+import { formatarNumero, juntarNomes } from '../../domain/receitas'
 import type { Sugestao } from '../../domain/sugestoes'
+import type { Id, Ingrediente } from '../../domain/tipos'
 
 type CartaoSugestaoProps = {
   sugestao: Sugestao
+  /**
+   * Opcional: se vier, o cartão mostra o botão "Cozinhei!". Recebe a lista
+   * dos ingredientes que ACABARAM (os que o usuário deixou marcados).
+   */
+  onCozinhar?: (acabou: Ingrediente[]) => Promise<void>
 }
-
-/**
- * Junta nomes numa frase: ["ovo"] → "ovo"; ["ovo", "leite"] → "ovo e leite";
- * ["a", "b", "c"] → "a, b e c". `Intl.ListFormat` já sabe fazer isso em
- * português, incluindo o "e" no lugar certo.
- * Docs: https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Intl/ListFormat
- */
-const FORMATO_LISTA = new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' })
 
 /** "2 porções · 15 min" (mesmo formato do cartão de receita). */
 function resumo({ receita }: Sugestao['receita']): string {
@@ -43,10 +52,118 @@ function marca(falta: boolean, opcional: boolean | undefined): string {
   return '✅ '
 }
 
-export function CartaoSugestao({ sugestao }: CartaoSugestaoProps) {
+/**
+ * O formulário "O que acabou?". Fica num componente separado porque tem o
+ * seu próprio estado (as marcações). Ele só EXISTE enquanto está aberto:
+ * fechar desmonta o componente e o estado some junto; abrir de novo começa
+ * do zero, com tudo marcado. Isso nos poupa de "resetar" o estado à mão.
+ * Docs: https://react.dev/learn/preserving-and-resetting-state
+ */
+function FormularioCozinhei({
+  nomeReceita,
+  naGeladeira,
+  onConfirmar,
+  onCancelar,
+}: {
+  nomeReceita: string
+  naGeladeira: Ingrediente[]
+  onConfirmar: (acabou: Ingrediente[]) => Promise<void>
+  onCancelar: () => void
+}) {
+  /**
+   * Os ids MARCADOS. Começa com todos: o caso mais comum é a receita gastar
+   * o ingrediente. Um `Set` responde "está marcado?" com `has(id)`.
+   *
+   * ATENÇÃO, estado imutável: para mudar, criamos um Set NOVO (`new
+   * Set(anterior)`) em vez de alterar o atual. O React compara o objeto
+   * antigo com o novo para saber se algo mudou; se mexêssemos no mesmo Set,
+   * ele "não veria" a mudança e não redesenharia.
+   * Docs: https://react.dev/learn/updating-objects-in-state
+   */
+  const [marcados, setMarcados] = useState<Set<Id>>(
+    () => new Set(naGeladeira.map((ingrediente) => ingrediente.id)),
+  )
+  const [enviando, setEnviando] = useState(false)
+
+  function alternar(id: Id) {
+    setMarcados((anterior) => {
+      const novo = new Set(anterior)
+      if (novo.has(id)) novo.delete(id)
+      else novo.add(id)
+      return novo
+    })
+  }
+
+  async function confirmar() {
+    setEnviando(true)
+    try {
+      await onConfirmar(naGeladeira.filter((ingrediente) => marcados.has(ingrediente.id)))
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    // <fieldset> + <legend> agrupam as caixas de marcação com um título,
+    // que o leitor de tela anuncia ao entrar no grupo.
+    // Docs: https://developer.mozilla.org/pt-BR/docs/Web/HTML/Element/fieldset
+    <fieldset
+      aria-label={`Cozinhei ${nomeReceita}`}
+      className="space-y-2 rounded-xl bg-orange-50 p-3 ring-1 ring-orange-200"
+    >
+      <legend className="sr-only">Cozinhei {nomeReceita}</legend>
+      {naGeladeira.length === 0 ? (
+        <p className="text-sm text-stone-700">Nada desta receita está na geladeira.</p>
+      ) : (
+        <>
+          <p className="text-sm font-medium text-stone-800">
+            O que acabou? Os marcados saem da geladeira.
+          </p>
+          <ul className="space-y-1">
+            {naGeladeira.map((ingrediente) => (
+              <li key={ingrediente.id}>
+                {/* Um <label> em volta do checkbox: clicar no texto marca. */}
+                <label className="flex items-center gap-2 text-stone-800">
+                  <input
+                    type="checkbox"
+                    checked={marcados.has(ingrediente.id)}
+                    onChange={() => alternar(ingrediente.id)}
+                    className="size-4 accent-orange-700"
+                  />
+                  {ingrediente.nome}
+                </label>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={confirmar}
+          disabled={enviando}
+          className="rounded-xl bg-orange-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-orange-800 disabled:opacity-50"
+        >
+          Confirmar
+        </button>
+        <button
+          type="button"
+          onClick={onCancelar}
+          className="rounded-xl px-3 py-1.5 text-sm text-stone-700 hover:bg-white"
+        >
+          Cancelar
+        </button>
+      </div>
+    </fieldset>
+  )
+}
+
+export function CartaoSugestao({ sugestao, onCozinhar }: CartaoSugestaoProps) {
   const { receita, ingredientes } = sugestao.receita
   // Um Set com os ids que faltam, para marcar cada ingrediente da lista.
   const idsFaltando = new Set(sugestao.faltando.map((ingrediente) => ingrediente.id))
+  // O formulário "O que acabou?" está aberto?
+  const [cozinhando, setCozinhando] = useState(false)
 
   return (
     <article
@@ -61,7 +178,7 @@ export function CartaoSugestao({ sugestao }: CartaoSugestaoProps) {
       {sugestao.faltando.length > 0 && (
         <p className="text-sm text-amber-900">
           <span className="font-semibold">Falta:</span>{' '}
-          {FORMATO_LISTA.format(sugestao.faltando.map((ingrediente) => ingrediente.nome))}
+          {juntarNomes(sugestao.faltando.map((ingrediente) => ingrediente.nome))}
         </p>
       )}
 
@@ -69,7 +186,7 @@ export function CartaoSugestao({ sugestao }: CartaoSugestaoProps) {
         <p className="text-sm text-red-800">
           <span aria-hidden="true">⏰ </span>
           <span className="font-semibold">Vence em breve:</span>{' '}
-          {FORMATO_LISTA.format(sugestao.vencendo.map((ingrediente) => ingrediente.nome))}
+          {juntarNomes(sugestao.vencendo.map((ingrediente) => ingrediente.nome))}
         </p>
       )}
 
@@ -109,6 +226,28 @@ export function CartaoSugestao({ sugestao }: CartaoSugestaoProps) {
           <p className="mt-2 whitespace-pre-line">{receita.modoPreparo}</p>
         )}
       </details>
+
+      {/* `onCozinhar &&`: o botão só existe quando a tela pediu por ele. */}
+      {onCozinhar &&
+        (cozinhando ? (
+          <FormularioCozinhei
+            nomeReceita={receita.nome}
+            naGeladeira={sugestao.naGeladeira}
+            onConfirmar={async (acabou) => {
+              await onCozinhar(acabou)
+              setCozinhando(false)
+            }}
+            onCancelar={() => setCozinhando(false)}
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setCozinhando(true)}
+            className="rounded-xl bg-orange-100 px-3 py-1.5 text-sm font-semibold text-orange-900 hover:bg-orange-200"
+          >
+            <span aria-hidden="true">🍳 </span>Cozinhei!
+          </button>
+        ))}
     </article>
   )
 }

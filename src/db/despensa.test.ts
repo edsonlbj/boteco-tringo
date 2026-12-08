@@ -3,7 +3,13 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from './db'
-import { adicionarNaDespensa, listarDespensa, removerDaDespensa } from './despensa'
+import {
+  adicionarNaDespensa,
+  definirValidade,
+  listarDespensa,
+  removerDaDespensa,
+  removerIngredientesDaDespensa,
+} from './despensa'
 
 // Reset do "DUT" (o banco) antes de cada teste.
 beforeEach(async () => {
@@ -78,5 +84,41 @@ describe('listarDespensa', () => {
 
     // "Açúcar" fica no "A", e "banana" (minúscula) no "B".
     expect(nomes).toEqual(['Açúcar', 'banana', 'Tomate', 'Zucchini'])
+  })
+})
+
+describe('definirValidade', () => {
+  it('grava e depois apaga a validade de um item', async () => {
+    await adicionarNaDespensa('Leite')
+    const [{ item }] = await listarDespensa()
+
+    await definirValidade(item.id, '2026-12-10')
+    expect((await db.despensa.get(item.id))?.validade).toBe('2026-12-10')
+
+    await definirValidade(item.id, undefined)
+    const depois = await db.despensa.get(item.id)
+    // O campo SOME do registro (não fica `validade: undefined` guardado).
+    expect(depois).toBeDefined()
+    expect(depois && 'validade' in depois).toBe(false)
+  })
+})
+
+describe('removerIngredientesDaDespensa', () => {
+  it('tira só os ingredientes pedidos e diz quantos saíram', async () => {
+    const { ingrediente: ovo } = await adicionarNaDespensa('ovo')
+    const { ingrediente: leite } = await adicionarNaDespensa('leite')
+    await adicionarNaDespensa('tomate')
+
+    const removidos = await removerIngredientesDaDespensa([ovo.id, leite.id, 999])
+
+    expect(removidos).toBe(2) // o 999 não estava lá: não conta
+    expect((await listarDespensa()).map(({ ingrediente }) => ingrediente.nome)).toEqual(['tomate'])
+  })
+
+  it('com a lista vazia, não faz nada', async () => {
+    await adicionarNaDespensa('ovo')
+
+    expect(await removerIngredientesDaDespensa([])).toBe(0)
+    expect(await db.despensa.count()).toBe(1)
   })
 })
