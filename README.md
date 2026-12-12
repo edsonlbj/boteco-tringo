@@ -17,6 +17,11 @@ npm install          # baixa as dependências (cria a pasta node_modules/)
 npm run dev          # servidor de desenvolvimento em http://localhost:5173
 ```
 
+Login (opcional): para a aba **Conta** funcionar, copie `.env.example` para
+`.env.local` e preencha com os dados do projeto Supabase. Sem isso, o app
+funciona normalmente, só sem login. Detalhes em
+[`docs/fase-6.md`](docs/fase-6.md#pr-63-login-opcional-por-código-de-e-mail).
+
 ## Comandos
 
 | Comando | O que faz |
@@ -61,7 +66,7 @@ aba **Checks** da PR. Detalhes em [`docs/ci.md`](docs/ci.md).
   [`docs/sync-nuvem.md`](docs/sync-nuvem.md).
   - [x] 6.1: ids em UUID e `atualizadoEm` no banco local
   - [x] 6.2: schema e Row Level Security no Supabase
-  - [ ] 6.3: login opcional
+  - [x] 6.3: login opcional (código de 6 dígitos por e-mail)
   - [ ] 6.5a: CI testando as migrations e a RLS num Supabase local (GitHub Actions)
   - [ ] 6.4: sincronização (`db/sync.ts`)
   - [ ] 6.5b: migrations aplicadas na produção via GitHub Actions

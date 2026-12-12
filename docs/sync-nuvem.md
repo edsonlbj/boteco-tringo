@@ -73,6 +73,8 @@ Princípios que continuam valendo:
 - **O `domain/` não muda.** A sincronização é um detalhe de `db/` (por
   exemplo, um módulo `db/sync.ts`), e o `domain/` não conhece a nuvem.
 - **Login é opcional.** Quem não fizer login continua usando o app só local.
+  Feito na PR 6.3, com código de 6 dígitos por e-mail (sem senha e sem
+  link mágico, que num PWA instalado abriria fora do app).
 
 Decisões da fase:
 

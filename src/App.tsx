@@ -8,14 +8,14 @@
  * dentro de outros (<Secao ... />) e passa "portas" de entrada chamadas
  * PROPS. Quando as entradas mudam, o React "re-renderiza" a saída.
  *
- * O App tem quatro telas, "Geladeira", "Receitas" (Fase 3), "Sugestões"
- * (Fase 4) e "Backup" (Fase 5), e uma barra de navegação para alternar
- * entre elas. (Até a Fase 4 havia também uma seção "Em breve" com o que
+ * O App tem cinco telas, "Geladeira", "Receitas" (Fase 3), "Sugestões"
+ * (Fase 4), "Backup" (Fase 5) e "Conta" (Fase 6.3, login opcional), e uma
+ * barra de navegação para alternar entre elas. (Até a Fase 4 havia também uma seção "Em breve" com o que
  * faltava; com a Fase 5, tudo o que ela listava chegou, e ela saiu.)
  *
  * NAVEGAÇÃO SEM BIBLIOTECA: apps maiores usam um "roteador" (ex.: React
  * Router), que liga cada tela a um endereço (/receitas) e faz o botão
- * "voltar" do navegador funcionar. Com só quatro telas, um `useState` com a
+ * "voltar" do navegador funcionar. Com só cinco telas, um `useState` com a
  * tela atual resolve, e evitamos uma dependência. Se o app crescer, trocar
  * por um roteador é uma mudança localizada aqui.
  *
@@ -25,6 +25,7 @@
 
 import { useState, type ComponentType } from 'react'
 import { TelaBackup } from './features/backup/TelaBackup'
+import { TelaConta } from './features/conta/TelaConta'
 import { TelaGeladeira } from './features/despensa/TelaGeladeira'
 import { TelaReceitas } from './features/receitas/TelaReceitas'
 import { TelaSugestoes } from './features/sugestoes/TelaSugestoes'
@@ -41,10 +42,11 @@ const TELAS = [
   { id: 'receitas', emoji: '📖', rotulo: 'Receitas' },
   { id: 'sugestoes', emoji: '✨', rotulo: 'Sugestões' },
   { id: 'backup', emoji: '💾', rotulo: 'Backup' },
+  { id: 'conta', emoji: '👤', rotulo: 'Conta' },
 ] as const
 
 /**
- * O tipo "um dos ids da lista acima": 'geladeira' | 'receitas' | 'sugestoes' | 'backup'.
+ * O tipo "um dos ids da lista acima": 'geladeira' | 'receitas' | ... | 'conta'.
  * `(typeof TELAS)[number]` = o tipo de um item qualquer da lista; `['id']`
  * pega o tipo do campo id. Se uma tela for acrescentada em TELAS, este tipo
  * se atualiza sozinho.
@@ -68,6 +70,7 @@ const COMPONENTE_DA_TELA: Record<IdTela, ComponentType> = {
   receitas: TelaReceitas,
   sugestoes: TelaSugestoes,
   backup: TelaBackup,
+  conta: TelaConta,
 }
 
 // `export default` permite que outros arquivos façam `import App from './App'`.
@@ -103,9 +106,12 @@ export default function App() {
                 https://tailwindcss.com/docs/hover-focus-and-other-states#aria-states
         */}
         <nav aria-label="Telas do app">
-          {/* 4 colunas: com 4 telas num celular, o emoji fica EM CIMA do
-              rótulo (flex-col), como numa barra de abas de app. */}
-          <ul className="grid grid-cols-4 gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-orange-100">
+          {/* 5 colunas, uma por tela: num celular, o emoji fica EM CIMA do
+              rótulo (flex-col), como numa barra de abas de app. Com 5 abas,
+              o texto fica menor (text-xs) e volta ao normal (sm:text-sm) em
+              telas a partir de 640px: o prefixo `sm:` é um "breakpoint".
+              Docs: https://tailwindcss.com/docs/responsive-design */}
+          <ul className="grid grid-cols-5 gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-orange-100">
             {TELAS.map(({ id, emoji, rotulo }) => (
               <li key={id}>
                 <button
@@ -113,7 +119,7 @@ export default function App() {
                   onClick={() => setTela(id)}
                   // `undefined` = o atributo nem aparece no HTML.
                   aria-current={tela === id ? 'page' : undefined}
-                  className="flex w-full flex-col items-center rounded-xl px-1 py-2 text-sm font-medium text-stone-700 hover:bg-orange-50 aria-[current=page]:bg-orange-700 aria-[current=page]:text-white"
+                  className="flex w-full flex-col items-center rounded-xl px-1 py-2 text-xs font-medium sm:text-sm text-stone-700 hover:bg-orange-50 aria-[current=page]:bg-orange-700 aria-[current=page]:text-white"
                 >
                   <span aria-hidden="true" className="text-lg">
                     {emoji}

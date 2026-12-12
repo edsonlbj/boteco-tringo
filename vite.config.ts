@@ -77,5 +77,15 @@ export default defineConfig({
     environment: 'jsdom',
     // Arquivo executado antes de cada arquivo de teste (setup comum).
     setupFiles: ['./src/test/setup.ts'],
+    // Os testes NUNCA falam com o Supabase de verdade. Se existir um
+    // `.env.local` com as chaves do projeto (para o `npm run dev`), o Vitest
+    // também o leria. Zeramos as variáveis aqui: nos testes, o login aparece
+    // como "não configurado", e quem testa o login usa dublês (vi.mock).
+    // Analogia: desligar o acesso ao hardware real na regressão.
+    // Docs: https://vitest.dev/config/#env
+    env: {
+      VITE_SUPABASE_URL: '',
+      VITE_SUPABASE_PUBLISHABLE_KEY: '',
+    },
   },
 })

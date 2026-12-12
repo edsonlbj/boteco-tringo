@@ -9,7 +9,7 @@ em que são feitas:
 |---|---|---|
 | **6.1** | Ids em UUID + `atualizadoEm` (banco local, sem nuvem) | ✅ |
 | **6.2** | Schema SQL + Row Level Security no Supabase | ✅ |
-| 6.3 | Login opcional | a fazer |
+| **6.3** | Login opcional (código de 6 dígitos por e-mail) | ✅ |
 | 6.5a | CI: aplicar as migrations e rodar `supabase/tests/` num Supabase local | a fazer |
 | 6.4 | `db/sync.ts`: enviar e receber dados | a fazer |
 | 6.5b | GitHub Actions aplicando as migrations na produção | a fazer |
@@ -385,3 +385,185 @@ falhou não prova nada.
 - Advisors (lint do banco): <https://supabase.com/docs/guides/database/database-advisors>
 - Gerar tipos TypeScript: <https://supabase.com/docs/guides/api/rest/generating-types>
 - Códigos de erro do Postgres: <https://www.postgresql.org/docs/current/errcodes-appendix.html>
+
+---
+
+## PR 6.3: login opcional por código de e-mail
+
+O app ganha a tela **👤 Conta**. Ela serve só para o app saber **quem** é o
+usuário: **nenhum dado vai para a nuvem ainda** (isso é a PR 6.4). Quem não
+entrar continua usando o app só no aparelho, como antes.
+
+### 1. Arquivos
+
+```
+.env.example                   modelo das variáveis do Supabase (versionado)
+.env.local                     os valores reais (NÃO versionado: *.local)
+src/
+  env.d.ts                     tipos de import.meta.env.VITE_...
+  domain/login.ts (+ teste)    validar e-mail/código, traduzir erros (puro)
+  db/supabase.ts               o cliente Supabase, um só para o app
+  db/auth.ts (+ teste)         enviarCodigo, confirmarCodigo, sair, observarSessao
+  features/conta/
+    useSessao.ts               hook: "quem está logado agora?"
+    FormularioLogin.tsx        e-mail → código (máquina de 2 estados)
+    TelaConta.tsx (+ teste)    a tela: não configurado / verificando / form / logado
+vite.config.ts                 zera as variáveis do Supabase nos testes
+```
+
+Dependência nova: [`@supabase/supabase-js`](https://supabase.com/docs/reference/javascript/introduction),
+a biblioteca oficial. Ela guarda a sessão, renova o token e, na PR 6.4,
+vai ler e gravar as tabelas. Escrever isso à mão seria reimplementar um
+protocolo de autenticação.
+
+### 2. O fluxo
+
+```
+ App                                  Supabase Auth
+  │ enviarCodigo(email) ───────────────►│ cria a conta, se for a 1ª vez
+  │                                     │ manda o e-mail com o código
+  │ confirmarCodigo(email, "123456") ──►│ confere
+  │◄─────────────── sessão (JWT + refresh token)
+  │ grava no localStorage; evento SIGNED_IN → a tela mostra a conta
+```
+
+- **JWT (token de acesso)**: um "crachá" assinado pelo Supabase, que diz
+  "este é o usuário `abc-123`" e vale cerca de 1 hora. Toda requisição ao
+  banco o leva junto, e é dele que o `auth.uid()` da RLS (PR 6.2) lê o id.
+  Forjar um exigiria a chave de assinatura do servidor.
+- **Refresh token**: troca um crachá vencido por um novo, sem pedir o
+  código de novo. O `supabase-js` faz isso sozinho (`autoRefreshToken`).
+- **Sem senha**: não existe "cadastrar" separado de "entrar". No primeiro
+  código confirmado, a conta passa a existir.
+
+Por que **código** e não **link mágico**: num PWA instalado, o link do
+e-mail costuma abrir no navegador comum, e não no app. A sessão ficaria no
+lugar errado. Com o código, o usuário continua dentro do app. Bônus: alguns
+antivírus de e-mail "clicam" nos links para inspecioná-los e gastam o link
+antes do usuário; o código não sofre com isso.
+
+### 3. Camadas (a mesma divisão das outras telas)
+
+| Camada | Arquivo | Sabe de Supabase? | Sabe de React? |
+|---|---|---|---|
+| Regras | `domain/login.ts` | não | não |
+| "Driver" | `db/auth.ts` | **sim** (só ele) | não |
+| Tela | `features/conta/*` | não | sim |
+
+A tela só conhece funções em português (`enviarCodigo`, `sair`) e o nosso
+tipo `Sessao { userId, email }`. Trocar de serviço de login mexeria só no
+`db/auth.ts`, como trocar o driver de um periférico.
+
+A biblioteca **não lança** erros: devolve `{ data, error }`, e o
+adaptador confere `error` e o converte num `ErroDeLogin` com mensagem em
+português (`mensagemDeErroDeLogin`). Analogia: ler o registrador de status
+depois de cada operação.
+
+### 4. Variáveis de ambiente e a chave "pública"
+
+O endereço do projeto e a chave vêm de `import.meta.env.VITE_...`, que o
+Vite preenche **no build** a partir dos arquivos `.env*`. Só variáveis com
+prefixo `VITE_` chegam ao navegador (proteção contra vazar segredos).
+
+A chave *publishable* (`sb_publishable_...`) vai dentro do JavaScript, que
+qualquer um pode baixar. **Tudo bem**: ela só identifica o projeto. Sem um
+JWT de login, o papel é `anon`, e a RLS da PR 6.2 não dá a ele acesso a
+nada. A chave **secreta** (`sb_secret_...`/`service_role`) ignora a RLS e
+**nunca** pode ir para o app.
+
+Sem as variáveis (no CI, por exemplo), `supabase` fica `null` e a tela
+Conta diz "login não configurado": o login é opcional até na configuração.
+
+### 5. Configuração no painel do Supabase (uma vez por projeto)
+
+Por padrão, o e-mail do Supabase traz um **link**, não um código. O código
+`{{ .Token }}` precisa ser colocado nos modelos de e-mail:
+
+1. Painel → **Authentication** → **Emails** (Templates).
+2. No modelo **Magic Link** (usado por quem já tem conta), troque o corpo por
+   algo como:
+   ```html
+   <h2>Seu código do Boteco Tringo</h2>
+   <p>Digite este código no app: <strong>{{ .Token }}</strong></p>
+   <p>Ele vale por pouco tempo. Se não foi você, ignore este e-mail.</p>
+   ```
+3. Faça o mesmo no modelo **Confirm signup** (usado no primeiro acesso,
+   quando a conta é criada).
+4. Em **Authentication → Sign In / Providers → Email**, confira se
+   **Email OTP Length** está em **6**. (O app aceita de 6 a 10, mas o texto
+   da tela fala em 6.)
+
+Limite do plano grátis: o servidor de e-mail embutido do Supabase manda
+**poucos e-mails por hora** e é feito para testes. Para uso real, configure
+um SMTP próprio (Authentication → Emails → SMTP Settings).
+Docs: <https://supabase.com/docs/guides/auth/auth-smtp>
+
+### 6. Como testar à mão
+
+1. `cp .env.example .env.local` e preencha (painel → Project Settings → API
+   Keys). Reinicie o `npm run dev`: o Vite só lê `.env*` ao iniciar.
+2. Abra a aba **Conta**, digite seu e-mail, **Enviar código**.
+3. Digite o código do e-mail e **Entrar**. A tela mostra o e-mail da conta.
+4. Recarregue a página: continua logado (sessão no localStorage).
+5. Ferramentas do desenvolvedor (F12) → Application → Local Storage: veja a
+   chave `sb-<ref>-auth-token`. Cole o `access_token` em <https://jwt.io>
+   e procure o campo `sub`: é o seu `user_id`, o mesmo do `auth.uid()`.
+6. **Sair**: volta ao formulário, e a geladeira e as receitas continuam lá.
+7. No painel, **Authentication → Users** mostra o usuário criado.
+
+### 7. Lições e armadilhas
+
+- **`in` enxerga herança.** A primeira versão de `mensagemDeErroDeLogin`
+  usava `erro.code in MENSAGENS_POR_CODIGO`. Mas `'toString' in {}` é
+  `true`: todo objeto herda `toString`, `constructor`... Um código com esse
+  nome devolveria uma função no lugar de um texto. O teste "não confunde
+  propriedades herdadas" pegou o problema; a correção é `Object.hasOwn`.
+- **Callback do `onAuthStateChange` não pode esperar o próprio `auth`.**
+  Chamar `await supabase.auth...` dentro dele pode travar o cliente
+  (deadlock). O nosso só repassa os dados.
+- **Testes não tocam o servidor.** `vite.config.ts` zera as variáveis no
+  Vitest, então um `.env.local` real nunca vaza para a regressão. Quem
+  testa login usa `vi.mock` com dublês (o BFM no lugar do periférico).
+- **Sair precisa de internet.** O `signOut` avisa o servidor para invalidar
+  o refresh token; offline, a biblioteca devolve erro e **mantém** a sessão.
+  A tela mostra "Sem conexão". Usamos `scope: 'local'` para sair só deste
+  aparelho.
+- **O pacote do app cresceu**: de ~356 kB para ~582 kB (~110 → ~168 kB com
+  gzip), e o Vite avisa "chunk maior que 500 kB". É o `supabase-js`. Não
+  dividimos o pacote agora porque, na PR 6.4, a sincronização vai precisar
+  da biblioteca logo ao abrir o app. O aviso é um lembrete, não um erro.
+
+### 8. O que ficou para a PR 6.4
+
+- O que fazer com os dados locais ao **sair** (manter? apagar?) e ao
+  **entrar** num aparelho que já tem dados (juntar com os da nuvem?).
+- Usar o `userId` da sessão para enviar e receber as tabelas.
+
+### 9. Exercícios
+
+1. Entre, abra o localStorage e decodifique o JWT em <https://jwt.io>. Que
+   campos (`claims`) ele tem? Quando ele vence (`exp`)?
+2. Com o app aberto, desligue a internet (F12 → Network → Offline) e tente
+   **Enviar código** e **Sair**. Leia as mensagens e ache, no código, onde
+   cada uma é escolhida.
+3. Em `domain/login.ts`, troque `Object.hasOwn` de volta por `in` e rode os
+   testes. Qual falha? (Injeção de falha: prove que o teste enxerga o bug.)
+4. Acrescente uma mensagem para o código de erro `email_address_not_authorized`
+   (lista em <https://supabase.com/docs/guides/auth/debugging/error-codes>),
+   com teste.
+
+### 10. Referências
+
+- Login sem senha (OTP): <https://supabase.com/docs/guides/auth/auth-email-passwordless#with-otp>
+- Modelos de e-mail: <https://supabase.com/docs/guides/auth/auth-email-templates>
+- `signInWithOtp` / `verifyOtp`: <https://supabase.com/docs/reference/javascript/auth-signinwithotp>
+- `onAuthStateChange`: <https://supabase.com/docs/reference/javascript/auth-onauthstatechange>
+- Sessões e JWT: <https://supabase.com/docs/guides/auth/sessions>
+- Chaves de API: <https://supabase.com/docs/guides/api/api-keys>
+- Variáveis de ambiente no Vite: <https://vite.dev/guide/env-and-mode>
+- O que é um JWT: <https://jwt.io/introduction>
+- Hooks próprios: <https://react.dev/learn/reusing-logic-with-custom-hooks>
+- `useEffect` e cleanup: <https://react.dev/reference/react/useEffect>
+- Mocks de módulo no Vitest: <https://vitest.dev/guide/mocking.html#modules>
+- `Object.hasOwn`: <https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn>
+- `inputmode` e `autocomplete="one-time-code"`: <https://developer.mozilla.org/pt-BR/docs/Web/HTML/Global_attributes/inputmode>
