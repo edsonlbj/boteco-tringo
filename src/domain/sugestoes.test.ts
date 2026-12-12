@@ -21,11 +21,22 @@ import type { Ingrediente, ItemDespensa } from './tipos'
 
 const HOJE = '2026-12-06'
 
-let proximoId = 1
+/** O algoritmo não olha para o `atualizadoEm`; qualquer valor serve. */
+const CARIMBO = '2026-12-01T10:00:00.000Z'
+
+/**
+ * Ids de teste: "id-1", "id-2"... Desde a Fase 6 o id é um texto (UUID). O
+ * algoritmo só compara ids entre si, então não precisam ser UUIDs de verdade.
+ */
+let contador = 0
+function proximoId(): string {
+  contador += 1
+  return `id-${contador}`
+}
 
 /** Um ingrediente. `basico: true` para sal, água etc. */
 function ing(nome: string, basico = false): Ingrediente {
-  return { id: proximoId++, nome, nomeNormalizado: nome, sinonimos: [], basico }
+  return { id: proximoId(), atualizadoEm: CARIMBO, nome, nomeNormalizado: nome, sinonimos: [], basico }
 }
 
 const ovo = ing('ovo')
@@ -47,9 +58,9 @@ function receita(
   itens: ItemReceita[],
   extras: { tempo?: number } = {},
 ): ReceitaParaSugestao {
-  const id = proximoId++
+  const id = proximoId()
   return {
-    receita: { id, nome, modoPreparo: '', porcoes: 1, tags: [], ...extras },
+    receita: { id, atualizadoEm: CARIMBO, nome, modoPreparo: '', porcoes: 1, tags: [], ...extras },
     ingredientes: itens.map((item, ordem) => {
       // `'opcional' in item` distingue as duas formas aceitas em ItemReceita.
       const ingrediente = 'opcional' in item ? item.ingrediente : item
@@ -67,7 +78,11 @@ function opc(ingrediente: Ingrediente) {
 
 /** Itens de despensa para estes ingredientes (sem validade). */
 function naDespensa(...ingredientes: Ingrediente[]): ItemDespensa[] {
-  return ingredientes.map((ingrediente) => ({ id: proximoId++, ingredienteId: ingrediente.id }))
+  return ingredientes.map((ingrediente) => ({
+    id: proximoId(),
+    atualizadoEm: CARIMBO,
+    ingredienteId: ingrediente.id,
+  }))
 }
 
 /** Os nomes das receitas de um grupo, para asserções curtas. */
@@ -204,9 +219,9 @@ describe('sugerirReceitas: ordenação', () => {
 
   it('põe primeiro quem usa ingredientes perto do vencimento', () => {
     const despensa: ItemDespensa[] = [
-      { id: 900, ingredienteId: ovo.id, validade: '2027-01-30' },
-      { id: 901, ingredienteId: leite.id, validade: '2026-12-07' }, // vence amanhã
-      { id: 902, ingredienteId: queijo.id },
+      { id: 'item-900', atualizadoEm: CARIMBO, ingredienteId: ovo.id, validade: '2027-01-30' },
+      { id: 'item-901', atualizadoEm: CARIMBO, ingredienteId: leite.id, validade: '2026-12-07' }, // vence amanhã
+      { id: 'item-902', atualizadoEm: CARIMBO, ingredienteId: queijo.id },
     ]
     const receitas = [
       receita('Omelete', [ovo, queijo], { tempo: 5 }),
@@ -223,8 +238,8 @@ describe('sugerirReceitas: ordenação', () => {
 
   it('o vencimento vem antes da cobertura', () => {
     const despensa: ItemDespensa[] = [
-      { id: 910, ingredienteId: tomate.id, validade: HOJE }, // vence hoje
-      { id: 911, ingredienteId: queijo.id },
+      { id: 'item-910', atualizadoEm: CARIMBO, ingredienteId: tomate.id, validade: HOJE }, // vence hoje
+      { id: 'item-911', atualizadoEm: CARIMBO, ingredienteId: queijo.id },
     ]
     const receitas = [
       receita('Salada', [queijo, cebolinha]), // cobertura 1/2

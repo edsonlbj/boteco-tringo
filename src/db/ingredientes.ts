@@ -16,6 +16,7 @@
  *   async/await: https://developer.mozilla.org/pt-BR/docs/Learn/JavaScript/Asynchronous/Promises
  *   Dexie where: https://dexie.org/docs/Table/Table.where()
  */
+import { agoraISO, novoId } from '../domain/ids'
 import { chaveDoIngrediente, novoIngrediente } from '../domain/ingredientes'
 import type { Ingrediente } from '../domain/tipos'
 import { db } from './db'
@@ -70,9 +71,10 @@ export async function obterOuCriarIngrediente(nome: string): Promise<Ingrediente
     const existente = await buscarIngrediente(nome)
     if (existente) return existente
 
-    // `add` grava e devolve o id gerado pelo auto-incremento.
-    const id = await db.ingredientes.add(novo)
-    // `{ ...novo, id }`: um objeto novo com todos os campos de `novo` + o id.
-    return { ...novo, id }
+    // `{ ...novo, id, atualizadoEm }`: um objeto novo com todos os campos de
+    // `novo` + o id (UUID gerado aqui, no aparelho) + o carimbo de tempo.
+    const ingrediente: Ingrediente = { ...novo, id: novoId(), atualizadoEm: agoraISO() }
+    await db.ingredientes.add(ingrediente)
+    return ingrediente
   })
 }

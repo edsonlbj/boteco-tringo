@@ -2,6 +2,7 @@
  * Testes do acesso às receitas no banco (IndexedDB falso, ver src/test/setup.ts).
  */
 import { beforeEach, describe, expect, it } from 'vitest'
+import { ehUuid } from '../domain/ids'
 import type { RascunhoReceita } from '../domain/receitas'
 import { db } from './db'
 import { adicionarNaDespensa } from './despensa'
@@ -40,6 +41,7 @@ describe('salvarReceita', () => {
   it('cria a receita, os ingredientes e as ligações entre eles', async () => {
     const id = await salvarReceita(rascunho())
 
+    expect(ehUuid(id)).toBe(true) // Fase 6: id gerado no aparelho
     expect(await db.receitas.get(id)).toMatchObject({ nome: 'Omelete', porcoes: 1, tempo: 10 })
     expect(await db.ingredientes.count()).toBe(2)
 
@@ -63,6 +65,8 @@ describe('salvarReceita', () => {
 
   it('editar substitui os dados e os ingredientes da receita', async () => {
     const id = await salvarReceita(rascunho())
+    // Carimbo "antigo" forçado, para ver que a edição o renova (Fase 6).
+    await db.receitas.update(id, { atualizadoEm: '2000-01-01T00:00:00.000Z' })
 
     const mesmoId = await salvarReceita(
       rascunho({
@@ -77,6 +81,7 @@ describe('salvarReceita', () => {
 
     expect(mesmoId).toBe(id)
     expect(await db.receitas.count()).toBe(1)
+    expect((await db.receitas.get(id))?.atualizadoEm).not.toBe('2000-01-01T00:00:00.000Z')
     expect(await resumo()).toEqual([
       { nome: 'Omelete de queijo', ingredientes: ['Queijo', 'Ovos'] },
     ])

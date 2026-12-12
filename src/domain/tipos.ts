@@ -19,11 +19,38 @@
  */
 
 /**
- * Identificador numérico gerado pelo banco (auto-incremento).
- * Dar um nome ao tipo, mesmo sendo só `number`, deixa o código mais legível:
- * `ingredienteId: Id` diz mais do que `ingredienteId: number`.
+ * Identificador de um registro: um UUID em texto, gerado no próprio aparelho
+ * por `novoId()` (veja ids.ts), como "3f2b8c1e-9a4d-4f6e-8b1a-2c3d4e5f6a7b".
+ *
+ * Até a Fase 5 era um número dado pelo banco (1, 2, 3...). Mudou na Fase 6
+ * porque, com a sincronização, vários aparelhos criam registros ao mesmo
+ * tempo, e números contados por cada um colidiriam.
+ *
+ * Dar um nome ao tipo deixa o código mais legível (`ingredienteId: Id` diz
+ * mais do que `ingredienteId: string`) e permitiu trocar `number` por
+ * `string` mudando UMA linha: o compilador apontou todos os lugares que
+ * dependiam do tipo antigo.
  */
-export type Id = number
+export type Id = string
+
+/**
+ * Campos que todo registro "principal" (ingrediente, item da despensa,
+ * receita) tem, para a sincronização (Fase 6).
+ *
+ * `atualizadoEm`: instante da última gravação, em texto ISO UTC
+ * ("2026-12-12T18:30:00.000Z"). Quando o mesmo registro for alterado em dois
+ * aparelhos, a sincronização vai usar este campo para decidir quem vence
+ * ("a última escrita vence"). É obrigatório (sem `?`) de propósito: assim o
+ * TypeScript recusa criar um registro sem ele.
+ *
+ * Um tipo pode ser COMBINADO com outro com `&` (interseção): `Ingrediente`
+ * abaixo tem os seus campos E os de `Registro`.
+ * Docs: https://www.typescriptlang.org/docs/handbook/2/objects.html#intersection-types
+ */
+export type Registro = {
+  id: Id
+  atualizadoEm: string
+}
 
 /**
  * Um ingrediente "do mundo": tomate, farinha de trigo, mandioca...
@@ -34,8 +61,7 @@ export type Id = number
  * livres. (Analogia: um único sinal com vários fan-outs, em vez de fios
  * paralelos com o mesmo nome.)
  */
-export type Ingrediente = {
-  id: Id
+export type Ingrediente = Registro & {
   /** Nome como o usuário escreveu da primeira vez, para exibir na tela. */
   nome: string
   /**
@@ -57,8 +83,7 @@ export type Ingrediente = {
  * Um item na despensa/geladeira do usuário: "eu tenho este ingrediente".
  * Quantidade e validade são opcionais: o essencial é saber se TEM.
  */
-export type ItemDespensa = {
-  id: Id
+export type ItemDespensa = Registro & {
   ingredienteId: Id
   quantidade?: number
   /** Unidade livre: "g", "kg", "un", "xícara"... */
@@ -74,8 +99,7 @@ export type ItemDespensa = {
 }
 
 /** Uma receita cadastrada pelo usuário. */
-export type Receita = {
-  id: Id
+export type Receita = Registro & {
   nome: string
   modoPreparo: string
   porcoes: number
@@ -91,6 +115,10 @@ export type Receita = {
  * É uma tabela de ASSOCIAÇÃO (relação muitos-para-muitos): uma receita tem
  * vários ingredientes, e um ingrediente aparece em várias receitas. Não tem
  * `id` próprio: o par (receitaId, ingredienteId) já identifica a linha.
+ *
+ * Também não tem `atualizadoEm`: as ligações PERTENCEM à receita. Toda vez
+ * que a lista de ingredientes muda, a receita inteira é regravada (e ganha
+ * um `atualizadoEm` novo), então o carimbo da receita vale para elas.
  */
 export type IngredienteReceita = {
   receitaId: Id
@@ -102,8 +130,8 @@ export type IngredienteReceita = {
   /**
    * Posição do ingrediente na lista da receita (0, 1, 2...), para mostrar na
    * mesma ordem em que o usuário escreveu. Sem isso, a ordem viria da chave
-   * do banco ([receitaId+ingredienteId]), ou seja, a ordem de CRIAÇÃO dos
-   * ingredientes, e não a da receita.
+   * do banco ([receitaId+ingredienteId]), e não a da receita. (Desde a Fase 6
+   * os ids são UUIDs aleatórios, então essa ordem seria um sorteio.)
    * Adicionado na Fase 3. Como não é um índice, o schema do banco não muda
    * (veja o comentário em db/db.ts).
    */

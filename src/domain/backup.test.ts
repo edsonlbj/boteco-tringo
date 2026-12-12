@@ -15,9 +15,54 @@ import {
   validarBackup,
   type DadosDoBackup,
 } from './backup'
+import type { DadosV1 } from './migracaoUuid'
+
+/**
+ * UUIDs fixos e legíveis para os testes. Um UUID "de verdade" é aleatório,
+ * mas aqui queremos valores previsíveis, que aparecem iguais em toda
+ * execução (como um seed fixo numa simulação).
+ */
+const OVO = '00000000-0000-4000-8000-000000000001'
+const SAL = '00000000-0000-4000-8000-000000000002'
+const ITEM_OVO = '00000000-0000-4000-8000-000000000011'
+const OVO_COZIDO = '00000000-0000-4000-8000-000000000021'
+const NAO_EXISTE = '00000000-0000-4000-8000-000000000099'
+const CARIMBO = '2026-12-01T10:00:00.000Z'
 
 /** Um conjunto pequeno e VÁLIDO de dados, base para os testes. */
 function dadosValidos(): DadosDoBackup {
+  return {
+    ingredientes: [
+      { id: OVO, atualizadoEm: CARIMBO, nome: 'Ovo', nomeNormalizado: 'ovo', sinonimos: [] },
+      {
+        id: SAL,
+        atualizadoEm: CARIMBO,
+        nome: 'Sal',
+        nomeNormalizado: 'sal',
+        sinonimos: [],
+        basico: true,
+      },
+    ],
+    despensa: [{ id: ITEM_OVO, atualizadoEm: CARIMBO, ingredienteId: OVO, validade: '2026-12-10' }],
+    receitas: [
+      {
+        id: OVO_COZIDO,
+        atualizadoEm: CARIMBO,
+        nome: 'Ovo cozido',
+        modoPreparo: 'Cozinhe.',
+        porcoes: 1,
+        tags: [],
+      },
+    ],
+    ingredientesReceita: [
+      { receitaId: OVO_COZIDO, ingredienteId: OVO, quantidade: 2, ordem: 0 },
+      { receitaId: OVO_COZIDO, ingredienteId: SAL, opcional: true, ordem: 1 },
+    ],
+  }
+}
+
+/** Os mesmos dados, no formato da versão 1 do arquivo (Fase 5: ids numéricos). */
+function dadosV1(): DadosV1 {
   return {
     ingredientes: [
       { id: 1, nome: 'Ovo', nomeNormalizado: 'ovo', sinonimos: [] },
@@ -30,6 +75,21 @@ function dadosValidos(): DadosDoBackup {
       { receitaId: 1, ingredienteId: 2, opcional: true, ordem: 1 },
     ],
   }
+}
+
+/** Texto de um arquivo da versão 1, como o app da Fase 5 o gravava. */
+function arquivoV1(dados: unknown = dadosV1()): string {
+  return JSON.stringify({ app: 'boteco-tringo', versao: 1, exportadoEm: CARIMBO, dados })
+}
+
+/**
+ * Gerador de ids previsível para os testes: "id-1", "id-2"... Não são UUIDs
+ * válidos, mas a conversão não confere o formato (quem gera é o próprio app);
+ * e assim fica fácil ver nos testes QUAL id foi parar onde.
+ */
+function geradorDeTeste(): () => string {
+  let n = 0
+  return () => `id-${++n}`
 }
 
 const AGORA = new Date('2026-12-06T21:30:00.000Z')
@@ -53,7 +113,7 @@ describe('montarBackup e nomeDoArquivo', () => {
 
     expect(backup).toMatchObject({
       app: 'boteco-tringo',
-      versao: 1,
+      versao: 2,
       exportadoEm: '2026-12-06T21:30:00.000Z',
     })
     expect(backup.dados.receitas).toHaveLength(1)
@@ -81,6 +141,61 @@ describe('validarBackup: arquivos válidos', () => {
   })
 })
 
+describe('validarBackup: arquivos da versão 1 (antes da Fase 6)', () => {
+  it('converte para ids novos e mantém as referências apontando certo', () => {
+    const backup = validarBackup(arquivoV1(), geradorDeTeste(), CARIMBO)
+
+    // Ordem de geração: ingredientes (id-1, id-2), receitas (id-3), despensa (id-4).
+    expect(backup.versao).toBe(2)
+    expect(backup.dados).toEqual({
+      ingredientes: [
+        { id: 'id-1', atualizadoEm: CARIMBO, nome: 'Ovo', nomeNormalizado: 'ovo', sinonimos: [] },
+        {
+          id: 'id-2',
+          atualizadoEm: CARIMBO,
+          nome: 'Sal',
+          nomeNormalizado: 'sal',
+          sinonimos: [],
+          basico: true,
+        },
+      ],
+      receitas: [
+        {
+          id: 'id-3',
+          atualizadoEm: CARIMBO,
+          nome: 'Ovo cozido',
+          modoPreparo: 'Cozinhe.',
+          porcoes: 1,
+          tags: [],
+        },
+      ],
+      despensa: [{ id: 'id-4', atualizadoEm: CARIMBO, ingredienteId: 'id-1', validade: '2026-12-10' }],
+      ingredientesReceita: [
+        { receitaId: 'id-3', ingredienteId: 'id-1', quantidade: 2, ordem: 0 },
+        { receitaId: 'id-3', ingredienteId: 'id-2', opcional: true, ordem: 1 },
+      ],
+    })
+  })
+
+  it('sem gerador informado, usa UUIDs de verdade', () => {
+    const backup = validarBackup(arquivoV1())
+
+    expect(backup.dados.ingredientes[0].id).toMatch(/^[0-9a-f-]{36}$/)
+  })
+
+  it('valida com as regras da versão 1: recusa id que não é número', () => {
+    const dados = dadosV1()
+    ;(dados.ingredientes[0] as unknown as Record<string, unknown>).id = OVO
+    esperaErro(arquivoV1(dados), 'item 1 da lista de ingredientes é inválido')
+  })
+
+  it('recusa referências quebradas antes de converter', () => {
+    const dados = dadosV1()
+    dados.despensa[0].ingredienteId = 99
+    esperaErro(arquivoV1(dados), 'não existem nele')
+  })
+})
+
 describe('validarBackup: arquivos inválidos', () => {
   it('recusa texto que não é JSON', () => {
     esperaErro('isto não é json {', 'não é um JSON válido')
@@ -97,11 +212,11 @@ describe('validarBackup: arquivos inválidos', () => {
 
   it('recusa versão mais nova ou desconhecida', () => {
     esperaErro(
-      arquivo((b) => (b.versao = 2)),
+      arquivo((b) => (b.versao = 3)),
       'versão mais nova',
     )
     esperaErro(
-      arquivo((b) => (b.versao = '1')),
+      arquivo((b) => (b.versao = '2')),
       'versão mais nova',
     )
     esperaErro(
@@ -136,11 +251,32 @@ describe('validarBackup: arquivos inválidos', () => {
     )
   })
 
+  it('recusa id que não é UUID (Fase 6)', () => {
+    esperaErro(
+      arquivo((b) => {
+        ;(b.dados as Record<string, unknown[]>).ingredientes[0] = {
+          ...(b.dados as DadosDoBackup).ingredientes[0],
+          id: 1,
+        }
+      }),
+      'item 1 da lista de ingredientes é inválido',
+    )
+  })
+
+  it('recusa registro sem atualizadoEm (Fase 6)', () => {
+    esperaErro(
+      arquivo((b) => {
+        delete (b.dados as Record<string, Record<string, unknown>[]>).receitas[0].atualizadoEm
+      }),
+      'item 1 da lista de receitas é inválido',
+    )
+  })
+
   it('recusa ids repetidos', () => {
     esperaErro(
       arquivo((b) => {
         const dados = b.dados as DadosDoBackup
-        dados.ingredientes[1].id = 1
+        dados.ingredientes[1].id = OVO
       }),
       'registros repetidos',
     )
@@ -149,13 +285,13 @@ describe('validarBackup: arquivos inválidos', () => {
   it('recusa referência a ingrediente ou receita que não existe', () => {
     esperaErro(
       arquivo((b) => {
-        ;(b.dados as DadosDoBackup).despensa[0].ingredienteId = 99
+        ;(b.dados as DadosDoBackup).despensa[0].ingredienteId = NAO_EXISTE
       }),
       'não existem nele',
     )
     esperaErro(
       arquivo((b) => {
-        ;(b.dados as DadosDoBackup).ingredientesReceita[0].receitaId = 99
+        ;(b.dados as DadosDoBackup).ingredientesReceita[0].receitaId = NAO_EXISTE
       }),
       'não existem nele',
     )
@@ -168,7 +304,7 @@ describe('resumirBackup', () => {
     expect(resumirBackup(backup)).toBe('1 receita e 1 item na geladeira')
 
     backup.dados.receitas = []
-    backup.dados.despensa.push({ id: 2, ingredienteId: 2 })
+    backup.dados.despensa.push({ id: NAO_EXISTE, atualizadoEm: CARIMBO, ingredienteId: SAL })
     expect(resumirBackup(backup)).toBe('0 receitas e 2 itens na geladeira')
   })
 })

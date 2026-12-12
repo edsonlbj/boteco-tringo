@@ -1,9 +1,8 @@
-# Sincronização na nuvem por usuário (planejamento futuro)
+# Sincronização na nuvem por usuário (planejamento)
 
-> **Status: ideia para o futuro, ainda não implementada.** Hoje o app é
-> local-first, sem login e sem backend. Este guia registra a decisão de
-> direção e as informações levantadas, para quando a fase começar. Pelo
-> `AGENTS.md`, nada de nuvem entra no código sem pedido explícito.
+> **Status: em andamento (Fase 6).** Este documento registra a direção, as
+> opções avaliadas e as decisões. O passo a passo do que já foi feito, PR a
+> PR, está no guia de estudo [`fase-6.md`](fase-6.md).
 
 ---
 
@@ -75,15 +74,23 @@ Princípios que continuam valendo:
   exemplo, um módulo `db/sync.ts`), e o `domain/` não conhece a nuvem.
 - **Login é opcional.** Quem não fizer login continua usando o app só local.
 
-Decisões em aberto para a fase:
+Decisões da fase:
 
-- Como identificar registros entre aparelhos: IDs gerados no cliente (UUID,
-  `crypto.randomUUID()`) em vez de autoincremento, para não haver colisão.
-- Estratégia de conflito: começar com "a última escrita vence", usando um
-  campo `atualizadoEm` em cada registro.
-- Exclusões: marcar como apagado (*soft delete*, campo `apagadoEm`) para que a
-  exclusão também seja sincronizada.
-- Ingredientes "do sistema" (compartilhados) e ingredientes criados pelo
+- ✅ **Ids gerados no cliente** (UUID, `crypto.randomUUID()`) em vez de
+  autoincremento, para não haver colisão. Feito na PR 6.1.
+- ✅ **Campo `atualizadoEm`** em ingredientes, itens da despensa e receitas,
+  para a estratégia "a última escrita vence". Feito na PR 6.1. As ligações
+  receita ↔ ingrediente não têm carimbo próprio: viajam junto com a receita.
+- ⏳ **Exclusões**: precisam ser registradas para que também sejam
+  sincronizadas. Ficou para a PR 6.4, junto com o desenho do envio e
+  recebimento. Atenção: *soft delete* (campo `apagadoEm` no próprio registro)
+  conflita com os índices únicos locais (`&ingredienteId`,
+  `&nomeNormalizado`); uma tabela separada de "lápides" é a alternativa a
+  avaliar. Veja `fase-6.md`, seção 8.
+- ⏳ **Ingrediente duplicado entre aparelhos**: o celular e o computador
+  podem criar "tomate" offline, cada um com o seu UUID. Na sincronização, os
+  dois precisam ser fundidos (e as referências reapontadas). PR 6.4.
+- ⏳ Ingredientes "do sistema" (compartilhados) e ingredientes criados pelo
   usuário (com `user_id`).
 
 Pré-requisito sugerido: o **backup em JSON** da Fase 5. Ele já resolve "troquei
@@ -206,12 +213,20 @@ jobs:
 Como fica o fluxo:
 
 1. No branch da feature: `supabase migration new <nome>`, escrever o SQL e
-   testar localmente (`supabase start` sobe um Supabase inteiro em Docker).
+   aplicar no **projeto de desenvolvimento** do Supabase, na nuvem.
+
+   > **Decisão (Fase 6): sem Docker.** O plano original era testar com
+   > `supabase start`, que sobe um Supabase inteiro localmente, mas isso
+   > exige Docker, e a máquina de desenvolvimento (Steam Deck/SteamOS) não o
+   > tem. O plano Free permite 2 projetos ativos: um `dev` (para testes, no
+   > lugar do Docker) e um `prod` (que só recebe migrations pelo GitHub
+   > Actions, depois do merge). Analogia: em vez de um simulador local, uma
+   > placa de desenvolvimento dedicada.
 2. Abrir a PR: o `ci.yml` roda lint, testes e build, como hoje.
 3. Merge no `main`: o workflow acima aplica a migration na produção.
 
 Limitação em relação à opção paga: **não há banco de preview por PR**. As
-migrations são testadas no Supabase local (Docker) antes do merge.
+migrations são testadas no projeto `dev` antes do merge.
 
 ### 🔍 A avaliar: integração oficial com o GitHub (Supabase Branching)
 

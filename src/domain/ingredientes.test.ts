@@ -69,20 +69,27 @@ describe('novoIngrediente', () => {
 })
 
 describe('encontrarIngrediente', () => {
+  const CARIMBO = '2026-12-01T10:00:00.000Z'
   // Lista fixa usada pelos testes abaixo (um "fixture").
   const lista: Ingrediente[] = [
-    { id: 1, ...novoIngrediente('Tomate') },
-    { id: 2, ...novoIngrediente('Mandioca') },
+    { id: 'id-1', atualizadoEm: CARIMBO, ...novoIngrediente('Tomate') },
+    { id: 'id-2', atualizadoEm: CARIMBO, ...novoIngrediente('Mandioca') },
     // Sinônimo cadastrado pelo usuário, fora da lista padrão:
-    { id: 3, nome: 'Feijão', nomeNormalizado: 'feijao', sinonimos: ['carioquinha'] },
+    {
+      id: 'id-3',
+      atualizadoEm: CARIMBO,
+      nome: 'Feijão',
+      nomeNormalizado: 'feijao',
+      sinonimos: ['carioquinha'],
+    },
   ]
 
   it.each([
-    ['tomates', 1],
-    ['TOMATE', 1],
-    ['Aipim', 2], // sinônimo padrão
-    ['macaxeiras', 2],
-    ['Carioquinha', 3], // sinônimo guardado no ingrediente
+    ['tomates', 'id-1'],
+    ['TOMATE', 'id-1'],
+    ['Aipim', 'id-2'], // sinônimo padrão
+    ['macaxeiras', 'id-2'],
+    ['Carioquinha', 'id-3'], // sinônimo guardado no ingrediente
   ])('"%s" encontra o ingrediente de id %s', (nome, idEsperado) => {
     // `?.` ("encadeamento opcional"): se o resultado for undefined, devolve
     // undefined em vez de dar erro ao acessar `.id`.
