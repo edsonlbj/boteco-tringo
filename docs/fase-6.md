@@ -2,15 +2,29 @@
 
 A Fase 6 leva os dados do usuário para a nuvem (Supabase), mantendo o app
 funcionando offline. O planejamento e as opções avaliadas estão em
-[`sync-nuvem.md`](sync-nuvem.md). A fase é dividida em PRs pequenas:
+[`sync-nuvem.md`](sync-nuvem.md). A fase é dividida em PRs pequenas, listadas na ordem
+em que são feitas:
 
 | PR | Conteúdo | Status |
 |---|---|---|
-| **6.1** | Ids em UUID + `atualizadoEm` (banco local, sem nuvem) | ✅ este guia |
-| 6.2 | Schema SQL + Row Level Security no Supabase | a fazer |
+| **6.1** | Ids em UUID + `atualizadoEm` (banco local, sem nuvem) | ✅ |
+| **6.2** | Schema SQL + Row Level Security no Supabase | ✅ |
 | 6.3 | Login opcional | a fazer |
+| 6.5a | CI: aplicar as migrations e rodar `supabase/tests/` num Supabase local | a fazer |
 | 6.4 | `db/sync.ts`: enviar e receber dados | a fazer |
-| 6.5 | GitHub Actions aplicando as migrations na produção | a fazer |
+| 6.5b | GitHub Actions aplicando as migrations na produção | a fazer |
+
+**Por que a 6.5 foi dividida e adiantada.** O plano original deixava todo
+o GitHub Actions do banco para o fim. Durante a 6.2, o teste de RLS
+(`supabase/tests/rls.test.sql`) teve de ser rodado à mão no SQL Editor. A
+6.3 (login) não mexe no schema, mas a 6.4 mexe (registro de exclusões).
+Então a parte de **testes** do CI (6.5a) vem antes da 6.4, e a parte de
+**deploy** na produção (6.5b) fica por último, quando tudo já estiver
+verificado. Na analogia de verificação: primeiro se monta o testbench
+automatizado, depois se mexe no RTL.
+
+Até a 6.5a existir, a regra é: **se uma PR mexer em `supabase/migrations/`,
+rode o `rls.test.sql` no SQL Editor do projeto dev antes do merge.**
 
 ---
 
@@ -198,3 +212,176 @@ backup da versão 1 pode ser importado na versão nova.
 - Tipos de interseção (`&`): <https://www.typescriptlang.org/docs/handbook/2/objects.html#intersection-types>
 - Tipagem estrutural: <https://www.typescriptlang.org/docs/handbook/type-compatibility.html>
 - `Array.prototype.flatMap`: <https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap>
+
+---
+
+## PR 6.2: schema SQL e Row Level Security no Supabase
+
+Esta PR cria, no Postgres do Supabase, as tabelas que vão guardar a cópia na
+nuvem dos dados de cada usuário. O app ainda não fala com a nuvem (isso é a
+PR 6.4): por enquanto só existe o "lado de lá".
+
+### 1. Arquivos
+
+```
+supabase/
+  migrations/
+    20261212204459_schema_inicial.sql      # NOVO: tabelas, índices, GRANT e RLS
+    20261212204535_indice_fk_receita.sql   # NOVO: índice apontado pelo advisor
+  tests/
+    rls.test.sql                        # NOVO: teste do isolamento entre usuários
+src/
+  db/
+    supabase.types.ts                   # NOVO: tipos TypeScript GERADOS do banco
+```
+
+### 2. Do Dexie para o Postgres
+
+O banco do aparelho (IndexedDB) guarda objetos JavaScript soltos; o Postgres
+tem colunas com tipo fixo. A tradução:
+
+| App (TypeScript) | Nuvem (Postgres) | Por quê |
+|---|---|---|
+| `id: string` (UUID) | `uuid primary key`, **sem default** | o id nasce no aparelho (PR 6.1) e é o mesmo nos dois lados |
+| `nomeNormalizado` | `nome_normalizado` | snake_case é o padrão do Postgres; a tradução fica no `sync.ts` |
+| campo com `?` | coluna que aceita `NULL` | opcional = pode faltar |
+| `basico?: boolean` | `boolean not null default false` | ausente no app = `false` |
+| `sinonimos: string[]` | `text[]` | o Postgres tem arrays de verdade |
+| `validade: "2026-12-31"` | `date` | um dia, sem hora nem fuso |
+| `atualizadoEm` (ISO UTC) | `timestamptz` | um instante; vem do **aparelho** |
+| `quantidade?: number` | `numeric` | decimal exato (0,5 kg) |
+| índice `&nomeNormalizado` | `unique (user_id, nome_normalizado)` | único **por usuário** |
+| — | `user_id uuid default auth.uid()` | o dono da linha (novo) |
+
+Por que `atualizado_em` vem do aparelho e não do relógio do servidor? Ele
+registra **quando o usuário editou**, não quando o dado chegou. Se o servidor
+carimbasse a chegada, um celular que passou o dia offline "venceria" com
+edições velhas só por ter sincronizado por último.
+
+### 3. Row Level Security: duas camadas
+
+No Supabase o navegador fala **direto** com o banco (pela API REST
+PostgREST), sem um servidor nosso no meio. Então quem protege os dados é o
+próprio Postgres, em duas camadas:
+
+```
+requisição ──► GRANT: este papel pode usar esta tabela/operação?  ──► RLS: quais LINHAS?
+              (anon: nada; authenticated: select/insert/update/delete)   (user_id = auth.uid())
+```
+
+- **Papéis**: `anon` (sem login) e `authenticated` (com login). Sem login o
+  app é só local, então `anon` não recebe acesso nenhum.
+- **RLS ligada e sem política = ninguém vê nada** ("negar por padrão"). Cada
+  política abre uma operação, só para as linhas do dono.
+- `using (...)` filtra as linhas **existentes** que o usuário alcança;
+  `with check (...)` valida a linha **nova ou alterada**. É o `with check`
+  que impede gravar em nome de outro usuário ou "doar" uma linha trocando o
+  `user_id`.
+- `auth.uid()` lê o id do usuário do token de login (JWT) da requisição.
+  Escrevemos `(select auth.uid())` para o Postgres calcular uma vez por
+  consulta, e não uma vez por linha.
+
+Analogia: o GRANT é a proteção por região de memória (MPU: "este mestre pode
+acessar esta faixa?"), e a RLS é o filtro por transação ("este endereço
+pertence a este mestre?"). A garantia fica no "hardware" (o banco), não no
+"software" (o código do app, que roda no navegador e pode ser adulterado).
+
+### 4. Chave estrangeira composta: o detalhe que a RLS não cobre
+
+A RLS controla **quais linhas eu leio e gravo**, mas não o que as minhas
+linhas **apontam**. Com uma chave estrangeira simples
+(`ingrediente_id references ingredientes(id)`), o Beto poderia criar um item
+na despensa dele apontando para o UUID de um ingrediente da Ana.
+
+Por isso as referências usam o **par** `(ingrediente_id, user_id)`:
+
+```sql
+foreign key (ingrediente_id, user_id)
+  references public.ingredientes (id, user_id)
+```
+
+O banco só aceita se existir um ingrediente com aquele id **e do mesmo
+dono**. (O Postgres exige que o alvo de uma FK tenha uma restrição `unique`,
+por isso as tabelas-pai ganharam `unique (id, user_id)`, mesmo sendo
+redundante para a unicidade.)
+
+Analogia: checar o par `{endereço, id do mestre}`, e não só o endereço.
+
+### 5. Decisões desta PR
+
+- **Ingredientes são todos por usuário.** A ideia de ingredientes "do
+  sistema" (compartilhados) ficou de fora: o app não tem uma lista pronta e
+  cada usuário cria os seus. Fica para depois, se houver necessidade.
+- **A unicidade `(user_id, nome_normalizado)` detecta o "tomate duplicado"**:
+  se o celular e o computador criarem "tomate" offline, com UUIDs
+  diferentes, o segundo envio será recusado. A PR 6.4 trata a fusão.
+- **Exclusões ficam para a PR 6.4**, numa migration nova. Uma migration
+  aplicada nunca é editada: o banco evolui por passos, como as versões do
+  Dexie em `db/db.ts`.
+- **Validações de faixa** (porções ≥ 1 etc.) não foram para o banco: o
+  formulário já as faz, e um `check` mais rígido que a importação de backup
+  poderia travar a sincronização de dados antigos. Os tipos (`integer`,
+  `date`, `uuid`) já barram lixo.
+
+### 6. Como foi aplicado e testado (sem Docker)
+
+1. **Aplicar.** A migration foi aplicada no projeto **dev** do Supabase pela
+   ferramenta `apply_migration` do MCP (com a escrita liberada só para
+   isso). Ela registra o passo no histórico do banco
+   (`supabase_migrations.schema_migrations`) com a **data e hora da
+   aplicação** como versão. Por isso o arquivo foi renomeado para a mesma
+   versão (`20261212204459_...`): o histórico do banco e a pasta
+   `supabase/migrations/` precisam bater, senão o `supabase db push` da
+   PR 6.5 acharia que há migrations "desconhecidas".
+2. **Lint do banco (advisors).** O Supabase tem checagens automáticas de
+   segurança e desempenho. Segurança: nenhum alerta. Desempenho: apontou que
+   a chave estrangeira `(receita_id, user_id)` de `ingredientes_receita` não
+   tinha índice. A correção foi uma **segunda migration**
+   (`..._indice_fk_receita.sql`), e não uma edição da primeira, que já
+   estava aplicada: o banco evolui só para a frente. Os avisos restantes
+   ("índice nunca usado") são esperados com as tabelas vazias.
+3. **Tipos gerados.** Os tipos TypeScript foram gerados a partir do banco em
+   `src/db/supabase.types.ts`. Esse arquivo não é editado à mão: depois de
+   cada migration, gera-se de novo. Analogia: gerar o pacote de
+   registradores a partir da especificação.
+4. **Teste de RLS.** O `supabase/tests/rls.test.sql` cria dois usuários de
+   mentira (Ana e Beto), finge estar logado como cada um e confere com
+   `assert`:
+   - a Ana lê e grava os próprios dados, e o `user_id` é preenchido sozinho;
+   - o Beto não vê, não altera e não apaga nada da Ana;
+   - o Beto não grava em nome da Ana nem aponta para um ingrediente dela;
+   - a Ana não consegue "doar" uma receita ao Beto;
+   - sem login (`anon`) não há acesso.
+
+   Tudo roda dentro de `begin ... rollback`: nada fica gravado (o "reset do
+   DUT" ao fim do teste). Como o script grava dados (mesmo que desfeitos
+   depois), o MCP pede uma confirmação que o cliente não conseguiu mostrar;
+   por isso ele é rodado **à mão no SQL Editor**: painel do Supabase →
+   **SQL Editor** → cole o arquivo inteiro → **Run**. Sem erro = passou.
+
+**Injeção de falha**: comente uma das políticas de `select` (ou troque
+`= user_id` por `is not null`) num banco de testes e rode o teste de novo:
+ele deve falhar apontando a assertion. Um teste de segurança que nunca
+falhou não prova nada.
+
+### 7. Exercícios
+
+1. No SQL Editor, rode `select * from pg_policies where schemaname = 'public';`
+   e leia as políticas criadas.
+2. Por que o `insert` não tem `using`, e o `delete` não tem `with check`?
+3. Remova (num banco de testes) o `user_id` da FK de `despensa`, deixando
+   `foreign key (ingrediente_id) references ingredientes (id)`. Que parte do
+   `rls.test.sql` passa a falhar? Que ataque isso permitiria?
+
+### 8. Referências
+
+- Row Level Security no Supabase: <https://supabase.com/docs/guides/database/postgres/row-level-security>
+- `CREATE POLICY`: <https://www.postgresql.org/docs/current/sql-createpolicy.html>
+- `GRANT`: <https://www.postgresql.org/docs/current/sql-grant.html>
+- Chaves estrangeiras: <https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK>
+- Tipos de dados do Postgres: <https://www.postgresql.org/docs/current/datatype.html>
+- Papéis do Supabase (anon, authenticated): <https://supabase.com/docs/guides/database/postgres/roles>
+- Migrations: <https://supabase.com/docs/guides/deployment/database-migrations>
+- Advisors (lint do banco): <https://supabase.com/docs/guides/database/database-advisors>
+- Gerar tipos TypeScript: <https://supabase.com/docs/guides/api/rest/generating-types>
+- Códigos de erro do Postgres: <https://www.postgresql.org/docs/current/errcodes-appendix.html>
