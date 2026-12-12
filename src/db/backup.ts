@@ -41,9 +41,10 @@ export async function exportarDados(): Promise<DadosDoBackup> {
  * reapontar referências... Substituir é simples e previsível: "o app fica
  * igualzinho a quando o backup foi feito". A tela avisa o usuário antes.
  *
- * Os registros são gravados COM os ids do arquivo. O Dexie aceita um id
- * explícito mesmo em tabelas `++id`; isso mantém as referências entre as
- * tabelas (ingredienteId, receitaId) apontando para os registros certos.
+ * Os registros são gravados COM os ids do arquivo; isso mantém as
+ * referências entre as tabelas (ingredienteId, receitaId) apontando para os
+ * registros certos. Backups da versão 1 (ids numéricos) já chegam aqui
+ * convertidos para UUID pelo `validarBackup`.
  */
 export async function importarBackup({ dados }: Backup): Promise<void> {
   await db.transaction('rw', todasAsTabelas(), async () => {

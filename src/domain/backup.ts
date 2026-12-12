@@ -25,17 +25,24 @@
  *   `unknown`:  https://www.typescriptlang.org/docs/handbook/2/functions.html#unknown
  *   Narrowing (estreitamento de tipo): https://www.typescriptlang.org/docs/handbook/2/narrowing.html
  */
+import { agoraISO, ehUuid, novoId } from './ids'
+import { converterDadosV1, type DadosV1 } from './migracaoUuid'
 import type { Id, Ingrediente, IngredienteReceita, ItemDespensa, Receita } from './tipos'
 
 /** Identifica o arquivo como nosso (e não um JSON qualquer). */
 export const APP_DO_BACKUP = 'boteco-tringo'
 
 /**
- * Versão do FORMATO do arquivo. Se um dia o formato mudar de um jeito
- * incompatível, sobe para 2, e o app pode converter arquivos antigos (ou
- * recusar arquivos de uma versão mais nova que ele não conhece).
+ * Versão do FORMATO do arquivo. Quando o formato muda de um jeito
+ * incompatível, ela sobe, e o app converte arquivos antigos (ou recusa
+ * arquivos de uma versão mais nova, que ele não conhece).
+ *
+ *   1: Fase 5. Ids numéricos (1, 2, 3...).
+ *   2: Fase 6. Ids UUID ("3f2b8c1e-...") e `atualizadoEm` em cada registro.
+ *      Arquivos da versão 1 continuam aceitos: são convertidos ao importar
+ *      (veja migracaoUuid.ts).
  */
-export const VERSAO_DO_BACKUP = 1
+export const VERSAO_DO_BACKUP = 2
 
 /** Todas as tabelas do banco, como listas. */
 export type DadosDoBackup = {
@@ -97,7 +104,11 @@ function ehObjeto(valor: unknown): valor is Record<string, unknown> {
  * formato esperado. Os opcionais aceitam também `undefined` (campo ausente).
  */
 const ehTexto = (v: unknown) => typeof v === 'string'
-const ehId = (v: unknown) => Number.isInteger(v) && (v as number) > 0
+/** Id da versão 1 do arquivo: inteiro positivo. */
+const ehIdV1 = (v: unknown) => Number.isInteger(v) && (v as number) > 0
+/** Instante ISO completo, como "2026-12-12T18:30:00.000Z". */
+const ehInstanteISO = (v: unknown) =>
+  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v) && !Number.isNaN(Date.parse(v))
 const ehNumero = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
 const ehBooleano = (v: unknown) => typeof v === 'boolean'
 const ehListaDeTextos = (v: unknown) => Array.isArray(v) && v.every(ehTexto)
@@ -112,37 +123,52 @@ const opcional = (checar: (v: unknown) => boolean) => (v: unknown) => v === unde
  */
 type Esquema = Record<string, (valor: unknown) => boolean>
 
-const ESQUEMAS: Record<keyof DadosDoBackup, Esquema> = {
-  ingredientes: {
-    id: ehId,
-    nome: ehTexto,
-    nomeNormalizado: ehTexto,
-    sinonimos: ehListaDeTextos,
-    basico: opcional(ehBooleano),
-  },
-  despensa: {
-    id: ehId,
-    ingredienteId: ehId,
-    quantidade: opcional(ehNumero),
-    unidade: opcional(ehTexto),
-    validade: opcional(ehDataISO),
-  },
-  receitas: {
-    id: ehId,
-    nome: ehTexto,
-    modoPreparo: ehTexto,
-    porcoes: ehNumero,
-    tempo: opcional(ehNumero),
-    tags: ehListaDeTextos,
-  },
-  ingredientesReceita: {
-    receitaId: ehId,
-    ingredienteId: ehId,
-    quantidade: opcional(ehNumero),
-    unidade: opcional(ehTexto),
-    opcional: opcional(ehBooleano),
-    ordem: opcional(ehNumero),
-  },
+/**
+ * Monta os esquemas de uma versão do arquivo. As duas versões têm os mesmos
+ * campos, exceto pelo formato dos ids e pelo `atualizadoEm` (só na 2). Em vez
+ * de copiar a tabela inteira duas vezes, ela é gerada a partir dessas duas
+ * diferenças. Analogia: um módulo parametrizado (com `parameter`), em vez de
+ * dois módulos quase iguais copiados e colados.
+ */
+function esquemasDaVersao(versao: 1 | 2): Record<keyof DadosDoBackup, Esquema> {
+  const ehId = versao === 1 ? ehIdV1 : ehUuid
+  // Na versão 2, todo registro principal tem `atualizadoEm`.
+  const carimbo: Esquema = versao === 1 ? {} : { atualizadoEm: ehInstanteISO }
+  return {
+    ingredientes: {
+      id: ehId,
+      ...carimbo,
+      nome: ehTexto,
+      nomeNormalizado: ehTexto,
+      sinonimos: ehListaDeTextos,
+      basico: opcional(ehBooleano),
+    },
+    despensa: {
+      id: ehId,
+      ...carimbo,
+      ingredienteId: ehId,
+      quantidade: opcional(ehNumero),
+      unidade: opcional(ehTexto),
+      validade: opcional(ehDataISO),
+    },
+    receitas: {
+      id: ehId,
+      ...carimbo,
+      nome: ehTexto,
+      modoPreparo: ehTexto,
+      porcoes: ehNumero,
+      tempo: opcional(ehNumero),
+      tags: ehListaDeTextos,
+    },
+    ingredientesReceita: {
+      receitaId: ehId,
+      ingredienteId: ehId,
+      quantidade: opcional(ehNumero),
+      unidade: opcional(ehTexto),
+      opcional: opcional(ehBooleano),
+      ordem: opcional(ehNumero),
+    },
+  }
 }
 
 /** Nomes das tabelas em português, para as mensagens de erro. */
@@ -158,7 +184,11 @@ const NOME_DA_TABELA: Record<keyof DadosDoBackup, string> = {
  * primeiro registro inválido, dizendo qual (contando a partir de 1, como
  * uma pessoa conta).
  */
-function validarTabela(dados: Record<string, unknown>, tabela: keyof DadosDoBackup): void {
+function validarTabela(
+  dados: Record<string, unknown>,
+  tabela: keyof DadosDoBackup,
+  esquema: Esquema,
+): void {
   const lista = dados[tabela]
   if (!Array.isArray(lista)) {
     throw new ErroDeBackup(`O arquivo não tem a lista de ${NOME_DA_TABELA[tabela]}.`)
@@ -166,7 +196,7 @@ function validarTabela(dados: Record<string, unknown>, tabela: keyof DadosDoBack
   lista.forEach((registro, i) => {
     const valido =
       ehObjeto(registro) &&
-      Object.entries(ESQUEMAS[tabela]).every(([campo, checar]) => checar(registro[campo]))
+      Object.entries(esquema).every(([campo, checar]) => checar(registro[campo]))
     if (!valido) {
       throw new ErroDeBackup(`O item ${i + 1} da lista de ${NOME_DA_TABELA[tabela]} é inválido.`)
     }
@@ -179,9 +209,22 @@ function validarTabela(dados: Record<string, unknown>, tabela: keyof DadosDoBack
  * não há ids repetidos. O banco tem regras de unicidade, mas NÃO checa
  * referências (o IndexedDB não tem "chave estrangeira"). Sem esta conferência,
  * um arquivo inconsistente deixaria itens "órfãos" no banco.
+ *
+ * Serve para as duas versões do arquivo: o parâmetro só exige os campos de
+ * id e de referência, sem dizer se são números (versão 1) ou textos
+ * (versão 2). O TypeScript aceita qualquer objeto que TENHA esses campos
+ * ("tipagem estrutural").
+ * Docs: https://www.typescriptlang.org/docs/handbook/type-compatibility.html
  */
-function validarReferencias(dados: DadosDoBackup): void {
-  const semRepetir = (ids: Id[]) => new Set(ids).size === ids.length
+type ComReferencias = {
+  ingredientes: { id: unknown }[]
+  despensa: { id: unknown; ingredienteId: unknown }[]
+  receitas: { id: unknown }[]
+  ingredientesReceita: { receitaId: unknown; ingredienteId: unknown }[]
+}
+
+function validarReferencias(dados: ComReferencias): void {
+  const semRepetir = (ids: unknown[]) => new Set(ids).size === ids.length
 
   const idsIngredientes = new Set(dados.ingredientes.map((i) => i.id))
   const idsReceitas = new Set(dados.receitas.map((r) => r.id))
@@ -212,8 +255,19 @@ function validarReferencias(dados: DadosDoBackup): void {
  * o TypeScript NÃO deixa usar um `unknown` sem antes provar o que ele é
  * (com `typeof`, `Array.isArray`, `ehObjeto`...). Cada `if` vai "estreitando"
  * o tipo. É o compilador nos obrigando a validar.
+ *
+ * Arquivos da versão 1 (ids numéricos) são validados com as regras da
+ * versão 1 e depois CONVERTIDOS para a versão atual, com ids novos. Por isso
+ * a função recebe um gerador de ids e o instante atual. Os dois têm valor
+ * padrão (a tela não precisa passar nada); os testes passam valores
+ * previsíveis.
+ * Docs (parâmetros com valor padrão): https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Functions/Default_parameters
  */
-export function validarBackup(texto: string): Backup {
+export function validarBackup(
+  texto: string,
+  gerarId: () => Id = novoId,
+  agora: string = agoraISO(),
+): Backup {
   let conteudo: unknown
   try {
     conteudo = JSON.parse(texto)
@@ -227,20 +281,25 @@ export function validarBackup(texto: string): Backup {
   if (typeof conteudo.versao !== 'number' || conteudo.versao > VERSAO_DO_BACKUP) {
     throw new ErroDeBackup('Este backup é de uma versão mais nova do app. Atualize o app.')
   }
-  if (conteudo.versao !== VERSAO_DO_BACKUP) {
+  const versao = conteudo.versao
+  if (versao !== 1 && versao !== 2) {
     throw new ErroDeBackup('Versão de backup desconhecida.')
   }
   if (!ehObjeto(conteudo.dados)) {
     throw new ErroDeBackup('O arquivo não tem os dados do backup.')
   }
 
-  const tabelas = Object.keys(ESQUEMAS) as (keyof DadosDoBackup)[]
-  for (const tabela of tabelas) validarTabela(conteudo.dados, tabela)
+  const esquemas = esquemasDaVersao(versao)
+  const tabelas = Object.keys(esquemas) as (keyof DadosDoBackup)[]
+  for (const tabela of tabelas) validarTabela(conteudo.dados, tabela, esquemas[tabela])
 
   // Daqui em diante os dados passaram em todos os checkers, então podemos
   // afirmar o tipo com `as`. É seguro porque ACABAMOS de verificar.
-  const dados = conteudo.dados as DadosDoBackup
-  validarReferencias(dados)
+  validarReferencias(conteudo.dados as ComReferencias)
+  const dados =
+    versao === 1
+      ? converterDadosV1(conteudo.dados as DadosV1, gerarId, agora)
+      : (conteudo.dados as DadosDoBackup)
 
   return {
     app: APP_DO_BACKUP,

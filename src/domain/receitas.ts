@@ -60,12 +60,13 @@ export type IngredienteDoRascunho = {
 /**
  * Uma receita validada, pronta para ser gravada.
  *
- * `Omit<Receita, 'id'>`: todos os campos de Receita, menos o `id` (quem gera
- * o id é o banco). O `&` ("interseção") junta esse tipo com mais um campo:
- * a lista de ingredientes, que no banco fica numa tabela separada.
+ * `Omit<Receita, 'id' | 'atualizadoEm'>`: todos os campos de Receita, menos
+ * o `id` e o `atualizadoEm` (quem os preenche é o db/, ao gravar). O `&`
+ * ("interseção") junta esse tipo com mais um campo: a lista de ingredientes,
+ * que no banco fica numa tabela separada.
  * Docs: https://www.typescriptlang.org/docs/handbook/2/objects.html#intersection-types
  */
-export type RascunhoReceita = Omit<Receita, 'id'> & {
+export type RascunhoReceita = Omit<Receita, 'id' | 'atualizadoEm'> & {
   ingredientes: IngredienteDoRascunho[]
 }
 

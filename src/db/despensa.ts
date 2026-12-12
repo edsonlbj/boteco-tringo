@@ -10,6 +10,7 @@
  *   Dexie bulkGet: https://dexie.org/docs/Table/Table.bulkGet()
  *   Transações:    https://dexie.org/docs/Dexie/Dexie.transaction()
  */
+import { agoraISO, novoId } from '../domain/ids'
 import type { Id, Ingrediente, ItemDespensa } from '../domain/tipos'
 import { db } from './db'
 import { obterOuCriarIngrediente } from './ingredientes'
@@ -54,7 +55,7 @@ export async function adicionarNaDespensa(nome: string): Promise<ResultadoAdicao
       return { ingrediente, jaEstava: true }
     }
 
-    await db.despensa.add({ ingredienteId: ingrediente.id })
+    await db.despensa.add({ id: novoId(), ingredienteId: ingrediente.id, atualizadoEm: agoraISO() })
     return { ingrediente, jaEstava: false }
   })
 }
@@ -106,10 +107,14 @@ export async function listarDespensa(): Promise<ItemDaGeladeira[]> {
  * é exatamente "sem validade" (campo opcional ausente).
  * Docs: https://dexie.org/docs/Table/Table.update()
  *
+ * Toda alteração também atualiza o `atualizadoEm` (Fase 6). Atenção: aqui o
+ * TypeScript NÃO obriga a lembrar disso, porque `update` aceita mudar só
+ * alguns campos. Por isso há um teste conferindo o carimbo.
+ *
  * @param validade "AAAA-MM-DD", ou `undefined` para tirar a validade
  */
 export async function definirValidade(itemId: Id, validade: string | undefined): Promise<void> {
-  await db.despensa.update(itemId, { validade })
+  await db.despensa.update(itemId, { validade, atualizadoEm: agoraISO() })
 }
 
 /**

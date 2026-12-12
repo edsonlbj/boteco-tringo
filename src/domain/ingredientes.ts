@@ -87,17 +87,18 @@ export function ehBasico(chave: string): boolean {
 }
 
 /**
- * Monta um Ingrediente novo a partir do nome digitado, ainda sem `id`
- * (quem dá o id é o banco, ao salvar).
+ * Monta um Ingrediente novo a partir do nome digitado, ainda sem `id` e sem
+ * `atualizadoEm` (quem os preenche é o db/, no momento de gravar).
  *
- * `Omit<Ingrediente, 'id'>` é um "tipo utilitário": o tipo Ingrediente sem
- * o campo `id`. Docs: https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys
+ * `Omit<Ingrediente, 'id' | 'atualizadoEm'>` é um "tipo utilitário": o tipo
+ * Ingrediente sem esses dois campos.
+ * Docs: https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys
  *
  * Lança um erro se o nome não tiver nenhuma letra ou número: um ingrediente
  * sem nome seria um bug, e é melhor falhar alto e cedo (como uma assertion
  * imediata) do que gravar lixo no banco.
  */
-export function novoIngrediente(nome: string): Omit<Ingrediente, 'id'> {
+export function novoIngrediente(nome: string): Omit<Ingrediente, 'id' | 'atualizadoEm'> {
   const chave = chaveDoIngrediente(nome)
   if (chave === '') {
     throw new Error(`Nome de ingrediente inválido: "${nome}"`)

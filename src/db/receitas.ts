@@ -21,6 +21,7 @@
  *   bulkAdd:     https://dexie.org/docs/Table/Table.bulkAdd()
  *   Collection.delete: https://dexie.org/docs/Collection/Collection.delete()
  */
+import { agoraISO, novoId } from '../domain/ids'
 import type { RascunhoReceita } from '../domain/receitas'
 import type { Id, Ingrediente, IngredienteReceita, Receita } from '../domain/tipos'
 import { db } from './db'
@@ -46,7 +47,7 @@ export type ReceitaCompleta = {
 /**
  * Grava uma receita (já validada por `validarReceita`, do domain).
  *
- * - Sem `id`: cria uma receita nova.
+ * - Sem `id`: cria uma receita nova, com um UUID gerado aqui.
  * - Com `id`: SUBSTITUI a receita existente. Para os ingredientes, o jeito
  *   mais simples (e correto) é apagar todas as ligações antigas e gravar as
  *   novas, em vez de calcular o que entrou, saiu ou mudou. Dentro da
@@ -69,14 +70,17 @@ export async function salvarReceita(rascunho: RascunhoReceita, id?: Id): Promise
       // Docs: https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment#rest_in_object_destructuring
       const { ingredientes, ...dados } = rascunho
 
-      let receitaId: Id
-      if (id === undefined) {
-        receitaId = await db.receitas.add(dados)
-      } else {
-        // `put` grava por cima do registro com este id (ou o cria).
-        await db.receitas.put({ ...dados, id })
+      // `??` ("se for undefined, use o da direita"): mantém o id de quem está
+      // sendo editada, ou gera um novo para uma receita nova.
+      // Docs: https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing
+      const receitaId = id ?? novoId()
+
+      // `put` grava por cima do registro com este id (ou o cria). Como agora
+      // o id já é conhecido ANTES de gravar, o mesmo comando serve para criar
+      // e para editar. O `atualizadoEm` é renovado nos dois casos.
+      await db.receitas.put({ ...dados, id: receitaId, atualizadoEm: agoraISO() })
+      if (id !== undefined) {
         await db.ingredientesReceita.where('receitaId').equals(id).delete()
-        receitaId = id
       }
 
       // Um ingrediente de cada vez (e não em paralelo com Promise.all), para

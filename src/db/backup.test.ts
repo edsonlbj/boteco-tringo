@@ -8,6 +8,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { montarBackup, validarBackup } from '../domain/backup'
+import { ehUuid, novoId } from '../domain/ids'
 import { exportarDados, importarBackup } from './backup'
 import { db } from './db'
 import { adicionarNaDespensa, definirValidade, listarDespensa } from './despensa'
@@ -70,7 +71,7 @@ describe('exportarDados / importarBackup', () => {
     const backup = montarBackup(await exportarDados(), new Date())
     // Estraga o backup DEPOIS da validação: dois ingredientes com o mesmo
     // nomeNormalizado. O índice único do banco recusa, no meio da gravação.
-    backup.dados.ingredientes.push({ ...backup.dados.ingredientes[0], id: 999 })
+    backup.dados.ingredientes.push({ ...backup.dados.ingredientes[0], id: novoId() })
 
     await expect(importarBackup(backup)).rejects.toThrow()
 
@@ -79,13 +80,38 @@ describe('exportarDados / importarBackup', () => {
     expect(await db.receitas.count()).toBe(1)
   })
 
-  it('depois de importar, novos registros continuam ganhando ids novos', async () => {
+  it('depois de importar, novos registros ganham ids que não colidem', async () => {
     await popular()
     await importarBackup(montarBackup(await exportarDados(), new Date()))
-    const maiorId = Math.max(...(await db.ingredientes.toArray()).map((i) => i.id))
+    const idsImportados = (await db.ingredientes.toArray()).map((i) => i.id)
 
     const { ingrediente } = await adicionarNaDespensa('Tomate')
 
-    expect(ingrediente.id).toBeGreaterThan(maiorId)
+    // Até a Fase 5 isto testava "id novo > maior id importado" (o contador do
+    // auto-incremento). Com UUIDs não há ordem: o que importa é ser diferente.
+    expect(idsImportados).not.toContain(ingrediente.id)
+  })
+
+  it('importa um backup da versão 1 (Fase 5, ids numéricos)', async () => {
+    const textoV1 = JSON.stringify({
+      app: 'boteco-tringo',
+      versao: 1,
+      exportadoEm: '2026-12-06T21:30:00.000Z',
+      dados: {
+        ingredientes: [{ id: 1, nome: 'Ovo', nomeNormalizado: 'ovo', sinonimos: [] }],
+        despensa: [{ id: 1, ingredienteId: 1 }],
+        receitas: [{ id: 1, nome: 'Ovo cozido', modoPreparo: 'Cozinhe.', porcoes: 1, tags: [] }],
+        ingredientesReceita: [{ receitaId: 1, ingredienteId: 1, ordem: 0 }],
+      },
+    })
+
+    await importarBackup(validarBackup(textoV1))
+
+    const [receita] = await listarReceitas()
+    const [naGeladeira] = await listarDespensa()
+    expect(receita.ingredientes.map(({ ingrediente }) => ingrediente.nome)).toEqual(['Ovo'])
+    // A geladeira e a receita apontam para o MESMO ingrediente, agora com UUID.
+    expect(naGeladeira.ingrediente.id).toBe(receita.ingredientes[0].ingrediente.id)
+    expect(ehUuid(naGeladeira.ingrediente.id)).toBe(true)
   })
 })

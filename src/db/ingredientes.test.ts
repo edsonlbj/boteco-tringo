@@ -10,6 +10,8 @@
  * Docs: https://vitest.dev/api/expect.html#rejects
  */
 import { beforeEach, describe, expect, it } from 'vitest'
+import { agoraISO, ehUuid, novoId } from '../domain/ids'
+import type { Ingrediente } from '../domain/tipos'
 import { db } from './db'
 import { buscarIngrediente, obterOuCriarIngrediente } from './ingredientes'
 
@@ -20,11 +22,23 @@ beforeEach(async () => {
   await Promise.all(db.tables.map((tabela) => tabela.clear()))
 })
 
+/**
+ * Um ingrediente completo, para gravar DIRETO no banco (sem passar pelas
+ * funções do app). Desde a Fase 6 o id e o `atualizadoEm` são obrigatórios.
+ */
+function ingredienteDeTeste(
+  campos: Pick<Ingrediente, 'nome' | 'nomeNormalizado' | 'sinonimos'>,
+): Ingrediente {
+  return { id: novoId(), atualizadoEm: agoraISO(), ...campos }
+}
+
 describe('obterOuCriarIngrediente', () => {
   it('cria o ingrediente quando ele não existe', async () => {
     const tomate = await obterOuCriarIngrediente('Tomates')
 
-    expect(tomate.id).toBeTypeOf('number')
+    // Fase 6: o id é um UUID gerado no aparelho, e o registro tem carimbo de tempo.
+    expect(ehUuid(tomate.id)).toBe(true)
+    expect(tomate.atualizadoEm).toMatch(/^\d{4}-\d{2}-\d{2}T/)
     expect(tomate.nomeNormalizado).toBe('tomate')
     expect(await db.ingredientes.count()).toBe(1)
   })
@@ -85,11 +99,9 @@ describe('buscarIngrediente', () => {
 
   it('acha por um sinônimo guardado no registro (índice multiEntry)', async () => {
     // Sinônimo fora da lista padrão, gravado direto no registro.
-    await db.ingredientes.add({
-      nome: 'Feijão',
-      nomeNormalizado: 'feijao',
-      sinonimos: ['carioquinha'],
-    })
+    await db.ingredientes.add(
+      ingredienteDeTeste({ nome: 'Feijão', nomeNormalizado: 'feijao', sinonimos: ['carioquinha'] }),
+    )
 
     const achado = await buscarIngrediente('Carioquinhas')
     expect(achado?.nome).toBe('Feijão')
@@ -98,28 +110,34 @@ describe('buscarIngrediente', () => {
 
 describe('schema do banco', () => {
   it('o índice único impede dois ingredientes com a mesma chave', async () => {
-    await db.ingredientes.add({ nome: 'Ovo', nomeNormalizado: 'ovo', sinonimos: [] })
+    await db.ingredientes.add(ingredienteDeTeste({ nome: 'Ovo', nomeNormalizado: 'ovo', sinonimos: [] }))
 
     // Gravar direto (sem obterOuCriarIngrediente) uma chave repetida: o
     // próprio banco recusa, com um erro do tipo "ConstraintError".
     // É a última linha de defesa contra duplicatas.
     await expect(
-      db.ingredientes.add({ nome: 'Ovos', nomeNormalizado: 'ovo', sinonimos: [] }),
+      db.ingredientes.add(ingredienteDeTeste({ nome: 'Ovos', nomeNormalizado: 'ovo', sinonimos: [] })),
     ).rejects.toThrow()
   })
 
   it('a chave composta impede repetir o ingrediente na mesma receita', async () => {
-    await db.ingredientesReceita.add({ receitaId: 1, ingredienteId: 7 })
+    const [receita1, receita2, ingrediente] = [novoId(), novoId(), novoId()]
+    await db.ingredientesReceita.add({ receitaId: receita1, ingredienteId: ingrediente })
 
-    await expect(db.ingredientesReceita.add({ receitaId: 1, ingredienteId: 7 })).rejects.toThrow()
+    await expect(
+      db.ingredientesReceita.add({ receitaId: receita1, ingredienteId: ingrediente }),
+    ).rejects.toThrow()
     // O mesmo ingrediente em OUTRA receita é permitido.
-    await db.ingredientesReceita.add({ receitaId: 2, ingredienteId: 7 })
-    expect(await db.ingredientesReceita.where('ingredienteId').equals(7).count()).toBe(2)
+    await db.ingredientesReceita.add({ receitaId: receita2, ingredienteId: ingrediente })
+    expect(await db.ingredientesReceita.where('ingredienteId').equals(ingrediente).count()).toBe(2)
   })
 
   it('um ingrediente só pode aparecer uma vez na despensa', async () => {
-    await db.despensa.add({ ingredienteId: 7 })
+    const ingredienteId = novoId()
+    await db.despensa.add({ id: novoId(), atualizadoEm: agoraISO(), ingredienteId })
 
-    await expect(db.despensa.add({ ingredienteId: 7, quantidade: 2 })).rejects.toThrow()
+    await expect(
+      db.despensa.add({ id: novoId(), atualizadoEm: agoraISO(), ingredienteId, quantidade: 2 }),
+    ).rejects.toThrow()
   })
 })

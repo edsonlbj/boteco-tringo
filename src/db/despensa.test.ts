@@ -2,6 +2,7 @@
  * Testes do acesso à despensa no banco (IndexedDB falso, ver src/test/setup.ts).
  */
 import { beforeEach, describe, expect, it } from 'vitest'
+import { agoraISO, novoId } from '../domain/ids'
 import { db } from './db'
 import {
   adicionarNaDespensa,
@@ -43,7 +44,14 @@ describe('adicionarNaDespensa', () => {
 
   it('reaproveita um ingrediente que já existia fora da despensa', async () => {
     // Ex.: o ingrediente foi criado por uma receita, mas não está na geladeira.
-    const id = await db.ingredientes.add({ nome: 'Ovo', nomeNormalizado: 'ovo', sinonimos: [] })
+    const id = novoId()
+    await db.ingredientes.add({
+      id,
+      atualizadoEm: agoraISO(),
+      nome: 'Ovo',
+      nomeNormalizado: 'ovo',
+      sinonimos: [],
+    })
 
     const resultado = await adicionarNaDespensa('ovos')
 
@@ -101,6 +109,19 @@ describe('definirValidade', () => {
     expect(depois).toBeDefined()
     expect(depois && 'validade' in depois).toBe(false)
   })
+
+  it('renova o atualizadoEm do item (Fase 6)', async () => {
+    await adicionarNaDespensa('Leite')
+    const [{ item }] = await listarDespensa()
+    // Um carimbo "antigo" forçado, para a mudança ser visível no teste
+    // (as duas gravações reais poderiam cair no mesmo milissegundo).
+    await db.despensa.update(item.id, { atualizadoEm: '2000-01-01T00:00:00.000Z' })
+
+    await definirValidade(item.id, '2026-12-10')
+
+    const depois = await db.despensa.get(item.id)
+    expect(depois?.atualizadoEm).not.toBe('2000-01-01T00:00:00.000Z')
+  })
 })
 
 describe('removerIngredientesDaDespensa', () => {
@@ -109,9 +130,10 @@ describe('removerIngredientesDaDespensa', () => {
     const { ingrediente: leite } = await adicionarNaDespensa('leite')
     await adicionarNaDespensa('tomate')
 
-    const removidos = await removerIngredientesDaDespensa([ovo.id, leite.id, 999])
+    const naoEsta = novoId()
+    const removidos = await removerIngredientesDaDespensa([ovo.id, leite.id, naoEsta])
 
-    expect(removidos).toBe(2) // o 999 não estava lá: não conta
+    expect(removidos).toBe(2) // `naoEsta` não estava lá: não conta
     expect((await listarDespensa()).map(({ ingrediente }) => ingrediente.nome)).toEqual(['tomate'])
   })
 
