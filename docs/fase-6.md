@@ -476,10 +476,121 @@ Conta diz "login não configurado": o login é opcional até na configuração.
 
 ### 5. Configuração no painel do Supabase (uma vez por projeto)
 
-Por padrão, o e-mail do Supabase traz um **link**, não um código. O código
-`{{ .Token }}` precisa ser colocado nos modelos de e-mail:
+Por padrão, o e-mail do Supabase traz um **link**, não um código. Para
+mandar o código, o modelo do e-mail precisa ter a variável `{{ .Token }}`.
 
-1. Painel → **Authentication** → **Emails** (Templates).
+**Armadilha encontrada:** no plano grátis, o servidor de e-mail embutido do
+Supabase **não deixa editar os modelos**. Ele existe só para testes, manda
+poucos e-mails por hora e entrega apenas para endereços da equipe do
+projeto. Para editar os modelos é preciso configurar um **SMTP próprio**.
+Docs: <https://supabase.com/docs/guides/auth/auth-smtp>
+
+> **O que é SMTP?** É o protocolo de envio de e-mail. "Configurar um SMTP
+> próprio" = dizer ao Supabase "mande os e-mails por ESTE servidor, com
+> ESTE usuário e senha". Analogia: trocar o periférico de saída mantendo a
+> mesma interface padrão. O app não muda: só o painel do Supabase.
+
+#### 5.1 Escolha um servidor SMTP
+
+| Opção | Custo | Precisa de domínio? | Bom para |
+|---|---|---|---|
+| **A. Gmail** (senha de app) | grátis, ~500 e-mails/dia | não | desenvolvimento ✅ |
+| **B. Resend** | grátis, 3.000/mês (100/dia) | sim, para enviar a qualquer pessoa | produção |
+| C. Brevo | grátis, 300/dia | não (valida o seu e-mail remetente) | alternativa sem domínio |
+
+Os limites dos planos grátis mudam: confira nos sites antes de escolher.
+
+**A. Gmail (o mais rápido para começar)**
+
+1. Ative a **verificação em duas etapas** na sua Conta Google (é
+   pré-requisito para a senha de app).
+2. Crie uma **senha de app** em <https://myaccount.google.com/apppasswords>
+   (nome: "Supabase Boteco"). O Google mostra 16 letras **uma vez só**.
+3. Painel do Supabase → **Authentication → Emails → SMTP Settings** →
+   **Enable custom SMTP**:
+
+   | Campo | Valor |
+   |---|---|
+   | Host | `smtp.gmail.com` |
+   | Port | `465` |
+   | Username | seu endereço Gmail |
+   | Password | a senha de app (não a senha normal da conta) |
+   | Sender email | o mesmo Gmail |
+   | Sender name | `Boteco Tringo` |
+
+Cuidados: a senha de app vai **só** no painel do Supabase, nunca em
+`.env.local`, no código ou no git. Ela permite enviar e-mail pela sua conta;
+se vazar, revogue-a na mesma página. E os e-mails saem do seu Gmail
+pessoal: ótimo para desenvolver, ruim para um app usado por outras pessoas.
+Docs: <https://support.google.com/accounts/answer/185833>
+
+**B. Resend (o caminho para produção)**
+
+O Resend é um serviço de envio de e-mail para desenvolvedores, com
+integração pronta com o Supabase.
+
+- **Sem domínio**, o Resend só deixa enviar do remetente de teste
+  `onboarding@resend.dev` e **só para o e-mail da sua própria conta Resend**.
+  Para desenvolver sozinho, isso já basta.
+- **Com domínio** (ex.: `boteco-tringo.com.br`), você prova que é o dono
+  cadastrando no DNS os registros que o Resend mostrar (TXT para SPF e DKIM,
+  e um MX). A partir daí, envia para qualquer pessoa, de um endereço como
+  `nao-responda@boteco-tringo.com.br`.
+
+  Analogia: SPF e DKIM são a "assinatura" do remetente. O servidor que
+  recebe o e-mail confere no DNS se quem enviou está autorizado a falar em
+  nome daquele domínio. Sem isso, o e-mail cai no spam ou é recusado.
+
+Passos:
+
+1. Crie a conta em <https://resend.com> e, se tiver domínio, adicione-o em
+   **Domains** e cadastre os registros DNS. A verificação leva de minutos a
+   algumas horas.
+2. Crie uma **API key** (permissão "Sending access").
+3. Painel do Supabase → **SMTP Settings**:
+
+   | Campo | Valor |
+   |---|---|
+   | Host | `smtp.resend.com` |
+   | Port | `465` |
+   | Username | `resend` (literalmente essa palavra) |
+   | Password | a API key do Resend (`re_...`) |
+   | Sender email | `onboarding@resend.dev` (sem domínio) ou `nao-responda@seu-dominio` |
+   | Sender name | `Boteco Tringo` |
+
+   Alternativa: no Resend, **Integrations → Supabase** preenche isso sozinho.
+
+A API key segue a mesma regra da senha de app: só no painel, nunca no git.
+Docs: <https://resend.com/docs/send-with-supabase-smtp>
+      <https://resend.com/docs/dashboard/domains/introduction>
+
+**Domínio: grátis ou barato?**
+
+- **Grátis e confiável, praticamente não existe mais.** O Freenom (`.tk`,
+  `.ml`...) fechou em 2023. Sobram subdomínios gratuitos (ex.: `eu.org`, com
+  aprovação que leva semanas). Eles costumam ter má reputação nos filtros de
+  spam, o que é justamente o que se quer evitar no e-mail de login.
+- **Baratos** (valores aproximados de 2026, confira antes):
+
+  | Onde | Domínio | Preço aprox./ano | Observação |
+  |---|---|---|---|
+  | [Registro.br](https://registro.br) | `.com.br` | ~R$ 40 | precisa de CPF; DNS grátis incluso ✅ |
+  | [Cloudflare Registrar](https://www.cloudflare.com/products/registrar/) | `.com` | ~US$ 10 | preço de custo, sem margem; DNS grátis |
+  | [Porkbun](https://porkbun.com) | `.com`, `.xyz`... | ~US$ 10 (`.com`) | `.xyz` sai barato no 1º ano, mas a **renovação** é bem mais cara e a reputação para e-mail é pior |
+
+  Dica: desconfie de "R$ 5 no primeiro ano". Olhe sempre o preço da
+  **renovação**, que é o que você vai pagar todo ano.
+
+Um `.com.br` no Registro.br serve para as **duas** metades do app: o
+endereço do site no Vercel (`boteco-tringo.com.br` no lugar de
+`*.vercel.app`) e o remetente dos e-mails no Resend.
+Docs: <https://vercel.com/docs/domains/add-a-domain>
+
+#### 5.2 Edite os modelos de e-mail
+
+Com o SMTP próprio ligado, a edição dos modelos é liberada:
+
+1. Painel → **Authentication → Emails** (Templates).
 2. No modelo **Magic Link** (usado por quem já tem conta), troque o corpo por
    algo como:
    ```html
@@ -493,10 +604,8 @@ Por padrão, o e-mail do Supabase traz um **link**, não um código. O código
    **Email OTP Length** está em **6**. (O app aceita de 6 a 10, mas o texto
    da tela fala em 6.)
 
-Limite do plano grátis: o servidor de e-mail embutido do Supabase manda
-**poucos e-mails por hora** e é feito para testes. Para uso real, configure
-um SMTP próprio (Authentication → Emails → SMTP Settings).
-Docs: <https://supabase.com/docs/guides/auth/auth-smtp>
+Trocar de Gmail para Resend no futuro é só mudar o 5.1. Os modelos e o
+código do app continuam iguais.
 
 ### 6. Como testar à mão
 
