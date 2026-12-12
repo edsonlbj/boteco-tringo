@@ -60,7 +60,7 @@ aba **Checks** da PR. Detalhes em [`docs/ci.md`](docs/ci.md).
   o app funcionando offline. Planejamento e opções avaliadas em
   [`docs/sync-nuvem.md`](docs/sync-nuvem.md).
   - [x] 6.1: ids em UUID e `atualizadoEm` no banco local
-  - [ ] 6.2: schema e Row Level Security no Supabase
+  - [x] 6.2: schema e Row Level Security no Supabase
   - [ ] 6.3: login opcional
   - [ ] 6.4: sincronização (`db/sync.ts`)
   - [ ] 6.5: migrations aplicadas na produção via GitHub Actions

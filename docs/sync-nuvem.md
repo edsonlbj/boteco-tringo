@@ -90,8 +90,11 @@ Decisões da fase:
 - ⏳ **Ingrediente duplicado entre aparelhos**: o celular e o computador
   podem criar "tomate" offline, cada um com o seu UUID. Na sincronização, os
   dois precisam ser fundidos (e as referências reapontadas). PR 6.4.
-- ⏳ Ingredientes "do sistema" (compartilhados) e ingredientes criados pelo
-  usuário (com `user_id`).
+- ✅ **Ingredientes por usuário**: todo ingrediente tem `user_id`, e a
+  unicidade do nome normalizado vale por usuário. Ingredientes "do sistema"
+  (compartilhados) ficaram de fora por ora. PR 6.2.
+- ✅ **Schema e Row Level Security** em `supabase/migrations/`, com chaves
+  estrangeiras compostas `(id, user_id)` e teste em `supabase/tests/`. PR 6.2.
 
 Pré-requisito sugerido: o **backup em JSON** da Fase 5. Ele já resolve "troquei
 de celular" sem servidor e obriga a definir um formato de exportação dos dados,
