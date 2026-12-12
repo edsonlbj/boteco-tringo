@@ -2,15 +2,29 @@
 
 A Fase 6 leva os dados do usuário para a nuvem (Supabase), mantendo o app
 funcionando offline. O planejamento e as opções avaliadas estão em
-[`sync-nuvem.md`](sync-nuvem.md). A fase é dividida em PRs pequenas:
+[`sync-nuvem.md`](sync-nuvem.md). A fase é dividida em PRs pequenas, listadas na ordem
+em que são feitas:
 
 | PR | Conteúdo | Status |
 |---|---|---|
 | **6.1** | Ids em UUID + `atualizadoEm` (banco local, sem nuvem) | ✅ |
 | **6.2** | Schema SQL + Row Level Security no Supabase | ✅ |
 | 6.3 | Login opcional | a fazer |
+| 6.5a | CI: aplicar as migrations e rodar `supabase/tests/` num Supabase local | a fazer |
 | 6.4 | `db/sync.ts`: enviar e receber dados | a fazer |
-| 6.5 | GitHub Actions aplicando as migrations na produção | a fazer |
+| 6.5b | GitHub Actions aplicando as migrations na produção | a fazer |
+
+**Por que a 6.5 foi dividida e adiantada.** O plano original deixava todo
+o GitHub Actions do banco para o fim. Durante a 6.2, o teste de RLS
+(`supabase/tests/rls.test.sql`) teve de ser rodado à mão no SQL Editor. A
+6.3 (login) não mexe no schema, mas a 6.4 mexe (registro de exclusões).
+Então a parte de **testes** do CI (6.5a) vem antes da 6.4, e a parte de
+**deploy** na produção (6.5b) fica por último, quando tudo já estiver
+verificado. Na analogia de verificação: primeiro se monta o testbench
+automatizado, depois se mexe no RTL.
+
+Até a 6.5a existir, a regra é: **se uma PR mexer em `supabase/migrations/`,
+rode o `rls.test.sql` no SQL Editor do projeto dev antes do merge.**
 
 ---
 

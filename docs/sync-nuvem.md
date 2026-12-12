@@ -225,6 +225,11 @@ Como fica o fluxo:
    > lugar do Docker) e um `prod` (que só recebe migrations pelo GitHub
    > Actions, depois do merge). Analogia: em vez de um simulador local, uma
    > placa de desenvolvimento dedicada.
+   >
+   > Os testes automáticos, porém, podem usar Docker: as máquinas do GitHub
+   > Actions o têm. A PR 6.5a vai subir um Supabase local **no CI**
+   > (`supabase start`), aplicar as migrations e rodar `supabase/tests/`.
+   > (Ainda a confirmar na prática, incluindo o tempo de execução.)
 2. Abrir a PR: o `ci.yml` roda lint, testes e build, como hoje.
 3. Merge no `main`: o workflow acima aplica a migration na produção.
 
