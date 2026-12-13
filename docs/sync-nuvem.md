@@ -83,15 +83,17 @@ Decisões da fase:
 - ✅ **Campo `atualizadoEm`** em ingredientes, itens da despensa e receitas,
   para a estratégia "a última escrita vence". Feito na PR 6.1. As ligações
   receita ↔ ingrediente não têm carimbo próprio: viajam junto com a receita.
-- ⏳ **Exclusões**: precisam ser registradas para que também sejam
-  sincronizadas. Ficou para a PR 6.4, junto com o desenho do envio e
-  recebimento. Atenção: *soft delete* (campo `apagadoEm` no próprio registro)
-  conflita com os índices únicos locais (`&ingredienteId`,
-  `&nomeNormalizado`); uma tabela separada de "lápides" é a alternativa a
-  avaliar. Veja `fase-6.md`, seção 8.
-- ⏳ **Ingrediente duplicado entre aparelhos**: o celular e o computador
-  podem criar "tomate" offline, cada um com o seu UUID. Na sincronização, os
-  dois precisam ser fundidos (e as referências reapontadas). PR 6.4.
+- ✅ **Exclusões**: registradas numa tabela separada de "lápides"
+  (`exclusoes`), no aparelho e na nuvem. O *soft delete* foi descartado
+  porque conflita com os índices únicos (`&ingredienteId`,
+  `&nomeNormalizado`). PR 6.4.
+- ✅ **Ingrediente duplicado entre aparelhos**: "tomate" criado offline
+  nos dois aparelhos, com UUIDs diferentes, é fundido no de menor id, e as
+  referências são reapontadas. PR 6.4.
+- ✅ **Sincronização por estado**: cada rodada baixa tudo do usuário,
+  mescla com uma função pura (`domain/sincronizacao.ts`) e grava só as
+  diferenças. Ao entrar, os dados do aparelho e da nuvem são JUNTADOS; ao
+  sair, ficam no aparelho e a sincronização para. PR 6.4.
 - ✅ **Ingredientes por usuário**: todo ingrediente tem `user_id`, e a
   unicidade do nome normalizado vale por usuário. Ingredientes "do sistema"
   (compartilhados) ficaram de fora por ora. PR 6.2.

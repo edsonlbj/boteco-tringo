@@ -210,8 +210,30 @@ begin
 end $$;
 
 
--- Chegou aqui: todas as assertions passaram.
+-- -----------------------------------------------------------------------------
+-- 5. Permissões exatas (PR 6.4): nada além do necessário
+-- -----------------------------------------------------------------------------
+-- `has_table_privilege(papel, tabela, privilégio)` responde se o papel tem
+-- a permissão. Confere a camada de GRANT diretamente, sem depender da RLS.
+-- O TRUNCATE importa em especial: ele ignora a RLS.
 reset role;
+
+do $$
+declare
+  tabela text;
+begin
+  foreach tabela in array array['ingredientes', 'despensa', 'receitas', 'ingredientes_receita', 'exclusoes'] loop
+    assert not has_table_privilege('authenticated', 'public.' || tabela, 'TRUNCATE'),
+      format('authenticated pode dar TRUNCATE em %s', tabela);
+    assert not has_table_privilege('anon', 'public.' || tabela, 'SELECT'),
+      format('anon pode ler %s', tabela);
+  end loop;
+  assert not has_table_privilege('authenticated', 'public.exclusoes', 'DELETE'),
+    'authenticated pode apagar lápides';
+end $$;
+
+
+-- Chegou aqui: todas as assertions passaram.
 select 'RLS: todos os testes passaram ✅' as resultado;
 
 -- Desfaz tudo (usuários e dados de teste).
