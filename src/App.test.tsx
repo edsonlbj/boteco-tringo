@@ -13,7 +13,8 @@
  * papéis de acessibilidade), e não detalhes internos de implementação.
  *
  * Os detalhes de cada tela são testados nos arquivos TelaGeladeira.test.tsx,
- * TelaReceitas.test.tsx, TelaSugestoes.test.tsx e TelaBackup.test.tsx,
+ * TelaReceitas.test.tsx, TelaSugestoes.test.tsx, TelaBackup.test.tsx e
+ * TelaConta.test.tsx,
  * dentro de features/.
  * Aqui só conferimos que o App monta as peças certas e que a navegação
  * entre as telas funciona (um teste de "integração" do topo).
@@ -85,5 +86,18 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Baixar backup' })).toBeInTheDocument()
     // A seção "Em breve" saiu na Fase 5: tudo o que ela listava chegou.
     expect(screen.queryByRole('heading', { name: 'Em breve' })).not.toBeInTheDocument()
+  })
+
+  it('abre a tela de conta (sem login configurado nos testes)', async () => {
+    const usuario = userEvent.setup()
+    render(<App />)
+    await screen.findByText(/Sua geladeira está vazia/)
+
+    await usuario.click(screen.getByRole('button', { name: 'Conta' }))
+
+    expect(screen.getByRole('heading', { name: /Conta/, level: 2 })).toBeInTheDocument()
+    // vite.config.ts zera as variáveis do Supabase nos testes: o app mostra
+    // o aviso e continua funcionando só local.
+    expect(screen.getByText(/login não está configurado/)).toBeInTheDocument()
   })
 })
