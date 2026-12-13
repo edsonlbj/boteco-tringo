@@ -67,7 +67,7 @@ aba **Checks** da PR. Detalhes em [`docs/ci.md`](docs/ci.md).
   - [x] 6.1: ids em UUID e `atualizadoEm` no banco local
   - [x] 6.2: schema e Row Level Security no Supabase
   - [x] 6.3: login opcional (código de 6 dígitos por e-mail)
-  - [ ] 6.5a: CI testando as migrations e a RLS num Supabase local (GitHub Actions)
+  - [x] 6.5a: CI testando as migrations e a RLS num Supabase local (GitHub Actions)
   - [ ] 6.4: sincronização (`db/sync.ts`)
   - [ ] 6.5b: migrations aplicadas na produção via GitHub Actions
 
