@@ -45,6 +45,7 @@ rodar à mão, e o resultado não depende da máquina de quem fez a mudança.
 .github/
   workflows/
     ci.yml     # o workflow: quando rodar e o que rodar
+    banco.yml  # workflow do banco (Supabase): ver a seção 8
 ```
 
 O nome `ci.yml` é escolha nossa; o que importa é estar em `.github/workflows/`.
@@ -216,6 +217,31 @@ este projeto usa: cada execução leva cerca de 1 minuto).
 4. Pesquise o que é uma `matrix` no GitHub Actions e pense: em que situação
    faria sentido testar em várias versões do Node? (Dica: num app como este,
    que tem uma versão fixa em `.nvmrc`, provavelmente não faz.)
+
+---
+
+## 8. Outro workflow: o banco (`banco.yml`)
+
+Desde a Fase 6 (PR 6.5a) existe um segundo workflow,
+[`banco.yml`](../.github/workflows/banco.yml). Ele sobe um Supabase local
+(Docker) na VM do GitHub, aplica as migrations de `supabase/migrations/` e
+roda os testes de `supabase/tests/`. Aparece na PR como
+**"Banco / Migrations e RLS (Supabase local)"**.
+
+Diferenças em relação ao `ci.yml`:
+
+- Só roda quando a PR mexe em `supabase/**` ou no próprio `banco.yml`
+  (filtro `paths`). Numa PR que só muda telas, ele nem aparece.
+- Leva mais tempo (baixa as imagens Docker do Supabase).
+- Não tem equivalente obrigatório na sua máquina: sem Docker, o CI é o
+  único lugar onde ele roda. Com Docker: `npx supabase start` e
+  `npm run test:db`.
+
+Se for exigir checks antes do merge (seção 5), **não** marque este como
+obrigatório: como ele não roda em toda PR, o GitHub ficaria esperando para
+sempre por um check que nunca começa.
+
+Explicação completa: [`fase-6.md`, PR 6.5a](fase-6.md).
 
 ---
 

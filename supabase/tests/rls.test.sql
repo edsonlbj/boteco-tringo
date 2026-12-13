@@ -9,11 +9,16 @@
 -- grava dados e o Beto tenta ler, alterar, apagar e forjar. Cada `assert` é
 -- uma assertion: se falhar, o script para com a mensagem.
 --
--- COMO RODAR: no projeto de DESENVOLVIMENTO do Supabase, cole o arquivo
--- inteiro no SQL Editor (painel → SQL Editor) e execute. Se terminar sem
--- erro, todos os testes passaram. O script roda dentro de uma transação
--- que termina em `rollback`, então NÃO deixa nada gravado no banco (é o
--- "reset do DUT" ao fim do teste).
+-- COMO RODAR:
+--   - Automático (PR 6.5a): o workflow .github/workflows/banco.yml sobe um
+--     Supabase local no GitHub Actions, aplica as migrations e roda este
+--     arquivo pelo supabase/tests/rodar.sh em toda PR que mexe em supabase/.
+--   - Com Docker na sua máquina: `npx supabase start` e `npm run test:db`.
+--   - À mão: no projeto de DESENVOLVIMENTO do Supabase, cole o arquivo
+--     inteiro no SQL Editor (painel → SQL Editor) e execute.
+-- Se terminar sem erro, todos os testes passaram. O script roda dentro de
+-- uma transação que termina em `rollback`, então NÃO deixa nada gravado no
+-- banco (é o "reset do DUT" ao fim do teste).
 --
 -- Como se "finge" um usuário logado: o Supabase decide quem é o usuário
 -- pelo token (JWT) de cada requisição. Aqui fazemos o mesmo à mão:

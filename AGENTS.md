@@ -172,6 +172,11 @@ Função pura (ex.: `sugerirReceitas(despensa, receitas)` em `domain/`):
   - Depois de abrir a PR, acompanhe o check (`gh pr checks --watch`). Se
     falhar, leia o log (`gh run view --log-failed`), corrija no mesmo branch e
     faça push. Não considere a atividade concluída com o check vermelho.
+  - PRs que mexem em `supabase/` também disparam o workflow
+    `.github/workflows/banco.yml` (Supabase local no CI: aplica as
+    migrations e roda `supabase/tests/`). Ele também precisa ficar verde.
+    Não há Docker na máquina de desenvolvimento, então esse check roda só
+    no CI.
   - Se um passo for adicionado ou alterado nos comandos obrigatórios acima,
     atualize o `ci.yml` (e o `docs/ci.md`) para continuarem iguais.
   - Ao mexer no `package.json`, commite o `package-lock.json` junto: o `npm ci`

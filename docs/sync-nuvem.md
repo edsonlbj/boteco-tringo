@@ -231,7 +231,8 @@ Como fica o fluxo:
    > Os testes automáticos, porém, podem usar Docker: as máquinas do GitHub
    > Actions o têm. A PR 6.5a vai subir um Supabase local **no CI**
    > (`supabase start`), aplicar as migrations e rodar `supabase/tests/`.
-   > (Ainda a confirmar na prática, incluindo o tempo de execução.)
+   > Confirmado na prática: ver o workflow `banco.yml` e o guia da PR 6.5a
+   > em [`fase-6.md`](fase-6.md).
 2. Abrir a PR: o `ci.yml` roda lint, testes e build, como hoje.
 3. Merge no `main`: o workflow acima aplica a migration na produção.
 

@@ -1,0 +1,97 @@
+# =============================================================================
+# CI do BANCO (Supabase): migrations + testes de Row Level Security
+# =============================================================================
+# Irmão do ci.yml. Enquanto o ci.yml verifica o app (lint, Vitest, build),
+# este verifica o banco da nuvem:
+#   1. sobe um Supabase LOCAL, em contêineres Docker, dentro da VM do GitHub;
+#   2. aplica TODAS as migrations de supabase/migrations/ num banco vazio
+#      (se alguma tiver erro de SQL, o check já fica ❌ aqui);
+#   3. roda os testes de supabase/tests/ (hoje, o rls.test.sql).
+#
+# Analogia com verificação: o ci.yml é a regressão do "software"; este é a
+# regressão do "RTL do banco". O Supabase local é o simulador: o mesmo
+# Postgres 17 da produção, recriado do zero a cada execução (reset do DUT).
+# Nada aqui toca o projeto na nuvem: não há senha nem token envolvido.
+#
+# Por que um arquivo separado, e não mais um job no ci.yml?
+#   - Ele é mais lento (baixa as imagens Docker do Supabase, ~2 min) e só faz
+#     sentido quando o banco muda. O filtro `paths` abaixo o dispara só
+#     nesses casos.
+#   - O ci.yml continua espelhando exatamente os comandos obrigatórios do
+#     AGENTS.md (lint, test:run, build).
+#
+# Guia: docs/fase-6.md (PR 6.5a) e docs/ci.md
+# =============================================================================
+
+name: Banco
+
+on:
+  pull_request:
+    branches: [main]
+    # Só roda se a PR mexer em algum destes caminhos. `**` = qualquer
+    # arquivo, em qualquer subpasta.
+    # Docs: https://docs.github.com/pt/actions/writing-workflows/workflow-syntax-for-github-actions#onpushpull_requestpull_request_targetpathspaths-ignore
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/banco.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/banco.yml'
+  # Botão "Run workflow" na aba Actions, para rodar à mão quando quiser.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testar-banco:
+    name: Migrations e RLS (Supabase local)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      # Instala a CLI do Supabase (o comando `supabase`). A versão fica fixa
+      # para que o resultado não mude sozinho quando sair uma CLI nova (como
+      # fixar a versão do simulador num projeto de ASIC). Para atualizar,
+      # troque o número aqui e confira se o check continua verde.
+      # Docs: https://github.com/supabase/setup-cli
+      - name: Instalar a CLI do Supabase
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.6.0
+
+      # Sobe o Supabase local e aplica as migrations. Ele lê
+      # supabase/config.jsonc. A VM do GitHub já vem com Docker.
+      #
+      # `-x` (exclude) deixa de fora os serviços que o teste não usa (painel,
+      # storage, realtime, e-mail...), para subir mais rápido. Ficam o banco
+      # (Postgres) e o `gotrue` (Supabase Auth), que cria o esquema `auth`
+      # (a tabela auth.users e a função auth.uid() que a RLS usa).
+      # Docs: https://supabase.com/docs/reference/cli/supabase-start
+      - name: Subir o Supabase local e aplicar as migrations
+        run: >-
+          supabase start
+          -x realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+
+      # Roda os testes do banco. O mesmo script funciona na sua máquina
+      # (`npm run test:db`). O `psql` (cliente do Postgres) já vem instalado
+      # na imagem ubuntu-latest do GitHub.
+      - name: Testes do banco (RLS)
+        run: bash supabase/tests/rodar.sh
+
+      # Se algo falhou, mostra o estado dos contêineres para ajudar a
+      # investigar. `if: failure()` = só roda quando um passo anterior falhou.
+      - name: Diagnóstico (só em caso de falha)
+        if: failure()
+        run: |
+          supabase status || true
+          docker ps -a

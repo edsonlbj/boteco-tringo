@@ -10,7 +10,7 @@ em que são feitas:
 | **6.1** | Ids em UUID + `atualizadoEm` (banco local, sem nuvem) | ✅ |
 | **6.2** | Schema SQL + Row Level Security no Supabase | ✅ |
 | **6.3** | Login opcional (código de 6 dígitos por e-mail) | ✅ |
-| 6.5a | CI: aplicar as migrations e rodar `supabase/tests/` num Supabase local | a fazer |
+| **6.5a** | CI: aplicar as migrations e rodar `supabase/tests/` num Supabase local | ✅ |
 | 6.4 | `db/sync.ts`: enviar e receber dados | a fazer |
 | 6.5b | GitHub Actions aplicando as migrations na produção | a fazer |
 
@@ -23,8 +23,10 @@ Então a parte de **testes** do CI (6.5a) vem antes da 6.4, e a parte de
 verificado. Na analogia de verificação: primeiro se monta o testbench
 automatizado, depois se mexe no RTL.
 
-Até a 6.5a existir, a regra é: **se uma PR mexer em `supabase/migrations/`,
-rode o `rls.test.sql` no SQL Editor do projeto dev antes do merge.**
+Com a 6.5a pronta, a antiga regra ("rodar o `rls.test.sql` à mão no SQL
+Editor antes do merge") foi trocada por um check automático: toda PR que
+mexe em `supabase/` ganha o check **"Banco / Migrations e RLS (Supabase
+local)"**, e ele precisa estar ✅ antes do merge.
 
 ---
 
@@ -676,3 +678,149 @@ código do app continuam iguais.
 - Mocks de módulo no Vitest: <https://vitest.dev/guide/mocking.html#modules>
 - `Object.hasOwn`: <https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn>
 - `inputmode` e `autocomplete="one-time-code"`: <https://developer.mozilla.org/pt-BR/docs/Web/HTML/Global_attributes/inputmode>
+
+---
+
+## PR 6.5a: CI do banco (migrations e RLS num Supabase local)
+
+Até aqui, o teste de RLS rodava **à mão** no SQL Editor. Esta PR o
+transforma numa **regressão automática**: a cada PR que mexe no banco, o
+GitHub sobe um Supabase descartável, aplica as migrations do zero e roda os
+testes. Nenhuma linha do app mudou.
+
+### 1. Arquivos
+
+```
+.github/workflows/
+  banco.yml            # NOVO: o workflow do banco (irmão do ci.yml)
+supabase/
+  config.jsonc         # NOVO: configuração do Supabase LOCAL (gerado por `supabase init`)
+  .gitignore           # NOVO: estado local da CLI que não vai para o git
+  tests/
+    rodar.sh           # NOVO: roda cada *.test.sql com psql e para no 1º erro
+    rls.test.sql       # só o cabeçalho mudou ("como rodar")
+package.json           # script `test:db`
+```
+
+### 2. A ideia: simulador local, descartável
+
+O Supabase não é um programa só: é um conjunto de serviços (Postgres, Auth,
+API REST, Storage, painel...). A **CLI do Supabase** sabe subir todos eles
+como contêineres **Docker** com um comando, `supabase start`, lendo o
+`supabase/config.jsonc`. Ao subir, ela cria um banco vazio e aplica, em
+ordem, todos os arquivos de `supabase/migrations/`.
+
+A máquina de desenvolvimento (Steam Deck) não tem Docker, mas as máquinas
+do GitHub Actions têm. Então o "simulador" roda lá:
+
+| Verificação de ASIC | Aqui |
+|---|---|
+| Simulador (licença na farm) | Supabase local em Docker, na VM do GitHub |
+| Elaborar o RTL do zero | Aplicar todas as migrations num banco vazio |
+| Testbench dirigido | `supabase/tests/rls.test.sql` |
+| `run_regression.sh` | `supabase/tests/rodar.sh` |
+| Versão fixa do simulador | `version: 3.6.0` da CLI no workflow |
+| Reset do DUT | Banco novo a cada execução + `rollback` no fim do teste |
+
+Duas coisas são verificadas de graça só por subir o ambiente:
+
+1. **As migrations aplicam sem erro, em ordem, num banco vazio.** Isso pega,
+   por exemplo, uma migration que depende de algo criado numa migration
+   posterior, ou um erro de digitação no SQL.
+2. **A versão do Postgres é a da produção** (17, conferido com
+   `select current_setting('server_version')` no projeto: 17.12).
+
+Depois, o `rodar.sh` executa os testes.
+
+**Tempo medido na primeira execução:** cerca de 1 minuto no total. Subir o
+Supabase e aplicar as migrations levou ~50 s (a maior parte é baixar as
+imagens Docker); o teste de RLS, menos de 1 s.
+
+### 3. O workflow `banco.yml`, passo a passo
+
+O arquivo é comentado linha a linha. Resumo:
+
+| Step | O que faz |
+|---|---|
+| Baixar o código | `actions/checkout` |
+| Instalar a CLI do Supabase | `supabase/setup-cli@v3`, versão fixa `3.6.0` |
+| Subir o Supabase local... | `supabase start -x ...` (aplica as migrations) |
+| Testes do banco (RLS) | `bash supabase/tests/rodar.sh` |
+| Diagnóstico | Só se algo falhou (`if: failure()`): `supabase status` e `docker ps` |
+
+Decisões:
+
+- **Workflow separado, com filtro `paths`.** Ele só roda quando a PR mexe
+  em `supabase/**` (ou no próprio `banco.yml`). Subir o Supabase leva mais
+  tempo que o `ci.yml` inteiro, e não faz sentido gastar isso numa PR que
+  só muda a tela. E o `ci.yml` continua espelhando exatamente os comandos
+  obrigatórios do `AGENTS.md`.
+- **`-x` (exclude) dos serviços inúteis para o teste.** Ficam só o Postgres
+  e o `gotrue` (Supabase Auth). O Auth é mantido porque é ele que cria o
+  esquema `auth`, com a tabela `auth.users` e a função `auth.uid()`, das
+  quais as migrations e a RLS dependem.
+- **`psql` em vez de `supabase test db`.** O `supabase test db` espera
+  testes no formato **pgTAP** (saída "ok 1 / not ok 2", como o TAP de
+  muitos frameworks). Nosso teste usa `assert` do PL/pgSQL, e é o mesmo
+  arquivo que já rodava no SQL Editor. Migrar para pgTAP fica como
+  exercício.
+
+### 4. A armadilha do `ON_ERROR_STOP`
+
+Por padrão, o `psql` **continua** depois de um erro e termina com código de
+saída 0 ("sucesso"). Um `assert` falso imprimiria um `ERROR` no log, mas o
+check ficaria ✅. Seria um testbench que nunca reprova: o pior tipo, porque
+dá falsa confiança.
+
+O `rodar.sh` usa `psql -v ON_ERROR_STOP=1`: o primeiro erro aborta o
+script com código 3, e o `set -e` do bash propaga a falha para o GitHub.
+
+Para **provar** que o testbench enxerga falhas (e não só que passa), foi
+feita uma **injeção de falha**: um commit temporário trocou o nome
+esperado da receita da Ana (`'Molho'` → `'Molho ERRADO'`) no
+`rls.test.sql`. O check ficou ❌, e o log mostrou exatamente o `assert`
+que reprovou:
+
+```
+psql:.../supabase/tests/rls.test.sql:138: ERROR:  a receita da Ana foi alterada
+```
+
+Depois, o commit foi desfeito. É a mesma lição do exercício 3 da PR 6.3.
+
+### 5. Rodar na sua máquina (se um dia tiver Docker)
+
+```bash
+npx supabase start     # sobe tudo e aplica as migrations (1ª vez: baixa as imagens)
+npm run test:db        # roda supabase/tests/rodar.sh
+npx supabase stop      # desliga os contêineres
+```
+
+O `rodar.sh` usa o endereço padrão do banco local
+(`postgresql://postgres:postgres@127.0.0.1:54322/postgres`). Essa senha não
+é segredo: o banco só existe dentro da máquina e é descartável. Dá para
+apontar para outro banco com a variável `DB_URL`.
+
+### 6. Exercícios
+
+1. Abra a aba **Actions** do GitHub, escolha uma execução do workflow
+   **Banco** e veja quanto tempo cada step levou. Qual é o mais lento? Por
+   quê? (Dica: baixar imagens Docker.)
+2. Num branch de teste, crie uma migration com um erro de SQL proposital
+   (ex.: `create tabel`). Qual step fica ❌, e por quê não é o de testes?
+3. Tire o `-v ON_ERROR_STOP=1` do `rodar.sh` e quebre um `assert`. O que
+   acontece com o check? (Depois, desfaça.)
+4. Reescreva um trecho do `rls.test.sql` em pgTAP (`plan`, `is`,
+   `throws_ok`, `finish`) e rode com `supabase test db`. Compare a
+   legibilidade das mensagens de erro.
+
+### 7. Referências
+
+- CLI do Supabase, desenvolvimento local: <https://supabase.com/docs/guides/local-development>
+- `supabase start`: <https://supabase.com/docs/reference/cli/supabase-start>
+- Configuração (`config`): <https://supabase.com/docs/guides/local-development/cli/config>
+- Action `supabase/setup-cli`: <https://github.com/supabase/setup-cli>
+- Testes do banco com pgTAP: <https://supabase.com/docs/guides/database/testing>
+- `psql` (incluindo `ON_ERROR_STOP`): <https://www.postgresql.org/docs/current/app-psql.html>
+- `ASSERT` no PL/pgSQL: <https://www.postgresql.org/docs/current/plpgsql-errors-and-messages.html#PLPGSQL-STATEMENTS-ASSERT>
+- Filtro `paths` no GitHub Actions: <https://docs.github.com/pt/actions/writing-workflows/workflow-syntax-for-github-actions#onpushpull_requestpull_request_targetpathspaths-ignore>
+- `set -euo pipefail` no bash: <https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html>
