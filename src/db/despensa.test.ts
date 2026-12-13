@@ -1,8 +1,8 @@
 /**
  * Testes do acesso à despensa no banco (IndexedDB falso, ver src/test/setup.ts).
  */
-import { beforeEach, describe, expect, it } from 'vitest'
-import { agoraISO, novoId } from '../domain/ids'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { agoraISO, ehUuid, novoId } from '../domain/ids'
 import { db } from './db'
 import {
   adicionarNaDespensa,
@@ -11,6 +11,7 @@ import {
   removerDaDespensa,
   removerIngredientesDaDespensa,
 } from './despensa'
+import { aoMudarLocal } from './mudancas'
 
 // Reset do "DUT" (o banco) antes de cada teste.
 beforeEach(async () => {
@@ -75,6 +76,28 @@ describe('removerDaDespensa', () => {
     expect(await db.despensa.count()).toBe(0)
     expect(await db.ingredientes.count()).toBe(1)
   })
+  it('deixa uma lápide do item, para a sincronização (Fase 6.4)', async () => {
+    await adicionarNaDespensa('cebola')
+    const [{ item }] = await listarDespensa()
+
+    await removerDaDespensa(item.id)
+
+    const [lapide] = await db.exclusoes.toArray()
+    expect(lapide).toMatchObject({ tabela: 'despensa', id: item.id })
+    expect(ehUuid(lapide.id)).toBe(true)
+  })
+
+  it('avisa a sincronização de que os dados mudaram', async () => {
+    await adicionarNaDespensa('cebola')
+    const [{ item }] = await listarDespensa()
+    const aviso = vi.fn()
+    const cancelar = aoMudarLocal(aviso)
+
+    await removerDaDespensa(item.id)
+    cancelar()
+
+    expect(aviso).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('listarDespensa', () => {
@@ -135,6 +158,16 @@ describe('removerIngredientesDaDespensa', () => {
 
     expect(removidos).toBe(2) // `naoEsta` não estava lá: não conta
     expect((await listarDespensa()).map(({ ingrediente }) => ingrediente.nome)).toEqual(['tomate'])
+  })
+
+  it('deixa uma lápide para cada item tirado (Fase 6.4)', async () => {
+    const { ingrediente: ovo } = await adicionarNaDespensa('ovo')
+    const { ingrediente: leite } = await adicionarNaDespensa('leite')
+    await adicionarNaDespensa('arroz')
+
+    await removerIngredientesDaDespensa([ovo.id, leite.id])
+
+    expect(await db.exclusoes.count()).toBe(2)
   })
 
   it('com a lista vazia, não faz nada', async () => {

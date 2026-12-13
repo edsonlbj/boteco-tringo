@@ -26,6 +26,7 @@ import type { RascunhoReceita } from '../domain/receitas'
 import type { Id, Ingrediente, IngredienteReceita, Receita } from '../domain/tipos'
 import { db } from './db'
 import { obterOuCriarIngrediente } from './ingredientes'
+import { avisarMudancaLocal } from './mudancas'
 
 /** Um ingrediente usado numa receita: o ingrediente + como ele é usado. */
 export type IngredienteDaReceita = {
@@ -61,7 +62,7 @@ export type ReceitaCompleta = {
  * a sua própria consistência, como uma assertion no próprio DUT.
  */
 export async function salvarReceita(rascunho: RascunhoReceita, id?: Id): Promise<Id> {
-  return db.transaction(
+  const receitaId = await db.transaction(
     'rw',
     [db.receitas, db.ingredientes, db.ingredientesReceita],
     async () => {
@@ -102,17 +103,24 @@ export async function salvarReceita(rascunho: RascunhoReceita, id?: Id): Promise
       return receitaId
     },
   )
+  avisarMudancaLocal()
+  return receitaId
 }
 
 /**
  * Apaga uma receita e as suas ligações com ingredientes. Os ingredientes em
  * si continuam existindo: podem estar na geladeira ou em outras receitas.
+ *
+ * Deixa uma lápide da receita (Fase 6.4). As ligações não precisam de
+ * lápide própria: elas pertencem à receita e somem junto com ela.
  */
 export async function excluirReceita(id: Id): Promise<void> {
-  await db.transaction('rw', db.receitas, db.ingredientesReceita, async () => {
+  await db.transaction('rw', [db.receitas, db.ingredientesReceita, db.exclusoes], async () => {
     await db.ingredientesReceita.where('receitaId').equals(id).delete()
     await db.receitas.delete(id)
+    await db.exclusoes.put({ tabela: 'receitas', id, apagadoEm: agoraISO() })
   })
+  avisarMudancaLocal()
 }
 
 /**

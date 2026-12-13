@@ -91,6 +91,7 @@ describe('atualização do banco para ids UUID (Fase 6)', () => {
 
     expect(db.tables.map((tabela) => tabela.name).sort()).toEqual([
       'despensa',
+      'exclusoes',
       'ingredientes',
       'ingredientesReceita',
       'receitas',
@@ -110,6 +111,6 @@ describe('atualização do banco para ids UUID (Fase 6)', () => {
     await db.open()
 
     expect(await listarReceitas()).toEqual([])
-    expect(db.verno).toBe(3)
+    expect(db.verno).toBe(4)
   })
 })

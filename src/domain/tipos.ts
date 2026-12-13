@@ -137,3 +137,27 @@ export type IngredienteReceita = {
    */
   ordem?: number
 }
+
+/**
+ * As tabelas cujos registros podem ser apagados e precisam de lápide na
+ * sincronização (Fase 6, PR 6.4). As ligações (IngredienteReceita) não
+ * estão aqui: elas viajam junto com a receita.
+ *
+ * Um tipo feito de textos fixos (união de literais): o TypeScript só aceita
+ * exatamente estes três valores. É o mesmo `check` da tabela na nuvem.
+ * Docs: https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types
+ */
+export type TabelaComLapide = 'ingredientes' | 'despensa' | 'receitas'
+
+/**
+ * Uma LÁPIDE (tombstone): "o registro `id` da `tabela` foi apagado em
+ * `apagadoEm`". Sem ela, a sincronização não distinguiria "apaguei aqui"
+ * de "nunca tive aqui". Veja domain/sincronizacao.ts e a migration
+ * supabase/migrations/..._exclusoes.sql.
+ */
+export type Exclusao = {
+  tabela: TabelaComLapide
+  id: Id
+  /** Instante da exclusão, texto ISO UTC, como o `atualizadoEm`. */
+  apagadoEm: string
+}

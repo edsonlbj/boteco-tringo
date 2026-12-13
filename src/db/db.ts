@@ -31,7 +31,15 @@ import Dexie, { type Table } from 'dexie'
 import type { DadosDoBackup } from '../domain/backup'
 import { agoraISO, novoId } from '../domain/ids'
 import { converterDadosV1, type DadosV1 } from '../domain/migracaoUuid'
-import type { Id, Ingrediente, IngredienteReceita, ItemDespensa, Receita } from '../domain/tipos'
+import type {
+  Exclusao,
+  Id,
+  Ingrediente,
+  IngredienteReceita,
+  ItemDespensa,
+  Receita,
+  TabelaComLapide,
+} from '../domain/tipos'
 
 /**
  * Criamos a instância do banco e dizemos ao TypeScript quais tabelas ela tem
@@ -53,6 +61,7 @@ export const db = new Dexie('boteco-tringo') as Dexie & {
   despensa: Table<ItemDespensa, Id>
   receitas: Table<Receita, Id>
   ingredientesReceita: Table<IngredienteReceita, [Id, Id]>
+  exclusoes: Table<Exclusao, [TabelaComLapide, Id]>
 }
 
 /**
@@ -167,3 +176,18 @@ db.version(3)
     await tx.table('receitas').bulkAdd(foto.dados.receitas)
     await tx.table('ingredientesReceita').bulkAdd(foto.dados.ingredientesReceita)
   })
+
+// ---------------------------------------------------------------------------
+// Fase 6.4: tabela de lápides (exclusões) para a sincronização
+// ---------------------------------------------------------------------------
+//
+// Uma tabela NOVA: só isso. As outras não mudam, então não há `upgrade`
+// (nenhum dado precisa ser convertido). Quem estava na versão 3 ganha a
+// tabela vazia; quem instala do zero já nasce com ela.
+//
+// Chave composta [tabela+id]: a mesma lápide registrada duas vezes (apagar,
+// recriar com o mesmo id, apagar de novo) ocupa uma linha só, e o `put`
+// atualiza o `apagadoEm`. Veja db/lapides.ts e domain/sincronizacao.ts.
+db.version(4).stores({
+  exclusoes: '[tabela+id]',
+})

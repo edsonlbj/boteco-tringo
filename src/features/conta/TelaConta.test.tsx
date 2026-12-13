@@ -173,4 +173,13 @@ describe('TelaConta', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Sem conexão com o servidor.')
     expect(screen.getByText('ana@exemplo.com')).toBeInTheDocument()
   })
+
+  it('logado, mostra o painel de sincronização (Fase 6.4)', () => {
+    render(<TelaConta />)
+    mudarSessao(ANA)
+
+    expect(screen.getByRole('button', { name: 'Sincronizar agora' })).toBeInTheDocument()
+    // A sincronização é ligada pelo App; nesta tela isolada ela não começou.
+    expect(screen.getByText(/sincronização vai começar/)).toBeInTheDocument()
+  })
 })
