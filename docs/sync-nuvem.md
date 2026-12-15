@@ -92,8 +92,10 @@ Decisões da fase:
   referências são reapontadas. PR 6.4.
 - ✅ **Sincronização por estado**: cada rodada baixa tudo do usuário,
   mescla com uma função pura (`domain/sincronizacao.ts`) e grava só as
-  diferenças. Ao entrar, os dados do aparelho e da nuvem são JUNTADOS; ao
-  sair, ficam no aparelho e a sincronização para. PR 6.4.
+  diferenças. O aparelho guarda o DONO dos dados: a primeira conta que
+  entra os adota; se outra conta entrar num aparelho com dados, o app
+  pergunta (substituir ou juntar) em vez de misturar. Ao sair, os dados
+  ficam no aparelho e a sincronização para. PR 6.4.
 - ✅ **Ingredientes por usuário**: todo ingrediente tem `user_id`, e a
   unicidade do nome normalizado vale por usuário. Ingredientes "do sistema"
   (compartilhados) ficaram de fora por ora. PR 6.2.

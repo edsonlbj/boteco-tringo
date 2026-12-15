@@ -844,8 +844,11 @@ src/
     tipos.ts                 # + Exclusao, TabelaComLapide
     sincronizacao.ts         # NOVO: a regra (mesclar + diferenças), pura
     sincronizacao.test.ts
+    donoDoAparelho.ts        # NOVO: de quem são os dados do aparelho? (pura)
+    donoDoAparelho.test.ts
   db/
-    db.ts                    # versão 4: tabela `exclusoes`
+    db.ts                    # versões 4 e 5: tabelas `exclusoes` e `metadados`
+    donoDoAparelho.ts        # NOVO: ler/gravar o dono; "usar só os meus dados"
     despensa.ts, receitas.ts # apagar deixa lápide; escrever avisa "mudou"
     backup.ts                # importar avisa "mudou"
     mudancas.ts              # NOVO: aviso "os dados mudaram" (pub/sub)
@@ -855,7 +858,7 @@ src/
     supabase.types.ts        # regerado (tabela exclusoes)
   features/conta/
     useSincronizacao.ts      # NOVO: hooks (ligar no App, ler o estado)
-    PainelSincronizacao.tsx  # NOVO: estado + botão "Sincronizar agora"
+    PainelSincronizacao.tsx  # NOVO: estado, "Sincronizar agora" e a pergunta "outra conta"
     TelaConta.tsx            # mostra o painel quando logado
   App.tsx                    # liga a sincronização com alguém logado
 ```
@@ -989,12 +992,52 @@ meio nunca piore o estado da nuvem:
 O estado ("Sincronizando...", "Dados sincronizados às 14:05", "Sem
 conexão"...) mora fora do React, e a tela o lê com `useSyncExternalStore`.
 
-### 8. Decisões de produto (revisáveis)
+### 8. Decisões de produto
 
-- **Ao entrar**: os dados do aparelho e os da nuvem são **juntados**. Nada
-  se perde, mas, se duas pessoas usarem o mesmo aparelho com contas
-  diferentes, os dados da primeira vão para a conta da segunda.
-- **Ao sair**: os dados **ficam** no aparelho, e a sincronização para.
+**O dono dos dados do aparelho.** O banco do aparelho (IndexedDB) é UM por
+navegador, e não um por conta. A primeira versão desta PR juntava sempre os
+dados do aparelho com os da conta que entrasse. Num aparelho compartilhado
+(o tablet da cozinha), isso misturava as contas:
+
+1. A Ana entra no tablet; as receitas dela descem.
+2. A Ana sai; as receitas continuam no tablet.
+3. O Beto entra. A sincronização vê "30 receitas no tablet que a nuvem do
+   Beto não tem" e as **envia para a conta do Beto**.
+
+A Row Level Security não impede isso: quem envia é o app logado **como
+Beto**, com dados que estão no aparelho. Ela protege uma conta da outra
+*na nuvem*, não o aparelho.
+
+A solução escolhida (opção C, de quatro avaliadas) foi o aparelho guardar o
+**dono dos dados** (tabela `metadados`, Dexie versão 5). Ao entrar, a regra
+pura `decidirSobreODono` (domain/donoDoAparelho.ts) decide:
+
+| Situação | Decisão |
+|---|---|
+| A conta que entrou já é a dona | **seguir**: sincroniza |
+| Ninguém entrou aqui antes (inclusive quem usou sem conta) | **adotar**: vira a dona, os dados sobem |
+| Outra conta é a dona, mas o aparelho está vazio | **adotar** |
+| Outra conta é a dona, e há dados | **perguntar**: a sincronização para |
+
+Na pergunta, a tela Conta oferece:
+
+- **Usar só os meus dados**: esvazia o aparelho (sem lápides: a nuvem da
+  outra conta não é tocada) e baixa os da conta. O que a outra conta não
+  chegou a sincronizar se perde, e o texto avisa.
+- **Juntar com os meus**: a conta adota os dados do aparelho. É o
+  comportamento antigo, agora só quando o usuário escolhe.
+
+Analogia: a TAG de dono de uma linha de cache. Sem ela, quando outro
+processo assume o cache, as linhas do anterior parecem dele.
+
+As opções descartadas: **apagar ao sair** (perderia mudanças feitas offline
+e não enviadas) e **um banco por conta** (bem mais complexo, e confuso para
+os dados criados antes do primeiro login).
+
+Outras decisões:
+
+- **Ao sair**: os dados **ficam** no aparelho (ainda com o dono anterior),
+  e a sincronização para. Se a mesma conta voltar, segue normalmente.
 - **Importar backup** substitui os dados do aparelho, mas não cria lápides.
   Com a conta conectada, a sincronização seguinte junta o backup com a
   nuvem.
@@ -1031,6 +1074,9 @@ conexão"...) mora fora do React, e a tela o lê com `useSyncExternalStore`.
    ele some lá também.
 4. Desligue a internet do celular, crie uma receita, ligue de novo e veja a
    receita chegar ao computador.
+5. **Aparelho compartilhado**: no computador, saia e entre com **outro**
+   e-mail. A tela Conta deve perguntar o que fazer com os dados da outra
+   conta, e nada deve ser enviado antes da escolha.
 
 ### 10. Exercícios
 

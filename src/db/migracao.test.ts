@@ -94,6 +94,7 @@ describe('atualização do banco para ids UUID (Fase 6)', () => {
       'exclusoes',
       'ingredientes',
       'ingredientesReceita',
+      'metadados',
       'receitas',
     ])
   })
@@ -111,6 +112,6 @@ describe('atualização do banco para ids UUID (Fase 6)', () => {
     await db.open()
 
     expect(await listarReceitas()).toEqual([])
-    expect(db.verno).toBe(4)
+    expect(db.verno).toBe(5)
   })
 })

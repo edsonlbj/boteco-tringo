@@ -62,7 +62,16 @@ export const db = new Dexie('boteco-tringo') as Dexie & {
   receitas: Table<Receita, Id>
   ingredientesReceita: Table<IngredienteReceita, [Id, Id]>
   exclusoes: Table<Exclusao, [TabelaComLapide, Id]>
+  metadados: Table<Metadado, string>
 }
+
+/**
+ * Um dado SOBRE o banco, e não do usuário (Fase 6.4). Hoje só existe um:
+ * `donoDosDados`, o userId da conta dona dos dados deste aparelho (veja
+ * db/donoDoAparelho.ts). Uma tabela chave → valor deixa espaço para outros
+ * no futuro sem mudar o schema.
+ */
+export type Metadado = { chave: 'donoDosDados'; valor: string }
 
 /**
  * Schema, versão 1 (Fases 0 a 5). Em cada string, o PRIMEIRO item é a chave primária e os
@@ -190,4 +199,10 @@ db.version(3)
 // atualiza o `apagadoEm`. Veja db/lapides.ts e domain/sincronizacao.ts.
 db.version(4).stores({
   exclusoes: '[tabela+id]',
+})
+
+// Fase 6.4: tabela de metadados (o dono dos dados deste aparelho).
+// Mais uma tabela nova, sem conversão de dados: nenhum `upgrade`.
+db.version(5).stores({
+  metadados: 'chave',
 })

@@ -28,7 +28,9 @@
  *   visibilitychange:       https://developer.mozilla.org/pt-BR/docs/Web/API/Document/visibilitychange_event
  *   setTimeout:             https://developer.mozilla.org/pt-BR/docs/Web/API/setTimeout
  */
+import { decidirSobreODono } from '../domain/donoDoAparelho'
 import { agoraISO } from '../domain/ids'
+import { aparelhoTemDados, definirDono, lerDono, substituirDadosPelosDe } from './donoDoAparelho'
 import { aoMudarLocal } from './mudancas'
 import { criarNuvemSupabase, ErroDeSincronizacao, type Nuvem } from './nuvem'
 import { supabase } from './supabase'
@@ -42,6 +44,12 @@ export type EstadoDaSincronizacao =
   | { situacao: 'em-dia'; ultimaVez: string }
   | { situacao: 'sem-conexao'; ultimaVez?: string }
   | { situacao: 'erro'; mensagem: string; ultimaVez?: string }
+  /**
+   * O aparelho tem dados de OUTRA conta (veja domain/donoDoAparelho.ts). A
+   * sincronização fica parada até o usuário escolher, na tela Conta, entre
+   * substituir e juntar (`resolverOutraConta`).
+   */
+  | { situacao: 'outra-conta' }
 
 /**
  * Espera depois de uma mudança antes de sincronizar. Quem põe cinco
@@ -58,6 +66,8 @@ const ouvintes = new Set<() => void>()
 
 /** A nuvem do usuário logado; `null` quando a sincronização está parada. */
 let nuvemAtual: Nuvem | null = null
+/** O userId de quem está logado (para conferir o dono dos dados). */
+let usuarioAtual: string | null = null
 let rodando = false
 let pendente = false
 
@@ -68,7 +78,9 @@ function definirEstado(novo: EstadoDaSincronizacao) {
 
 /** A data da última sincronização bem-sucedida, se houver. */
 function ultimaVez(): string | undefined {
-  return estado.situacao === 'desligada' ? undefined : estado.ultimaVez
+  // `'ultimaVez' in estado`: nem toda situação tem esse campo; o `in`
+  // confere e, de quebra, avisa o TypeScript (narrowing).
+  return 'ultimaVez' in estado ? estado.ultimaVez : undefined
 }
 
 /** O estado atual (para o `useSyncExternalStore`). */
@@ -91,7 +103,8 @@ export function observarSincronizacao(ouvinte: () => void): () => void {
  */
 export async function pedirSincronizacao(): Promise<void> {
   const nuvem = nuvemAtual
-  if (!nuvem) return
+  const usuario = usuarioAtual
+  if (!nuvem || !usuario) return
   if (rodando) {
     pendente = true
     return
@@ -102,8 +115,17 @@ export async function pedirSincronizacao(): Promise<void> {
   }
 
   rodando = true
-  definirEstado({ situacao: 'sincronizando', ultimaVez: ultimaVez() })
   try {
+    // Antes de tudo: de quem são os dados deste aparelho?
+    const decisao = decidirSobreODono(await lerDono(), usuario, await aparelhoTemDados())
+    if (decisao === 'perguntar') {
+      // Não sincroniza: misturaria os dados de duas contas. Espera a escolha.
+      if (nuvemAtual === nuvem) definirEstado({ situacao: 'outra-conta' })
+      return
+    }
+    if (decisao === 'adotar') await definirDono(usuario)
+
+    definirEstado({ situacao: 'sincronizando', ultimaVez: ultimaVez() })
     let rodadas = 0
     do {
       pendente = false
@@ -131,8 +153,9 @@ export async function pedirSincronizacao(): Promise<void> {
  * Liga a sincronização automática com esta `nuvem` e devolve a função que
  * a DESLIGA (ao sair da conta). Liga os gatilhos e já faz a primeira rodada.
  */
-export function iniciarSincronizacao(nuvem: Nuvem): () => void {
+export function iniciarSincronizacao(nuvem: Nuvem, userId: string): () => void {
   nuvemAtual = nuvem
+  usuarioAtual = userId
   let espera: ReturnType<typeof setTimeout> | undefined
 
   const aoMudar = () => {
@@ -159,16 +182,40 @@ export function iniciarSincronizacao(nuvem: Nuvem): () => void {
     window.removeEventListener('online', aoVoltarAInternet)
     document.removeEventListener('visibilitychange', aoVoltarParaATela)
     nuvemAtual = null
+    usuarioAtual = null
     pendente = false
     definirEstado({ situacao: 'desligada' })
   }
 }
 
 /**
- * Atalho para o app: liga a sincronização com o Supabase configurado.
- * Sem Supabase (login não configurado), não faz nada.
+ * A escolha do usuário quando o aparelho tem dados de outra conta:
+ *
+ *   'substituir'  apaga os dados deste aparelho e baixa os da conta. Os da
+ *                 outra conta continuam na nuvem DELA (se tiverem sido
+ *                 sincronizados); só saem deste aparelho.
+ *   'juntar'      a conta adota os dados do aparelho, que sobem para ela.
+ *                 Útil quando os "outros" dados são, na verdade, seus (ex.:
+ *                 você criou uma segunda conta).
+ *
+ * Depois da escolha, sincroniza.
  */
-export function iniciarSincronizacaoComSupabase(): () => void {
+export async function resolverOutraConta(escolha: 'substituir' | 'juntar'): Promise<void> {
+  const usuario = usuarioAtual
+  if (!usuario || estado.situacao !== 'outra-conta') return
+  if (escolha === 'substituir') {
+    await substituirDadosPelosDe(usuario)
+  } else {
+    await definirDono(usuario)
+  }
+  await pedirSincronizacao()
+}
+
+/**
+ * Atalho para o app: liga a sincronização com o Supabase configurado, para
+ * a conta `userId`. Sem Supabase (login não configurado), não faz nada.
+ */
+export function iniciarSincronizacaoComSupabase(userId: string): () => void {
   if (!supabase) return () => {}
-  return iniciarSincronizacao(criarNuvemSupabase(supabase))
+  return iniciarSincronizacao(criarNuvemSupabase(supabase), userId)
 }

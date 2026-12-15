@@ -36,7 +36,7 @@ export function useSincronizacaoAutomatica(sessao: Sessao | null): void {
   const userId = sessao?.userId
   useEffect(() => {
     if (!userId) return
-    return iniciarSincronizacaoComSupabase()
+    return iniciarSincronizacaoComSupabase(userId)
   }, [userId])
 }
 
