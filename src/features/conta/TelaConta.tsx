@@ -1,9 +1,10 @@
 /**
  * TelaConta.tsx — Login opcional (Fase 6.3)
  * ==========================================
- * O login serve para o app saber QUEM você é. Nesta fase ele ainda não envia
- * nenhum dado para a nuvem (a sincronização é a PR 6.4). Quem não entrar
- * continua usando o app só neste aparelho, como sempre.
+ * O login serve para o app saber QUEM você é. Com alguém logado, os dados
+ * são sincronizados com a nuvem (PR 6.4; o estado aparece no
+ * PainelSincronizacao). Quem não entrar continua usando o app só neste
+ * aparelho, como sempre.
  *
  * A tela tem quatro situações, decididas na ordem abaixo:
  *   1. login não configurado neste build  → aviso explicativo
@@ -23,6 +24,7 @@ import { AreaDeAviso, type Aviso } from '../../components/Aviso'
 import { loginDisponivel, sair } from '../../db/auth'
 import { ErroDeLogin } from '../../domain/login'
 import { FormularioLogin } from './FormularioLogin'
+import { PainelSincronizacao } from './PainelSincronizacao'
 import { useSessao } from './useSessao'
 
 export function TelaConta() {
@@ -41,7 +43,10 @@ export function TelaConta() {
     setSaindo(true)
     try {
       await sair()
-      setAviso({ tipo: 'sucesso', texto: 'Você saiu da conta. Seus dados continuam neste aparelho.' })
+      setAviso({
+        tipo: 'sucesso',
+        texto: 'Você saiu da conta. Seus dados continuam neste aparelho, mas deixam de ser sincronizados.',
+      })
     } catch (erro) {
       const texto = erro instanceof ErroDeLogin ? erro.message : 'Não foi possível sair.'
       setAviso({ tipo: 'erro', texto })
@@ -73,9 +78,10 @@ export function TelaConta() {
             Você entrou como <strong className="break-all">{sessao.email}</strong>.
           </p>
           <p className="text-sm text-stone-600">
-            Em breve, seus dados poderão ser sincronizados entre aparelhos. Por enquanto, eles
-            continuam só neste aparelho.
+            Seus dados são sincronizados com a nuvem: entre com o mesmo e-mail em outro aparelho
+            para vê-los lá também.
           </p>
+          <PainelSincronizacao />
           <button
             type="button"
             onClick={sairDaConta}

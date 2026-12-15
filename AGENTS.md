@@ -117,6 +117,7 @@ Ingrediente        { id, nome, nomeNormalizado, sinonimos[], basico? }
 ItemDespensa       { id, ingredienteId, quantidade?, unidade?, validade? }
 Receita            { id, nome, modoPreparo, porcoes, tempo?, tags[] }
 IngredienteReceita { receitaId, ingredienteId, quantidade?, unidade?, opcional? }
+Exclusao           { tabela, id, apagadoEm }   # lápide, para a sincronização (Fase 6.4)
 ```
 
 - **Ingrediente é uma entidade única e compartilhada**: a despensa e as
@@ -127,6 +128,10 @@ IngredienteReceita { receitaId, ingredienteId, quantidade?, unidade?, opcional? 
   sempre disponíveis por padrão.
 - **Quantidade é opcional**. O essencial é saber se o usuário tem ou não tem o
   ingrediente.
+- **Sincronização (Fase 6.4)**: a regra fica em `domain/sincronizacao.ts`
+  (pura). Toda escrita feita pelo USUÁRIO em `db/` deve chamar
+  `avisarMudancaLocal()`, e toda exclusão deve gravar uma lápide na mesma
+  transação; senão a mudança não chega à nuvem, ou o registro apagado volta.
 
 ### Algoritmo de sugestão planejado
 
