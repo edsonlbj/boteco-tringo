@@ -5,14 +5,18 @@
  * banco, chama o algoritmo e mostra o resultado do jeito certo.
  * (Teste de bloco × teste de sistema, como na verificação de um SoC.)
  */
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../db/db'
 import { adicionarNaDespensa, listarDespensa } from '../../db/despensa'
-import { salvarReceita } from '../../db/receitas'
+import { listarReceitas, salvarReceita } from '../../db/receitas'
+import type { ReceitaDoArquivo } from '../../domain/catalogo'
 import type { IngredienteDoRascunho } from '../../domain/receitas'
 import { TelaSugestoes } from './TelaSugestoes'
+
+/** A maioria dos testes usa só receitas do usuário, para ser previsível. */
+const SEM_CATALOGO = { receitas: [], fontes: [] }
 
 // Reset do banco antes de cada teste.
 beforeEach(async () => {
@@ -38,16 +42,17 @@ async function criarReceita(
 }
 
 describe('TelaSugestoes', () => {
-  it('pede para cadastrar receitas quando não há nenhuma', async () => {
-    render(<TelaSugestoes />)
+  it('com a geladeira vazia, pede para dizer o que tem', async () => {
+    render(<TelaSugestoes catalogo={SEM_CATALOGO} />)
 
-    expect(await screen.findByText(/Nenhuma receita cadastrada ainda/)).toBeInTheDocument()
+    expect(await screen.findByText(/Sua geladeira está vazia/)).toBeInTheDocument()
   })
 
   it('avisa quando nenhuma receita está perto de dar certo', async () => {
+    await adicionarNaDespensa('banana')
     await criarReceita('Pizza', ['farinha', 'queijo', 'tomate'])
 
-    render(<TelaSugestoes />)
+    render(<TelaSugestoes catalogo={SEM_CATALOGO} />)
 
     expect(await screen.findByText(/Nenhuma receita está perto de dar certo/)).toBeInTheDocument()
   })
@@ -60,7 +65,7 @@ describe('TelaSugestoes', () => {
     await criarReceita('Omelete', ['Ovos', 'Queijo', 'Sal'], 10)
     await criarReceita('Bolo', ['Ovo', 'Leite', 'Farinha'], 50)
 
-    render(<TelaSugestoes />)
+    render(<TelaSugestoes catalogo={SEM_CATALOGO} />)
 
     const agora = await screen.findByRole('region', { name: /Dá para fazer agora/ })
     expect(within(agora).getByRole('article', { name: 'Omelete' })).toBeInTheDocument()
@@ -81,7 +86,7 @@ describe('TelaSugestoes', () => {
       { nome: 'Cebolinha', quantidade: 1, unidade: 'colher', opcional: true },
     ])
 
-    render(<TelaSugestoes />)
+    render(<TelaSugestoes catalogo={SEM_CATALOGO} />)
 
     const cartao = await screen.findByRole('article', { name: 'Omelete' })
     await usuario.click(within(cartao).getByText('Ver receita'))
@@ -98,7 +103,7 @@ describe('TelaSugestoes', () => {
   it('atualiza sozinha quando a geladeira muda', async () => {
     await criarReceita('Omelete', ['Ovo'])
 
-    render(<TelaSugestoes />)
+    render(<TelaSugestoes catalogo={SEM_CATALOGO} />)
     const faltaPouco = await screen.findByRole('region', { name: /Falta pouco/ })
     expect(within(faltaPouco).getByRole('article', { name: 'Omelete' })).toBeInTheDocument()
 
@@ -124,7 +129,7 @@ describe('TelaSugestoes: Cozinhei! (Fase 5)', () => {
     await criarReceita('Omelete', ['Ovo'])
     await criarReceita('Bolo', ['Ovo', 'Leite'])
 
-    render(<TelaSugestoes />)
+    render(<TelaSugestoes catalogo={SEM_CATALOGO} />)
 
     const omelete = await screen.findByRole('article', { name: 'Omelete' })
     const bolo = screen.getByRole('article', { name: 'Bolo' })
@@ -139,7 +144,7 @@ describe('TelaSugestoes: Cozinhei! (Fase 5)', () => {
     await adicionarNaDespensa('tomate') // não está na receita
     await criarReceita('Omelete', ['Ovo', 'Queijo', 'Sal'])
 
-    render(<TelaSugestoes />)
+    render(<TelaSugestoes catalogo={SEM_CATALOGO} />)
     const cartao = await screen.findByRole('article', { name: 'Omelete' })
     await usuario.click(within(cartao).getByRole('button', { name: /Cozinhei!/ }))
 
@@ -166,7 +171,7 @@ describe('TelaSugestoes: Cozinhei! (Fase 5)', () => {
     await adicionarNaDespensa('ovo')
     await criarReceita('Omelete', ['Ovo'])
 
-    render(<TelaSugestoes />)
+    render(<TelaSugestoes catalogo={SEM_CATALOGO} />)
     const cartao = await screen.findByRole('article', { name: 'Omelete' })
     await usuario.click(within(cartao).getByRole('button', { name: /Cozinhei!/ }))
     await usuario.click(within(cartao).getByRole('button', { name: 'Cancelar' }))
@@ -182,7 +187,7 @@ describe('TelaSugestoes: Cozinhei! (Fase 5)', () => {
     const usuario = userEvent.setup()
     await criarReceita('Água com sal', ['Água', 'Sal'])
 
-    render(<TelaSugestoes />)
+    render(<TelaSugestoes catalogo={SEM_CATALOGO} />)
     const cartao = await screen.findByRole('article', { name: 'Água com sal' })
     await usuario.click(within(cartao).getByRole('button', { name: /Cozinhei!/ }))
 
@@ -190,5 +195,66 @@ describe('TelaSugestoes: Cozinhei! (Fase 5)', () => {
     await usuario.click(within(cartao).getByRole('button', { name: 'Confirmar' }))
 
     expect(await screen.findByText('Bom apetite! Nada saiu da geladeira.')).toBeInTheDocument()
+  })
+})
+
+describe('TelaSugestoes: catálogo', () => {
+  const RECEITA: ReceitaDoArquivo = {
+    id: 'frango-com-shoyu',
+    titulo: 'Frango com shoyu',
+    categoria: 'Comida',
+    noCatalogo: true,
+    tags: ['rápida'],
+    tempo: 'Airfryer 15–18 min',
+    porcoes: null,
+    incompleta: true,
+    aviso: 'INCOMPLETA nas quantidades.',
+    ingredientes: [
+      { texto: '500 g de frango', itens: [{ nome: 'frango', quantidade: 500, unidade: 'g' }] },
+      { texto: 'Shoyu', itens: [{ nome: 'shoyu' }] },
+    ],
+    preparo: ['Misture.', 'Asse.'],
+    notas: 'De @alguem. INCOMPLETA nas quantidades.',
+  }
+  const catalogo = {
+    receitas: [RECEITA],
+    fontes: [{ id: RECEITA.id, url: 'https://example.com/receita' }],
+  }
+
+  it('sugere a receita com etiqueta, aviso e link da fonte', async () => {
+    await adicionarNaDespensa('Peito de frango') // serve como "frango"
+
+    render(<TelaSugestoes catalogo={catalogo} />)
+
+    const cartao = await screen.findByRole('article', { name: 'Frango com shoyu' })
+    expect(within(cartao).getByText('Catálogo')).toBeInTheDocument()
+    expect(within(cartao).getByText(/Receita incompleta nas quantidades/)).toBeInTheDocument()
+    expect(cartao).toHaveTextContent('Falta: shoyu')
+    expect(within(cartao).getByText('Ver receita original')).toHaveAttribute(
+      'href',
+      'https://example.com/receita',
+    )
+  })
+
+  it('salvar copia a receita para o banco, e ela deixa de ser do catálogo', async () => {
+    const usuario = userEvent.setup()
+    await adicionarNaDespensa('Peito de frango')
+
+    render(<TelaSugestoes catalogo={catalogo} />)
+    await usuario.click(await screen.findByRole('button', { name: 'Salvar nas minhas receitas' }))
+
+    expect(
+      await screen.findByText('"Frango com shoyu" está nas suas receitas.'),
+    ).toBeInTheDocument()
+    const [salva, ...outras] = await listarReceitas()
+    expect(outras).toEqual([])
+    // Id novo (não o do catálogo), e ligada ao ingrediente que já existia.
+    expect(salva.receita.id).not.toContain('catalogo')
+    expect(salva.ingredientes.map((i) => i.ingrediente.nome)).toEqual(['Peito de frango', 'shoyu'])
+    expect(salva.receita.modoPreparo).toContain('Fonte: https://example.com/receita')
+
+    // Continua sugerida, uma vez só, agora como receita do usuário.
+    await waitFor(() => expect(screen.queryByText('Catálogo')).not.toBeInTheDocument())
+    expect(screen.getAllByRole('article', { name: 'Frango com shoyu' })).toHaveLength(1)
   })
 })

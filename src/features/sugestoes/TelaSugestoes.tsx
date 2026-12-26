@@ -26,17 +26,24 @@
  * sugestões sozinho, e a receita pode até mudar de grupo. Por isso o aviso
  * ("Bom apetite!") fica AQUI, na tela, e não dentro do cartão: o cartão pode
  * sumir da lista, mas a tela continua.
+ *
+ * Catálogo: além das receitas do usuário, entram as que vêm com o app
+ * (domain/catalogo.ts), marcadas com a etiqueta "Catálogo". O algoritmo é o
+ * mesmo para as duas. "Salvar nas minhas receitas" grava uma cópia no banco.
  */
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type ReactNode } from 'react'
 import { AreaDeAviso, type Aviso } from '../../components/Aviso'
 import { listarDespensa, removerIngredientesDaDespensa } from '../../db/despensa'
-import { listarReceitas } from '../../db/receitas'
+import { listarIngredientes } from '../../db/ingredientes'
+import { listarReceitas, salvarReceita } from '../../db/receitas'
+import { ligarCatalogo, rascunhoDoCatalogo, type ReceitaDoCatalogo } from '../../domain/catalogo'
 import { juntarNomes } from '../../domain/receitas'
 import { MAXIMO_FALTANDO, sugerirReceitas, type Sugestao } from '../../domain/sugestoes'
 import type { Ingrediente } from '../../domain/tipos'
 import { paraDataISO } from '../../domain/validade'
 import { CartaoSugestao } from './CartaoSugestao'
+import { CATALOGO, type DadosDoCatalogo } from './dadosDoCatalogo'
 
 /**
  * Lê o banco e calcula as sugestões. É a função que o `useLiveQuery` roda
@@ -56,16 +63,25 @@ import { CartaoSugestao } from './CartaoSugestao'
  *
  * E a função `sugerirReceitas` continua pura: recebe `hoje` como parâmetro.
  */
-async function carregarSugestoes() {
-  const [despensa, receitas] = await Promise.all([listarDespensa(), listarReceitas()])
+async function carregarSugestoes(catalogo: DadosDoCatalogo) {
+  const [despensa, receitas, ingredientes] = await Promise.all([
+    listarDespensa(),
+    listarReceitas(),
+    listarIngredientes(),
+  ])
+  const doCatalogo = ligarCatalogo(catalogo.receitas, catalogo.fontes, {
+    ingredientes,
+    idsNaDespensa: new Set(despensa.map(({ item }) => item.ingredienteId)),
+    nomesDasReceitas: receitas.map(({ receita }) => receita.nome),
+  })
   const hoje = paraDataISO(new Date())
   return {
-    temReceitas: receitas.length > 0,
+    geladeiraVazia: despensa.length === 0,
     // A despensa vem "juntada" com os ingredientes (para a tela da
     // geladeira); o algoritmo só precisa dos itens em si.
     sugestoes: sugerirReceitas(
       despensa.map(({ item }) => item),
-      receitas,
+      [...receitas, ...doCatalogo],
       hoje,
     ),
   }
@@ -78,10 +94,12 @@ type GrupoProps = {
   sugestoes: Sugestao[]
   /** Se vier, os cartões do grupo mostram o botão "Cozinhei!". */
   onCozinhar?: (acabou: Ingrediente[]) => Promise<void>
+  /** Copia uma receita do catálogo para as do usuário. */
+  onSalvar: (receita: ReceitaDoCatalogo) => Promise<void>
 }
 
 /** Um grupo de sugestões ("Dá para fazer agora" ou "Falta pouco"). */
-function Grupo({ id, titulo, descricao, sugestoes, onCozinhar }: GrupoProps) {
+function Grupo({ id, titulo, descricao, sugestoes, onCozinhar, onSalvar }: GrupoProps) {
   return (
     <section aria-labelledby={id} className="space-y-3">
       <div>
@@ -96,6 +114,7 @@ function Grupo({ id, titulo, descricao, sugestoes, onCozinhar }: GrupoProps) {
           sugestao={sugestao}
           // Repassa a função para o cartão. `undefined` = cartão sem botão.
           onCozinhar={onCozinhar}
+          onSalvar={onSalvar}
         />
       ))}
     </section>
@@ -117,9 +136,13 @@ function Mensagem({ children }: { children: ReactNode }) {
   )
 }
 
-export function TelaSugestoes() {
+/**
+ * `catalogo = CATALOGO`: uma prop com valor padrão. O app usa o catálogo de
+ * verdade sem passar nada; os testes passam um pequeno e conhecido.
+ */
+export function TelaSugestoes({ catalogo = CATALOGO }: { catalogo?: DadosDoCatalogo }) {
   // `undefined` enquanto a primeira consulta não termina.
-  const dados = useLiveQuery(carregarSugestoes)
+  const dados = useLiveQuery(() => carregarSugestoes(catalogo), [catalogo])
   const [aviso, setAviso] = useState<Aviso | null>(null)
 
   /** "Cozinhei!": tira da geladeira o que acabou e avisa. */
@@ -135,6 +158,12 @@ export function TelaSugestoes() {
     setAviso({ tipo: 'sucesso', texto: `Bom apetite! ${saiu}` })
   }
 
+  /** Copia a receita do catálogo para o banco. O useLiveQuery troca o cartão. */
+  async function salvar(receita: ReceitaDoCatalogo) {
+    await salvarReceita(rascunhoDoCatalogo(receita))
+    setAviso({ tipo: 'sucesso', texto: `"${receita.receita.nome}" está nas suas receitas.` })
+  }
+
   return (
     <section aria-labelledby="titulo-sugestoes" className="space-y-6">
       <div>
@@ -148,16 +177,15 @@ export function TelaSugestoes() {
 
       {/*
         Uma cadeia de condições (cond ? A : cond2 ? B : C) escolhe o que
-        mostrar: carregando, sem receitas, sem sugestões ou as sugestões.
+        mostrar: carregando, geladeira vazia, sem sugestões ou as sugestões.
       */}
       {dados === undefined ? (
         <p className="text-stone-500">Carregando...</p>
-      ) : !dados.temReceitas ? (
-        <Mensagem>Nenhuma receita cadastrada ainda. Cadastre algumas na tela "Receitas".</Mensagem>
       ) : dados.sugestoes.agora.length === 0 && dados.sugestoes.faltaPouco.length === 0 ? (
         <Mensagem>
-          Nenhuma receita está perto de dar certo com o que você tem. Adicione mais ingredientes na
-          geladeira.
+          {dados.geladeiraVazia
+            ? 'Sua geladeira está vazia. Diga o que você tem na tela "Geladeira" para ver sugestões.'
+            : 'Nenhuma receita está perto de dar certo com o que você tem. Adicione mais ingredientes na geladeira.'}
         </Mensagem>
       ) : (
         <>
@@ -169,6 +197,7 @@ export function TelaSugestoes() {
               descricao="Você tem todos os ingredientes."
               sugestoes={dados.sugestoes.agora}
               onCozinhar={cozinhar}
+              onSalvar={salvar}
             />
           )}
           {dados.sugestoes.faltaPouco.length > 0 && (
@@ -177,6 +206,7 @@ export function TelaSugestoes() {
               titulo="🛒 Falta pouco"
               descricao={`Faltam até ${MAXIMO_FALTANDO} ingredientes.`}
               sugestoes={dados.sugestoes.faltaPouco}
+              onSalvar={salvar}
             />
           )}
         </>

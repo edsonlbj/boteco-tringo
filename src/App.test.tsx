@@ -72,7 +72,7 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: /Sugestões/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sugestões' })).toHaveAttribute('aria-current', 'page')
-    await screen.findByText(/Nenhuma receita cadastrada ainda/)
+    await screen.findByText(/Sua geladeira está vazia/)
   })
 
   it('abre a tela de backup', async () => {

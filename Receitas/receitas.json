@@ -134,7 +134,7 @@
         "texto": "400 g de peito de frango em cubos de cerca de 1 cm",
         "itens": [
           {
-            "nome": "peito de frango",
+            "nome": "frango",
             "quantidade": 400,
             "unidade": "g"
           }
@@ -240,7 +240,7 @@
         "texto": "500 g de filé de peito de frango cru, cortado em cubos médios",
         "itens": [
           {
-            "nome": "peito de frango",
+            "nome": "frango",
             "quantidade": 500,
             "unidade": "g"
           }
@@ -403,7 +403,7 @@
         "texto": "1 kg de peito de frango em cubos",
         "itens": [
           {
-            "nome": "peito de frango",
+            "nome": "frango",
             "quantidade": 1,
             "unidade": "kg"
           }
@@ -3295,8 +3295,9 @@
         "texto": "1 peito de frango",
         "itens": [
           {
-            "nome": "peito de frango",
-            "quantidade": 1
+            "nome": "frango",
+            "quantidade": 1,
+            "unidade": "peito"
           }
         ]
       },
@@ -3486,7 +3487,7 @@
         "texto": "90 g de frango cru (hambúrguer grelhado)",
         "itens": [
           {
-            "nome": "peito de frango",
+            "nome": "frango",
             "quantidade": 90,
             "unidade": "g por unidade"
           }
@@ -3572,7 +3573,7 @@
         "texto": "Peito de frango cru (quantidade não informada)",
         "itens": [
           {
-            "nome": "peito de frango"
+            "nome": "frango"
           }
         ]
       },
@@ -3936,7 +3937,7 @@
         "texto": "420 g de frango desfiado pronto (70 g por toast)",
         "itens": [
           {
-            "nome": "peito de frango",
+            "nome": "frango",
             "quantidade": 420,
             "unidade": "g"
           }
@@ -4047,7 +4048,7 @@
         "texto": "100 g de frango desfiado",
         "itens": [
           {
-            "nome": "peito de frango",
+            "nome": "frango",
             "quantidade": 100,
             "unidade": "g"
           }

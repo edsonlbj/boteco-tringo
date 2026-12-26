@@ -82,6 +82,6 @@ Detalhes em [`docs/ci.md`](docs/ci.md).
 
   **Decisões pendentes** (o que ainda está em aberto, com opções e
   recomendação): [`docs/fase-6.md`](docs/fase-6.md#decisões-pendentes).
-- [ ] **Catálogo de receitas** embutido no app ([guia](docs/catalogo.md)):
+- [x] **Catálogo de receitas** embutido no app ([guia](docs/catalogo.md)):
   - [x] receitas em JSON, com ingredientes e quantidades separados
-  - [ ] usar o catálogo nas sugestões
+  - [x] usar o catálogo nas sugestões
