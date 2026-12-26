@@ -61,7 +61,7 @@ web**, e usa este projeto para **aprender** desenvolvimento web. Por isso:
 | Lint | oxlint (`.oxlintrc.json`) |
 | PWA | vite-plugin-pwa (manifest configurado em `vite.config.ts`) |
 | Node | versão definida em `.nvmrc` |
-| CI | GitHub Actions: `ci.yml` (lint, testes, build) e `banco.yml` (Supabase local: migrations + testes SQL) |
+| CI | GitHub Actions: `ci.yml` (lint, testes, build) e `banco.yml` (Supabase local: migrations + testes SQL); `deploy-banco.yml` (migrations na produção, após o merge) |
 
 ## Comandos
 

@@ -1,0 +1,100 @@
+# =============================================================================
+# DEPLOY DO BANCO: aplica as migrations no Supabase de PRODUÇÃO
+# =============================================================================
+# Irmão do banco.yml, com papéis diferentes:
+#   - banco.yml        TESTA as migrations num banco descartável (na PR);
+#   - deploy-banco.yml APLICA as migrations no banco de verdade (após o merge).
+#
+# Analogia com ASIC: o banco.yml é a regressão; este é o tape-out. Só chega
+# aqui o que passou pela PR, com o check do banco verde e a sua revisão.
+#
+# O `db push` compara os arquivos de supabase/migrations/ com o histórico
+# guardado no próprio banco e aplica só o que falta. Rodar de novo sem
+# migration nova não muda nada (a operação é "idempotente").
+#
+# Guia: docs/fase-6.md (PR 6.5b)
+# =============================================================================
+
+name: Deploy do banco
+
+on:
+  # Um merge de PR na main chega aqui como um `push`. Não há gatilho
+  # `pull_request`, de propósito: código ainda não revisado não pode tocar a
+  # produção nem enxergar os segredos.
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+      - '.github/workflows/deploy-banco.yml'
+  # Botão "Run workflow" na aba Actions: para tentar de novo após uma falha
+  # (ex.: segredo errado, ou projeto pausado).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um deploy por vez. Ao contrário dos outros workflows, NÃO cancelamos o que
+# está em andamento: interromper uma gravação no meio é pior do que esperar.
+concurrency:
+  group: deploy-banco
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Aplicar migrations na produção
+    # O botão "Run workflow" deixa escolher qualquer branch; só aceitamos a main.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # Segredos: cadastrados em Settings → Secrets and variables → Actions. O
+    # GitHub os troca por *** nos logs. A CLI lê os dois primeiros sozinha,
+    # pelo nome da variável.
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+      # Código do projeto dev. Não é segredo: aparece no endereço da API.
+      PROJETO_DEV: nsmbqexghenwruwrjagm
+
+    steps:
+      # Falha cedo e com mensagem clara, em vez de um erro obscuro da CLI.
+      # (`${!nome}` no bash = o valor da variável cujo NOME está em `nome`.)
+      - name: Conferir os segredos
+        run: |
+          for nome in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_ID; do
+            if [ -z "${!nome}" ]; then
+              echo "::error::Falta o segredo $nome (veja docs/fase-6.md, PR 6.5b)."
+              exit 1
+            fi
+          done
+          if [ "$SUPABASE_PROJECT_ID" = "$PROJETO_DEV" ]; then
+            echo "::error::SUPABASE_PROJECT_ID é o projeto dev; use o código do projeto de produção."
+            exit 1
+          fi
+
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      # A mesma versão do banco.yml: aplicar com a ferramenta que testou.
+      - name: Instalar a CLI do Supabase
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.6.0
+
+      # Diz à CLI qual é o projeto na nuvem.
+      - name: Ligar ao projeto de produção
+        run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+
+      # `--remote` é essencial: sem ele, esta versão da CLI mira o banco LOCAL.
+      # O `--dry-run` só lista o que seria aplicado, e fica registrado no log.
+      - name: Mostrar o que será aplicado
+        run: supabase db push --remote --dry-run
+
+      # `--yes` responde à pergunta de confirmação (não há ninguém no teclado).
+      # Docs: https://supabase.com/docs/reference/cli/supabase-db-push
+      - name: Aplicar as migrations
+        run: supabase db push --remote --yes
+
+      - name: Conferir o histórico
+        run: supabase migration list --remote
