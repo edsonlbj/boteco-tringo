@@ -75,7 +75,7 @@ Detalhes em [`docs/ci.md`](docs/ci.md).
   - [x] 6.3: login opcional (código de 6 dígitos por e-mail)
   - [x] 6.5a: CI testando as migrations e a RLS num Supabase local (GitHub Actions)
   - [x] 6.4: sincronização (`db/sync.ts`)
-  - [ ] 6.5b: migrations aplicadas na produção via GitHub Actions
+  - [x] 6.5b: migrations aplicadas na produção via GitHub Actions
 
   A 6.5 foi dividida e a parte de testes veio para antes da 6.4: o
   testbench automatizado fica pronto antes de o schema mudar de novo.

@@ -46,6 +46,7 @@ rodar à mão, e o resultado não depende da máquina de quem fez a mudança.
   workflows/
     ci.yml     # o workflow: quando rodar e o que rodar
     banco.yml  # workflow do banco (Supabase): ver a seção 8
+    deploy-banco.yml  # aplica as migrations na produção: ver a seção 8
 ```
 
 O nome `ci.yml` é escolha nossa; o que importa é estar em `.github/workflows/`.
@@ -242,6 +243,10 @@ obrigatório: como ele não roda em toda PR, o GitHub ficaria esperando para
 sempre por um check que nunca começa.
 
 Explicação completa: [`fase-6.md`, PR 6.5a](fase-6.md).
+
+O terceiro, [`deploy-banco.yml`](../.github/workflows/deploy-banco.yml), não
+testa nada: roda só depois do merge na `main` e aplica as migrations no
+Supabase de produção. Guia: [`fase-6.md`, PR 6.5b](fase-6.md).
 
 ---
 

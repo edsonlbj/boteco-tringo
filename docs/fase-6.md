@@ -12,7 +12,7 @@ em que são feitas:
 | **6.3** | Login opcional (código de 6 dígitos por e-mail) | ✅ |
 | **6.5a** | CI: aplicar as migrations e rodar `supabase/tests/` num Supabase local | ✅ |
 | **6.4** | `db/sync.ts`: enviar e receber dados | ✅ |
-| 6.5b | GitHub Actions aplicando as migrations na produção | a fazer |
+| 6.5b | GitHub Actions aplicando as migrations na produção | feita |
 
 **Por que a 6.5 foi dividida e adiantada.** O plano original deixava todo
 o GitHub Actions do banco para o fim. Durante a 6.2, o teste de RLS
@@ -40,8 +40,8 @@ Registrado em 26/12/2026, com a PR 6.4 (#13) aberta.
 
 | # | Decisão | Urgência | Bloqueia |
 |---|---|---|---|
-| A | Para qual projeto Supabase o app publicado aponta | 🔴 alta | merge da PR 6.4 |
-| B | Ordem entre a 6.5b e o merge da 6.4 | 🔴 alta | merge da PR 6.4 |
+| A | Para qual projeto Supabase o app publicado aponta | ✅ decidida | — |
+| B | Ordem entre a 6.5b e o merge da 6.4 | ✅ resolvida | — |
 | C | Servidor de e-mail (SMTP) para produção | 🟡 média | uso por outras pessoas |
 | D | Comprar um domínio | 🟡 média | C (se for o Resend) |
 | E | Projeto gratuito do Supabase pausa sem uso | 🟡 média | confiabilidade em produção |
@@ -52,42 +52,24 @@ Registrado em 26/12/2026, com a PR 6.4 (#13) aberta.
 
 ### A. Para qual projeto Supabase o app publicado aponta
 
-**Contexto.** As migrations são aplicadas à mão, pelo MCP, no projeto
-**dev** (`nsmbqexghenwruwrjagm`). O deploy automático na produção é a 6.5b,
-que ainda não existe. O app publicado pela Vercel lê o projeto a partir das
-variáveis de ambiente do ambiente **Production** da Vercel, que o agente
-não consegue ver. Se elas apontarem para outro projeto sem as migrations
-novas, a sincronização falha em produção: ela baixa antes de gravar, então
-nenhum dado se perde, mas aparece erro na tela Conta.
+✅ **Decidido em 26/12/2026: dois projetos, dev e prod.** O atual
+(`nsmbqexghenwruwrjagm`) continua sendo o dev; um projeto novo será a
+produção, para um teste nunca atingir os dados reais.
 
-**Como descobrir.** Vercel → projeto boteco-tringo → Settings →
-Environment Variables → `VITE_SUPABASE_URL`, ambiente Production.
+Verificado no mesmo dia, no JavaScript publicado: a produção foi compilada
+**sem** as variáveis do Supabase, então o login e a sincronização estão
+desligados lá. Só serão ligados no fim do roteiro da PR 6.5b, seção 3.
 
-| Resultado | Consequência |
-|---|---|
-| Variável ausente | Login desligado em produção; o merge da 6.4 é seguro |
-| Endereço do projeto dev | Já tem tudo; o merge é seguro, mas os dados reais ficam no projeto de testes (decidir se cria um prod) |
-| Outro endereço (prod) | Aplicar as 4 migrations lá antes do merge (veja B) |
-
-**Recomendação.** Ter dois projetos (dev e prod), como planejado em
-`sync-nuvem.md`, seção 5, com a produção recebendo migrations só pela 6.5b.
+**Não confunda:** o painel do Supabase mostra `main` / "Production" em
+*todo* projeto (é o nome da branch principal dele). O que identifica o
+projeto é o código no endereço: `supabase.com/dashboard/project/<código>`.
 
 ### B. Ordem entre a 6.5b e o merge da 6.4
 
-**Contexto.** Só importa se A = "outro endereço (prod)". Aplicar as
-migrations colando-as no SQL Editor funciona, mas não registra o histórico
-de migrations do banco. A 6.5b (`supabase db push`) depois tentaria
-aplicá-las de novo e falharia, exigindo `supabase migration repair`.
-
-**Opções.** (1) Fazer a 6.5b primeiro, dar merge, deixar o workflow aplicar
-as 4 migrations no prod e só então dar merge na 6.4. (2) Aplicar à mão e
-consertar o histórico depois.
-
-**Recomendação.** Opção 1: primeiro o mapa de registradores, depois o
-firmware. As migrations novas só acrescentam uma tabela e apertam
-permissões, então aplicá-las antes do código novo é seguro para o app
-atual. Para a 6.5b, o dono precisa criar três segredos no GitHub:
-`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` e `SUPABASE_PROJECT_ID`.
+✅ **Resolvido em 26/12/2026.** Com a sincronização desligada em produção
+(A), a ordem deixou de importar, e a 6.4 entrou primeiro. O projeto prod
+nasce vazio e recebe as migrations só pela 6.5b, sem nada colado à mão no
+SQL Editor (o que deixaria o histórico de migrations incompleto).
 
 ### C. Servidor de e-mail (SMTP) para produção
 
@@ -1261,3 +1243,76 @@ Limitações conhecidas (aceitas por ora; veja as
 - `visibilitychange`: <https://developer.mozilla.org/pt-BR/docs/Web/API/Document/visibilitychange_event>
 - Novas versões do schema no Dexie: <https://dexie.org/docs/Tutorial/Design#database-versioning>
 - *Tombstones* (lápides) em sistemas distribuídos: <https://en.wikipedia.org/wiki/Tombstone_(data_store)>
+
+---
+
+## PR 6.5b: deploy das migrations na produção
+
+Depois do merge, um workflow aplica no Supabase de **produção** as
+migrations que faltam. Nenhuma linha do app mudou.
+
+### 1. Arquivos
+
+```
+.github/workflows/
+  deploy-banco.yml     # NOVO: aplica as migrations no projeto prod
+```
+
+### 2. Como funciona
+
+| Workflow | Quando | Banco | Analogia |
+|---|---|---|---|
+| `banco.yml` | na PR | local, descartável | regressão |
+| `deploy-banco.yml` | após o merge na `main` | produção | tape-out |
+
+O `supabase db push` compara os arquivos de `supabase/migrations/` com o
+histórico guardado no banco e aplica só os que faltam, em ordem.
+
+Proteções: não roda em PRs, só aceita a `main`, recusa o código do projeto
+dev, lista o que vai aplicar antes de aplicar e nunca cancela um deploy em
+andamento.
+
+### 3. Roteiro para ligar a produção (nesta ordem)
+
+1. **Criar o projeto** em <https://supabase.com/dashboard>, com o nome
+   `boteco-tringo-prod`. Guarde a senha do banco. Não crie tabelas à mão.
+2. **Cadastrar 3 segredos** no GitHub (Settings → Secrets and variables →
+   Actions → New repository secret):
+
+   | Nome | Onde achar |
+   |---|---|
+   | `SUPABASE_PROJECT_ID` | o código no endereço do projeto **novo** |
+   | `SUPABASE_DB_PASSWORD` | a senha criada no passo 1 |
+   | `SUPABASE_ACCESS_TOKEN` | <https://supabase.com/dashboard/account/tokens> |
+
+   Nunca os cole no código, numa PR ou num chat.
+3. **Merge da PR 6.5b.** O workflow roda sozinho e aplica as 4 migrations.
+   Confira na aba Actions, em "Deploy do banco".
+4. **Configurar o login no projeto novo**: SMTP e modelos de e-mail, como
+   na PR 6.3, seção 5 (decisão C). O `db push` leva só o schema, não isso.
+5. **Ligar na Vercel**: criar `VITE_SUPABASE_URL` e
+   `VITE_SUPABASE_PUBLISHABLE_KEY`, com os valores do prod, só no ambiente
+   **Production**, e publicar de novo (o Vite as fixa no build).
+
+### 4. Lições
+
+- **O padrão de uma ferramenta muda.** O esboço em `sync-nuvem.md` usava
+  `supabase db push`. Na CLI 3.6.0, isso mira o banco **local**; para a
+  nuvem é preciso `--remote`. Leia o `--help` da versão que você fixou.
+- **O deploy não é testável na PR.** Ele precisa dos segredos e da
+  produção, então a primeira execução real acontece após o merge.
+- **Se falhar**, corrija a causa e use Actions → Deploy do banco → Run
+  workflow. As migrations já aplicadas não se repetem.
+
+### 5. Exercícios
+
+1. Rode o workflow à mão sem migration nova. O que o passo "Mostrar o que
+   será aplicado" imprime?
+2. Por que `cancel-in-progress` é `true` no `banco.yml` e `false` aqui?
+
+### 6. Referências
+
+- Deploy de migrations: <https://supabase.com/docs/guides/deployment/database-migrations>
+- `supabase db push`: <https://supabase.com/docs/reference/cli/supabase-db-push>
+- Segredos no GitHub Actions: <https://docs.github.com/pt/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions>
+- Variáveis de ambiente na Vercel: <https://vercel.com/docs/environment-variables>

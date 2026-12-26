@@ -190,37 +190,9 @@ Um workflow do GitHub Actions aplica as migrations no banco de produção a
 cada push no `main`. É **grátis** (usa os minutos gratuitos do Actions e o
 plano Free do Supabase) e segue o mesmo modelo do `ci.yml` que já usamos.
 
-Esboço do workflow (ilustrativo, ainda não criado no repositório; as versões
-das actions estão desatualizadas e serão revistas na 6.5b, que usará as
-mesmas do `banco.yml`):
-
-```yaml
-# .github/workflows/supabase-deploy.yml
-name: Deploy do banco (Supabase)
-
-on:
-  push:
-    branches: [main]          # só o main mexe na produção
-    paths:
-      - 'supabase/migrations/**'   # só roda se alguma migration mudou
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    env:
-      # Segredos ficam em Settings → Secrets and variables → Actions,
-      # nunca no código.
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1      # instala a linha de comando do Supabase
-        with:
-          version: latest
-      - run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
-      - run: supabase db push            # aplica as migrations pendentes
-```
+O workflow é o
+[`deploy-banco.yml`](../.github/workflows/deploy-banco.yml), criado na PR 6.5b.
+Guia: [`fase-6.md`](fase-6.md), PR 6.5b.
 
 Como fica o fluxo:
 
