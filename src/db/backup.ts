@@ -16,6 +16,7 @@
  */
 import type { Backup, DadosDoBackup } from '../domain/backup'
 import { db } from './db'
+import { avisarMudancaLocal } from './mudancas'
 
 /** As quatro tabelas, na ordem em que aparecem no backup. */
 function todasAsTabelas() {
@@ -45,6 +46,11 @@ export async function exportarDados(): Promise<DadosDoBackup> {
  * referências entre as tabelas (ingredienteId, receitaId) apontando para os
  * registros certos. Backups da versão 1 (ids numéricos) já chegam aqui
  * convertidos para UUID pelo `validarBackup`.
+ *
+ * Com a sincronização (Fase 6.4): a importação substitui os dados DESTE
+ * aparelho, mas não deixa lápides. Se você estiver com a conta conectada, a
+ * próxima sincronização JUNTA o backup com o que está na nuvem (vence a
+ * versão mais nova de cada registro); nada da nuvem é apagado por importar.
  */
 export async function importarBackup({ dados }: Backup): Promise<void> {
   await db.transaction('rw', todasAsTabelas(), async () => {
@@ -54,4 +60,5 @@ export async function importarBackup({ dados }: Backup): Promise<void> {
     await db.receitas.bulkAdd(dados.receitas)
     await db.ingredientesReceita.bulkAdd(dados.ingredientesReceita)
   })
+  avisarMudancaLocal()
 }

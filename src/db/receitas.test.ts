@@ -119,6 +119,16 @@ describe('excluirReceita', () => {
     expect(await db.ingredientes.count()).toBe(2)
   })
 
+  it('deixa uma lápide da receita, para a sincronização (Fase 6.4)', async () => {
+    const id = await salvarReceita(rascunho())
+
+    await excluirReceita(id)
+
+    expect(await db.exclusoes.toArray()).toEqual([
+      { tabela: 'receitas', id, apagadoEm: expect.any(String) },
+    ])
+  })
+
   it('não mexe nas outras receitas', async () => {
     const id = await salvarReceita(rascunho())
     await salvarReceita(rascunho({ nome: 'Ovo cozido', ingredientes: [{ nome: 'Ovo', opcional: false }] }))

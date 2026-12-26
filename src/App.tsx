@@ -26,6 +26,8 @@
 import { useState, type ComponentType } from 'react'
 import { TelaBackup } from './features/backup/TelaBackup'
 import { TelaConta } from './features/conta/TelaConta'
+import { useSessao } from './features/conta/useSessao'
+import { useSincronizacaoAutomatica } from './features/conta/useSincronizacao'
 import { TelaGeladeira } from './features/despensa/TelaGeladeira'
 import { TelaReceitas } from './features/receitas/TelaReceitas'
 import { TelaSugestoes } from './features/sugestoes/TelaSugestoes'
@@ -77,6 +79,13 @@ const COMPONENTE_DA_TELA: Record<IdTela, ComponentType> = {
 export default function App() {
   // Qual tela está aberta. Começa na geladeira.
   const [tela, setTela] = useState<IdTela>('geladeira')
+  /**
+   * A sincronização (Fase 6.4) é ligada AQUI, no topo, e não na tela Conta:
+   * ela precisa funcionar com qualquer tela aberta. O App só sabe "quem está
+   * logado"; o resto mora no hook.
+   */
+  const { sessao } = useSessao()
+  useSincronizacaoAutomatica(sessao)
   // Nome com letra MAIÚSCULA: no JSX, `<tela />` (minúscula) seria lido como
   // uma tag HTML; `<Tela />` é lido como componente.
   // Docs: https://react.dev/learn/your-first-component#naming-a-component

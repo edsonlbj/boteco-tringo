@@ -11,7 +11,7 @@ em que são feitas:
 | **6.2** | Schema SQL + Row Level Security no Supabase | ✅ |
 | **6.3** | Login opcional (código de 6 dígitos por e-mail) | ✅ |
 | **6.5a** | CI: aplicar as migrations e rodar `supabase/tests/` num Supabase local | ✅ |
-| 6.4 | `db/sync.ts`: enviar e receber dados | a fazer |
+| **6.4** | `db/sync.ts`: enviar e receber dados | ✅ |
 | 6.5b | GitHub Actions aplicando as migrations na produção | a fazer |
 
 **Por que a 6.5 foi dividida e adiantada.** O plano original deixava todo
@@ -27,6 +27,146 @@ Com a 6.5a pronta, a antiga regra ("rodar o `rls.test.sql` à mão no SQL
 Editor antes do merge") foi trocada por um check automático: toda PR que
 mexe em `supabase/` ganha o check **"Banco / Migrations e RLS (Supabase
 local)"**, e ele precisa estar ✅ antes do merge.
+
+## Decisões pendentes
+
+O que ainda precisa ser decidido pelo dono do projeto, num lugar só. Cada
+item tem o contexto, as opções e uma recomendação. Quando uma decisão for
+tomada, marque-a como ✅ aqui, com a data e a escolha, e leve a consequência
+para o guia da PR correspondente. (Agentes: não decidam estes itens
+sozinhos; veja o `AGENTS.md`.)
+
+Registrado em 26/12/2026, com a PR 6.4 (#13) aberta.
+
+| # | Decisão | Urgência | Bloqueia |
+|---|---|---|---|
+| A | Para qual projeto Supabase o app publicado aponta | 🔴 alta | merge da PR 6.4 |
+| B | Ordem entre a 6.5b e o merge da 6.4 | 🔴 alta | merge da PR 6.4 |
+| C | Servidor de e-mail (SMTP) para produção | 🟡 média | uso por outras pessoas |
+| D | Comprar um domínio | 🟡 média | C (se for o Resend) |
+| E | Projeto gratuito do Supabase pausa sem uso | 🟡 média | confiabilidade em produção |
+| F | Confirmar as decisões de produto da 6.4 | 🟡 média | — |
+| G | Corrida entre dois aparelhos sincronizando juntos | 🟢 baixa | — |
+| H | Supabase Branching (banco de preview por PR) | 🟢 baixa | — |
+| I | Tamanho do pacote do app (aviso de 500 kB) | 🟢 baixa | — |
+
+### A. Para qual projeto Supabase o app publicado aponta
+
+**Contexto.** As migrations são aplicadas à mão, pelo MCP, no projeto
+**dev** (`nsmbqexghenwruwrjagm`). O deploy automático na produção é a 6.5b,
+que ainda não existe. O app publicado pela Vercel lê o projeto a partir das
+variáveis de ambiente do ambiente **Production** da Vercel, que o agente
+não consegue ver. Se elas apontarem para outro projeto sem as migrations
+novas, a sincronização falha em produção: ela baixa antes de gravar, então
+nenhum dado se perde, mas aparece erro na tela Conta.
+
+**Como descobrir.** Vercel → projeto boteco-tringo → Settings →
+Environment Variables → `VITE_SUPABASE_URL`, ambiente Production.
+
+| Resultado | Consequência |
+|---|---|
+| Variável ausente | Login desligado em produção; o merge da 6.4 é seguro |
+| Endereço do projeto dev | Já tem tudo; o merge é seguro, mas os dados reais ficam no projeto de testes (decidir se cria um prod) |
+| Outro endereço (prod) | Aplicar as 4 migrations lá antes do merge (veja B) |
+
+**Recomendação.** Ter dois projetos (dev e prod), como planejado em
+`sync-nuvem.md`, seção 5, com a produção recebendo migrations só pela 6.5b.
+
+### B. Ordem entre a 6.5b e o merge da 6.4
+
+**Contexto.** Só importa se A = "outro endereço (prod)". Aplicar as
+migrations colando-as no SQL Editor funciona, mas não registra o histórico
+de migrations do banco. A 6.5b (`supabase db push`) depois tentaria
+aplicá-las de novo e falharia, exigindo `supabase migration repair`.
+
+**Opções.** (1) Fazer a 6.5b primeiro, dar merge, deixar o workflow aplicar
+as 4 migrations no prod e só então dar merge na 6.4. (2) Aplicar à mão e
+consertar o histórico depois.
+
+**Recomendação.** Opção 1: primeiro o mapa de registradores, depois o
+firmware. As migrations novas só acrescentam uma tabela e apertam
+permissões, então aplicá-las antes do código novo é seguro para o app
+atual. Para a 6.5b, o dono precisa criar três segredos no GitHub:
+`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` e `SUPABASE_PROJECT_ID`.
+
+### C. Servidor de e-mail (SMTP) para produção
+
+**Contexto.** O código de login vai por e-mail. O servidor embutido do
+Supabase só serve para testes (veja a PR 6.3, seção 5). Este guia não
+registra qual SMTP está configurado hoje em cada projeto.
+
+**Opções.** Gmail com senha de app (sem domínio, mas sai do e-mail pessoal),
+Resend (precisa de domínio para enviar a qualquer pessoa) ou Brevo (sem
+domínio, 300/dia).
+
+**Recomendação.** Gmail no dev. Na produção, Resend com domínio próprio
+(depende de D) ou, para começar sem custo, Brevo. Registrar aqui o que for
+configurado em cada projeto.
+
+### D. Comprar um domínio
+
+**Contexto.** Serve ao Resend (C) e a um endereço próprio para o app, no
+lugar de `*.vercel.app`. Opções e preços: PR 6.3, seção 5.
+
+**Recomendação.** Só se C = Resend, ou quando o app for usado por outras
+pessoas.
+
+### E. Projeto gratuito do Supabase pausa sem uso
+
+**Contexto.** No plano Free, um projeto sem atividade por cerca de uma
+semana é **pausado** (veja `sync-nuvem.md`, seção 2). Pausado, o login e a
+sincronização falham até alguém reativá-lo no painel. O app continua
+funcionando localmente, mas quem estiver logado vê erro. Nada disso estava
+nos guias das PRs.
+
+**Opções.** Aceitar (uso pessoal frequente mantém o projeto ativo); manter
+o projeto ativo de propósito (por exemplo, um workflow agendado que faz uma
+consulta simples); ou o plano pago. Confira a regra atual em
+<https://supabase.com/pricing>.
+
+**Recomendação.** Aceitar por enquanto; reavaliar se a pausa acontecer na
+prática.
+
+### F. Confirmar as decisões de produto da 6.4
+
+Escolhidas durante a implementação e documentadas na PR 6.4, seção 8. A do
+dono do aparelho (opção C) foi decidida pelo dono do projeto; as outras
+foram propostas pelo agente e ainda esperam confirmação:
+
+- **Ao sair da conta**, os dados ficam no aparelho e a sincronização para.
+- **Importar um backup** não cria lápides; com a conta conectada, ele é
+  juntado com a nuvem, e nada da nuvem é apagado.
+- **Lápides na nuvem** ficam para sempre (poucos bytes cada).
+- **Última escrita vence**, confiando no relógio dos aparelhos.
+
+### G. Corrida entre dois aparelhos sincronizando juntos
+
+**Contexto.** O envio para a nuvem é um *upsert* que não confere a versão.
+Se dois aparelhos sincronizarem no mesmo instante, a gravação de um pode
+sobrescrever a do outro. A rodada seguinte de cada aparelho quase sempre
+corrige, mas uma edição pode se perder nessa janela de segundos. O
+compare-and-swap da PR 6.4 protege só o lado do aparelho.
+
+**Opções.** Aceitar (uso pessoal, uma pessoa por conta); ou fazer o envio
+por uma função no banco (RPC) que só grava se o `atualizado_em` recebido for
+mais novo que o guardado: um compare-and-swap também na nuvem.
+
+**Recomendação.** Aceitar por enquanto; fazer a RPC se o app passar a ser
+usado por várias pessoas na mesma conta.
+
+### H. Supabase Branching (banco de preview por PR)
+
+Avaliação em aberto em `sync-nuvem.md`, seção 5, com uma lista de pontos.
+Exige plano pago. Com o CI do banco (6.5a), o ganho ficou menor.
+**Recomendação:** não adotar por ora.
+
+### I. Tamanho do pacote do app (aviso de 500 kB)
+
+O build avisa "chunk maior que 500 kB" desde a 6.3: é o `supabase-js`
+(veja a PR 6.3, seção 7). Dividir o pacote (carregar o Supabase só para
+quem entra na conta) é possível, mas complica o código.
+**Recomendação:** aceitar o aviso; reavaliar se o app ficar lento para
+abrir no celular.
 
 ---
 
@@ -174,6 +314,9 @@ o bug foi desfeito. É o mesmo princípio de injetar erros no DUT para provar
 que o checker os detecta.
 
 ### 8. O que ficou para a PR 6.4 (e por quê)
+
+> ✅ **Resolvido na PR 6.4**: as exclusões viraram uma tabela separada de
+> lápides. Veja [PR 6.4, seção 4](#4-lápides-em-vez-de-soft-delete).
 
 O plano previa também *soft delete* (marcar `apagadoEm` em vez de apagar).
 Isso ficou para a PR da sincronização, por dois motivos:
@@ -646,6 +789,9 @@ código do app continuam iguais.
 
 ### 8. O que ficou para a PR 6.4
 
+> ✅ **Resolvido na PR 6.4**: veja [PR 6.4, seção 8](#8-decisões-de-produto)
+> (dono dos dados do aparelho, o que acontece ao entrar e ao sair).
+
 - O que fazer com os dados locais ao **sair** (manter? apagar?) e ao
   **entrar** num aparelho que já tem dados (juntar com os da nuvem?).
 - Usar o `userId` da sessão para enviar e receber as tabelas.
@@ -824,3 +970,294 @@ apontar para outro banco com a variável `DB_URL`.
 - `ASSERT` no PL/pgSQL: <https://www.postgresql.org/docs/current/plpgsql-errors-and-messages.html#PLPGSQL-STATEMENTS-ASSERT>
 - Filtro `paths` no GitHub Actions: <https://docs.github.com/pt/actions/writing-workflows/workflow-syntax-for-github-actions#onpushpull_requestpull_request_targetpathspaths-ignore>
 - `set -euo pipefail` no bash: <https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html>
+
+---
+
+## PR 6.4: sincronização com a nuvem
+
+Com alguém logado, o app agora envia e recebe os dados sozinho. Quem não
+entra continua com o app 100% local, como antes.
+
+### 1. Arquivos
+
+```
+supabase/
+  migrations/20261213163925_exclusoes.sql  # NOVO: tabela de lápides + RLS
+  migrations/20261213164658_permissoes_exatas.sql  # NOVO: GRANT exato (achado pelo CI)
+  tests/rls.test.sql                       # + testes da tabela de lápides
+src/
+  domain/
+    tipos.ts                 # + Exclusao, TabelaComLapide
+    sincronizacao.ts         # NOVO: a regra (mesclar + diferenças), pura
+    sincronizacao.test.ts
+    donoDoAparelho.ts        # NOVO: de quem são os dados do aparelho? (pura)
+    donoDoAparelho.test.ts
+  db/
+    db.ts                    # versões 4 e 5: tabelas `exclusoes` e `metadados`
+    donoDoAparelho.ts        # NOVO: ler/gravar o dono; "usar só os meus dados"
+    despensa.ts, receitas.ts # apagar deixa lápide; escrever avisa "mudou"
+    backup.ts                # importar avisa "mudou"
+    mudancas.ts              # NOVO: aviso "os dados mudaram" (pub/sub)
+    nuvem.ts                 # NOVO: o "driver" do Supabase (traduzir, ordem, executar)
+    sync.ts                  # NOVO: uma rodada de sincronização
+    sincronizador.ts         # NOVO: QUANDO rodar + estado para a tela
+    supabase.types.ts        # regerado (tabela exclusoes)
+  features/conta/
+    useSincronizacao.ts      # NOVO: hooks (ligar no App, ler o estado)
+    PainelSincronizacao.tsx  # NOVO: estado, "Sincronizar agora" e a pergunta "outra conta"
+    TelaConta.tsx            # mostra o painel quando logado
+  App.tsx                    # liga a sincronização com alguém logado
+```
+
+### 2. O problema: coerência entre duas cópias
+
+O aparelho é um **cache** e a nuvem é a **memória principal**, com uma
+diferença em relação ao hardware: os dois lados aceitam escritas, inclusive
+offline, por horas. A sincronização precisa juntar as duas cópias sem perder
+nada e sem que os aparelhos fiquem trocando versões para sempre.
+
+| Verificação / hardware | Aqui |
+|---|---|
+| Protocolo de coerência de cache | `domain/sincronizacao.ts` |
+| Golden model, verificado à parte | A regra é uma função pura, com 19 testes dirigidos |
+| Invalidate propagado no barramento | A lápide (`Exclusao`) |
+| Árbitro com requisição pendente | `sincronizador.ts`: uma rodada por vez |
+| Load-reserved / store-conditional | `sync.ts`: só grava se o aparelho não mudou |
+| Sequência de configuração com ordem | `passosDeEnvio()` em `nuvem.ts` |
+| Debounce de botão | Espera de 2 s depois de uma mudança |
+
+### 3. A regra (domain/sincronizacao.ts)
+
+Cada rodada é uma sincronização **por estado**: baixa **tudo** do usuário,
+compara com **tudo** do aparelho e calcula o que cada lado precisa gravar e
+apagar. É simples e se corrige sozinha: se uma rodada for interrompida, a
+seguinte compara de novo e termina o serviço. (Uma sincronização "por log
+de operações" seria mais econômica em rede, mas muito mais difícil de
+acertar. Para os dados de uma pessoa, centenas de linhas, baixar tudo custa
+pouco.)
+
+As regras, em ordem:
+
+1. **A última escrita vence.** Para o mesmo `id`, fica a versão com o
+   `atualizadoEm` mais novo. A receita vai **junto com as suas ligações**
+   (os ingredientes dela): elas não têm carimbo próprio.
+2. **Lápide mais nova que o registro o apaga.** Se alguém editou o registro
+   *depois* da exclusão, a edição vence (o registro "ressuscita").
+3. **Ingredientes com o mesmo nome são fundidos.** Celular e computador
+   criaram "tomate" offline, com UUIDs diferentes. Fica o de **menor id**; o
+   outro ganha lápide, e os itens da geladeira e as receitas que apontavam
+   para ele passam a apontar para o que ficou. Se a geladeira ficar com dois
+   tomates, fica o item mais novo.
+4. O estado final (`mesclado`) é comparado com cada lado → `paraLocal` e
+   `paraNuvem`.
+
+**Determinismo.** Toda escolha, inclusive os desempates, depende só dos
+dados, nunca de "qual aparelho está rodando". O teste "empate de horário"
+roda a mesma regra com os lados trocados e confere que o resultado é igual.
+Sem isso, o celular escolheria A, o computador escolheria B, e os dois
+ficariam desfazendo a escolha um do outro a cada sincronização.
+
+**Convergência.** O último teste aplica o plano nos dois lados e sincroniza
+de novo: a segunda rodada não pode ter nada a fazer. É a propriedade mais
+importante, e vale a pena ler o teste.
+
+### 4. Lápides em vez de *soft delete*
+
+Sem registro da exclusão, "existe na nuvem e não existe aqui" é ambíguo:
+apaguei aqui, ou nunca tive aqui? A lápide desfaz a dúvida. Ela fica numa
+**tabela separada** (`exclusoes`), e não num campo `apagadoEm` do próprio
+registro, porque um registro "apagado mas presente" continuaria ocupando os
+índices únicos (tirar o tomate da geladeira e pô-lo de volta daria erro).
+
+- **No aparelho**, `removerDaDespensa`, `removerIngredientesDaDespensa` (o
+  "Cozinhei!") e `excluirReceita` gravam a lápide **na mesma transação** da
+  exclusão. Depois de enviadas, as lápides locais são apagadas.
+- **Na nuvem**, as lápides ficam para sempre (são poucos bytes cada): um
+  aparelho que passou meses offline ainda precisa delas. O app nem tem
+  permissão de apagá-las (não há `grant delete`, e o teste SQL confere).
+
+### 5. Armadilhas encontradas
+
+1. **O mesmo instante em dois textos.** O app grava
+   `2026-12-13T10:00:00.000Z`, e o Postgres devolve
+   `2026-12-13T10:00:00+00:00`. Comparar como texto diria "diferente" e
+   geraria escritas inúteis a cada rodada. A regra compara os **instantes**
+   (`Date.parse`), e a tradução normaliza o formato.
+2. **`null` × campo ausente.** Na nuvem, "sem validade" é `null`; no app, o
+   campo não existe. Ao **enviar**, o ausente vira `null` explícito. Se o
+   campo fosse simplesmente omitido, o *upsert* manteria a validade antiga
+   na nuvem, porque ele só altera as colunas enviadas.
+3. **Usuário mexendo durante a rodada.** Entre baixar e gravar, o usuário
+   pode pôr um tomate na geladeira. O passo final lê o banco de novo dentro
+   da transação. Se ele mudou, não grava nada e pede outra rodada (o teste
+   simula isso).
+4. **Permissões "de brinde" (achado pelo CI da 6.5a).** O teste SQL
+   esperava que um usuário logado não pudesse apagar lápides, e o CI
+   reprovou: o `delete` passou. O Supabase aplica **privilégios padrão**
+   (*default privileges*) a toda tabela nova do esquema `public`, e os
+   nossos `grant` **somavam** permissões a esse padrão, em vez de
+   defini-las. Pior: o padrão é **diferente** no Supabase local e no
+   hospedado. Consultando `information_schema.role_table_grants` no dev, o
+   `authenticated` tinha também `TRUNCATE` em todas as tabelas. O
+   `TRUNCATE` ignora a RLS. A API do app não o oferece, então não havia
+   brecha prática, mas a camada de GRANT não era a documentada. A correção
+   foi uma migration nova (`permissoes_exatas`): `revoke all` e depois
+   `grant` só do necessário. O teste agora confere as permissões com
+   `has_table_privilege`. É o testbench pagando o investimento da 6.5a na
+   primeira PR que mexeu no banco.
+   Analogia: não confiar no valor de reset de um registrador que a
+   especificação não define; escrever o valor desejado.
+5. **Sincronização disparando sincronização.** Se o gatilho fosse "o banco
+   mudou" (o `liveQuery` do Dexie), as escritas da própria sincronização a
+   disparariam de novo, sem fim. Por isso só as ações do **usuário** avisam
+   (`db/mudancas.ts`), e a sincronização grava direto nas tabelas.
+
+### 6. A ordem do envio
+
+A nuvem não tem uma transação que cubra várias requisições. Então a ordem
+(`passosDeEnvio`, com teste próprio) é escolhida para que uma interrupção no
+meio nunca piore o estado da nuvem:
+
+1. **lápides primeiro**: se a conexão cair depois de apagar e antes de
+   registrar a lápide, outro aparelho "ressuscitaria" o registro;
+2. **apagar** (ligações → itens → receitas → ingredientes), antes de gravar,
+   por causa dos índices únicos;
+3. **gravar** (ingredientes → receitas → itens → ligações): o alvo de uma
+   chave estrangeira precisa existir antes de quem aponta para ele.
+
+### 7. Quando sincroniza
+
+`db/sincronizador.ts`, ligado pelo `App` enquanto houver alguém logado:
+
+- ao entrar (e ao abrir o app já logado);
+- 2 segundos depois de uma mudança (várias mudanças seguidas = uma rodada);
+- quando a internet volta (evento `online`);
+- quando o app volta para a frente da tela (`visibilitychange`);
+- pelo botão **Sincronizar agora**, na tela Conta.
+
+O estado ("Sincronizando...", "Dados sincronizados às 14:05", "Sem
+conexão"...) mora fora do React, e a tela o lê com `useSyncExternalStore`.
+
+### 8. Decisões de produto
+
+**O dono dos dados do aparelho.** O banco do aparelho (IndexedDB) é UM por
+navegador, e não um por conta. A primeira versão desta PR juntava sempre os
+dados do aparelho com os da conta que entrasse. Num aparelho compartilhado
+(o tablet da cozinha), isso misturava as contas:
+
+1. A Ana entra no tablet; as receitas dela descem.
+2. A Ana sai; as receitas continuam no tablet.
+3. O Beto entra. A sincronização vê "30 receitas no tablet que a nuvem do
+   Beto não tem" e as **envia para a conta do Beto**.
+
+A Row Level Security não impede isso: quem envia é o app logado **como
+Beto**, com dados que estão no aparelho. Ela protege uma conta da outra
+*na nuvem*, não o aparelho.
+
+A solução escolhida (opção C, de quatro avaliadas) foi o aparelho guardar o
+**dono dos dados** (tabela `metadados`, Dexie versão 5). Ao entrar, a regra
+pura `decidirSobreODono` (domain/donoDoAparelho.ts) decide:
+
+| Situação | Decisão |
+|---|---|
+| A conta que entrou já é a dona | **seguir**: sincroniza |
+| Ninguém entrou aqui antes (inclusive quem usou sem conta) | **adotar**: vira a dona, os dados sobem |
+| Outra conta é a dona, mas o aparelho está vazio | **adotar** |
+| Outra conta é a dona, e há dados | **perguntar**: a sincronização para |
+
+Na pergunta, a tela Conta oferece:
+
+- **Usar só os meus dados**: esvazia o aparelho (sem lápides: a nuvem da
+  outra conta não é tocada) e baixa os da conta. O que a outra conta não
+  chegou a sincronizar se perde, e o texto avisa.
+- **Juntar com os meus**: a conta adota os dados do aparelho. É o
+  comportamento antigo, agora só quando o usuário escolhe.
+
+Analogia: a TAG de dono de uma linha de cache. Sem ela, quando outro
+processo assume o cache, as linhas do anterior parecem dele.
+
+As opções descartadas: **apagar ao sair** (perderia mudanças feitas offline
+e não enviadas) e **um banco por conta** (bem mais complexo, e confuso para
+os dados criados antes do primeiro login).
+
+Outras decisões:
+
+- **Ao sair**: os dados **ficam** no aparelho (ainda com o dono anterior),
+  e a sincronização para. Se a mesma conta voltar, segue normalmente.
+
+Limitações conhecidas (aceitas por ora; veja as
+[decisões pendentes](#decisões-pendentes) F e G):
+
+- **Relógio dos aparelhos.** "A última escrita vence" confia na hora de cada
+  aparelho; um com a hora adiantada vence indevidamente.
+- **Dois aparelhos sincronizando no mesmo instante.** O envio não confere a
+  versão na nuvem, então um pode sobrescrever o outro; a rodada seguinte
+  quase sempre corrige.
+- **Lápides locais sem conta.** Quem nunca entra numa conta acumula uma
+  lápide por exclusão no aparelho (poucos bytes cada). Elas só são limpas
+  depois de enviadas.
+- **Importar backup** substitui os dados do aparelho, mas não cria lápides.
+  Com a conta conectada, a sincronização seguinte junta o backup com a
+  nuvem.
+- **Limitação aceita**: "a última escrita vence" confia no relógio dos
+  aparelhos. Um aparelho com a hora errada pode vencer indevidamente.
+
+### 9. Como foi aplicado e testado
+
+- **Migrations**: as duas foram aplicadas no projeto **dev** pelo MCP
+  (`apply_migration`). Os arquivos foram renomeados para as versões
+  registradas no banco (`20261213163925` e `20261213164658`), como na PR
+  6.2. Os tipos foram regerados e o
+  advisor de segurança não apontou nada novo.
+- **CI do banco** (`banco.yml`): aplica as quatro migrations num Supabase
+  local e roda o `rls.test.sql`, que agora também confere a tabela de
+  lápides (isolamento entre a Ana e o Beto, lápide forjada recusada,
+  `check` da coluna `tabela`, *upsert* sem `user_id`, lápides que não se
+  apagam) e as permissões exatas (nenhum `TRUNCATE`, nada para `anon`).
+  A primeira execução **reprovou**: veja a armadilha 4.
+- **Testes do app**: regra (19), tradução e ordem do envio, rodada completa
+  contra uma **nuvem falsa** em memória (`sync.test.ts`), e o sincronizador
+  com **relógio falso** (`vi.useFakeTimers`).
+- **Injeção de falha** na regra: desligar o reapontamento dos ingredientes
+  "mortos" e trocar o desempate determinístico por "fica o local". Nos dois
+  casos o teste correspondente reprovou.
+
+**Teste manual (com dois aparelhos ou dois navegadores):**
+
+1. No computador, entre com o seu e-mail e ponha "tomate" na geladeira.
+   Na tela Conta deve aparecer "Dados sincronizados às ...".
+2. No celular (ou numa janela anônima), entre com o mesmo e-mail. O tomate
+   deve aparecer.
+3. Tire o tomate no celular e volte ao computador (troque de aba e volte):
+   ele some lá também.
+4. Desligue a internet do celular, crie uma receita, ligue de novo e veja a
+   receita chegar ao computador.
+5. **Aparelho compartilhado**: no computador, saia e entre com **outro**
+   e-mail. A tela Conta deve perguntar o que fazer com os dados da outra
+   conta, e nada deve ser enviado antes da escolha.
+
+### 10. Exercícios
+
+1. Em `sincronizacao.test.ts`, escreva o cenário: "a receita foi editada no
+   celular e apagada no computador, e a exclusão é mais nova". Quem vence?
+2. Troque o `>=` da comparação entre lápide e registro por `>` e rode os
+   testes. Algum reprova? Se nenhum reprovar, escreva um que reprove
+   (injeção de falha: prove que o teste enxerga o bug).
+3. Abra o DevTools (Application → IndexedDB → boteco-tringo → exclusoes),
+   apague um item da geladeira **sem internet** e veja a lápide. Volte a
+   ficar online e veja-a sumir.
+4. No painel do Supabase (Table Editor), veja as tabelas com os seus dados.
+   Por que a coluna `user_id` é igual em todas as linhas?
+
+### 11. Referências
+
+- Sincronização offline-first (conceitos): <https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation>
+- `upsert` no Supabase: <https://supabase.com/docs/reference/javascript/upsert>
+- Paginação com `range`: <https://supabase.com/docs/reference/javascript/range>
+- `useSyncExternalStore`: <https://react.dev/reference/react/useSyncExternalStore>
+- Temporizadores falsos no Vitest: <https://vitest.dev/guide/mocking.html#timers>
+- `structuredClone`: <https://developer.mozilla.org/pt-BR/docs/Web/API/Window/structuredClone>
+- Evento `online`: <https://developer.mozilla.org/pt-BR/docs/Web/API/Window/online_event>
+- `visibilitychange`: <https://developer.mozilla.org/pt-BR/docs/Web/API/Document/visibilitychange_event>
+- Novas versões do schema no Dexie: <https://dexie.org/docs/Tutorial/Design#database-versioning>
+- *Tombstones* (lápides) em sistemas distribuídos: <https://en.wikipedia.org/wiki/Tombstone_(data_store)>

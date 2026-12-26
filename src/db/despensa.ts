@@ -14,6 +14,7 @@ import { agoraISO, novoId } from '../domain/ids'
 import type { Id, Ingrediente, ItemDespensa } from '../domain/tipos'
 import { db } from './db'
 import { obterOuCriarIngrediente } from './ingredientes'
+import { avisarMudancaLocal } from './mudancas'
 
 /**
  * Um item da despensa já "juntado" com o seu ingrediente: é o formato que a
@@ -47,7 +48,7 @@ export type ResultadoAdicao = {
  * Rejeita a Promise se o nome não tiver letras nem números.
  */
 export async function adicionarNaDespensa(nome: string): Promise<ResultadoAdicao> {
-  return db.transaction('rw', db.ingredientes, db.despensa, async () => {
+  const resultado = await db.transaction('rw', db.ingredientes, db.despensa, async () => {
     const ingrediente = await obterOuCriarIngrediente(nome)
 
     const existente = await db.despensa.where('ingredienteId').equals(ingrediente.id).first()
@@ -58,14 +59,25 @@ export async function adicionarNaDespensa(nome: string): Promise<ResultadoAdicao
     await db.despensa.add({ id: novoId(), ingredienteId: ingrediente.id, atualizadoEm: agoraISO() })
     return { ingrediente, jaEstava: false }
   })
+  // Avisa DEPOIS da transação terminar (commit): só então a mudança é real.
+  if (!resultado.jaEstava) avisarMudancaLocal()
+  return resultado
 }
 
 /**
  * Tira um item da despensa. O Ingrediente continua existindo no banco
  * (pode estar em receitas); só deixa de estar "na geladeira".
+ *
+ * Desde a Fase 6.4, apagar também deixa uma LÁPIDE na tabela `exclusoes`,
+ * na mesma transação: sem ela, a próxima sincronização acharia o item na
+ * nuvem e o traria de volta. Veja domain/sincronizacao.ts.
  */
 export async function removerDaDespensa(itemId: Id): Promise<void> {
-  await db.despensa.delete(itemId)
+  await db.transaction('rw', db.despensa, db.exclusoes, async () => {
+    await db.despensa.delete(itemId)
+    await db.exclusoes.put({ tabela: 'despensa', id: itemId, apagadoEm: agoraISO() })
+  })
+  avisarMudancaLocal()
 }
 
 /**
@@ -115,6 +127,7 @@ export async function listarDespensa(): Promise<ItemDaGeladeira[]> {
  */
 export async function definirValidade(itemId: Id, validade: string | undefined): Promise<void> {
   await db.despensa.update(itemId, { validade, atualizadoEm: agoraISO() })
+  avisarMudancaLocal()
 }
 
 /**
@@ -128,5 +141,15 @@ export async function definirValidade(itemId: Id, validade: string | undefined):
  */
 export async function removerIngredientesDaDespensa(ingredienteIds: readonly Id[]): Promise<number> {
   if (ingredienteIds.length === 0) return 0
-  return db.despensa.where('ingredienteId').anyOf(ingredienteIds).delete()
+  const apagados = await db.transaction('rw', db.despensa, db.exclusoes, async () => {
+    // Primeiro descobrimos QUAIS itens serão apagados, para deixar uma
+    // lápide para cada um (Fase 6.4); depois apagamos.
+    const itens = await db.despensa.where('ingredienteId').anyOf(ingredienteIds).toArray()
+    const apagadoEm = agoraISO()
+    await db.exclusoes.bulkPut(itens.map((item) => ({ tabela: 'despensa' as const, id: item.id, apagadoEm })))
+    await db.despensa.bulkDelete(itens.map((item) => item.id))
+    return itens.length
+  })
+  if (apagados > 0) avisarMudancaLocal()
+  return apagados
 }

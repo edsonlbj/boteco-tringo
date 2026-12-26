@@ -1,5 +1,5 @@
 -- =============================================================================
--- Teste da Row Level Security (Fase 6, PR 6.2)
+-- Teste da Row Level Security (Fase 6, PRs 6.2 e 6.4)
 -- =============================================================================
 -- Prova que um usuário NÃO enxerga nem altera os dados de outro, e que quem
 -- não fez login não acessa nada.
@@ -56,6 +56,9 @@ insert into public.receitas (id, nome, modo_preparo, porcoes, atualizado_em)
   values ('33333333-3333-4333-8333-333333333333', 'Molho', 'Cozinhe.', 2, now());
 insert into public.ingredientes_receita (receita_id, ingrediente_id, ordem)
   values ('33333333-3333-4333-8333-333333333333', '11111111-1111-4111-8111-111111111111', 0);
+-- Lápide (PR 6.4): "a Ana apagou um item da despensa".
+insert into public.exclusoes (tabela, id, apagado_em)
+  values ('despensa', '77777777-7777-4777-8777-777777777777', now());
 
 do $$
 begin
@@ -65,6 +68,26 @@ begin
   assert (select count(*) from public.despensa) = 1, 'Ana não vê a sua despensa';
   assert (select count(*) from public.receitas) = 1, 'Ana não vê a sua receita';
   assert (select count(*) from public.ingredientes_receita) = 1, 'Ana não vê a sua ligação';
+  assert (select count(*) from public.exclusoes) = 1, 'Ana não vê a sua lápide';
+
+  -- Upsert da lápide, como o app faz (PostgREST: on conflict ... do update),
+  -- SEM mandar o user_id: o `default auth.uid()` o preenche antes da
+  -- checagem de conflito, então a mesma lápide não duplica, só atualiza.
+  insert into public.exclusoes (tabela, id, apagado_em)
+    values ('despensa', '77777777-7777-4777-8777-777777777777', '2030-01-01T00:00:00Z')
+    on conflict (user_id, tabela, id) do update set apagado_em = excluded.apagado_em;
+  assert (select count(*) from public.exclusoes) = 1, 'o upsert duplicou a lápide';
+  assert (select apagado_em from public.exclusoes) = '2030-01-01T00:00:00Z',
+    'o upsert não atualizou o apagado_em';
+
+  -- O `check` da coluna `tabela` recusa um nome de tabela inexistente.
+  begin
+    insert into public.exclusoes (tabela, id, apagado_em)
+      values ('tabela_que_nao_existe', '88888888-8888-4888-8888-888888888888', now());
+    raise exception 'FALHOU: lápide com tabela inválida foi aceita';
+  exception when check_violation then
+    null; -- esperado (23514)
+  end;
 end $$;
 
 
@@ -82,6 +105,7 @@ begin
   assert (select count(*) from public.despensa) = 0, 'Beto viu a despensa da Ana';
   assert (select count(*) from public.receitas) = 0, 'Beto viu receitas da Ana';
   assert (select count(*) from public.ingredientes_receita) = 0, 'Beto viu ligações da Ana';
+  assert (select count(*) from public.exclusoes) = 0, 'Beto viu lápides da Ana';
 
   -- Alterar e apagar: as linhas da Ana não existem para o Beto, então nada
   -- é afetado. `get diagnostics` conta quantas linhas o comando atingiu.
@@ -100,6 +124,17 @@ begin
       values ('44444444-4444-4444-8444-444444444444', '00000000-0000-4000-8000-00000000a0a0',
               'Forjada', '-', 1, now());
     raise exception 'FALHOU: Beto gravou uma receita em nome da Ana';
+  exception when insufficient_privilege then
+    null; -- esperado (42501)
+  end;
+
+  -- Forjar uma lápide em nome da Ana (apagaria dados dela nos aparelhos
+  -- dela, na próxima sincronização!). O `with check` recusa.
+  begin
+    insert into public.exclusoes (user_id, tabela, id, apagado_em)
+      values ('00000000-0000-4000-8000-00000000a0a0', 'receitas',
+              '33333333-3333-4333-8333-333333333333', now());
+    raise exception 'FALHOU: Beto gravou uma lápide em nome da Ana';
   exception when insufficient_privilege then
     null; -- esperado (42501)
   end;
@@ -140,6 +175,14 @@ begin
   assert (select nome from public.receitas) = 'Molho', 'a receita da Ana foi alterada';
   assert (select count(*) from public.despensa) = 1, 'o item da despensa da Ana sumiu';
   assert (select count(*) from public.ingredientes) = 1, 'Ana passou a ver o tomate do Beto';
+
+  -- Lápides não se apagam pelo app: não há GRANT de delete (PR 6.4).
+  begin
+    delete from public.exclusoes;
+    raise exception 'FALHOU: Ana conseguiu apagar lápides';
+  exception when insufficient_privilege then
+    null; -- esperado (42501)
+  end;
 end $$;
 
 
@@ -158,11 +201,39 @@ begin
   exception when insufficient_privilege then
     null; -- esperado: sem GRANT para anon
   end;
+  begin
+    perform 1 from public.exclusoes;
+    raise exception 'FALHOU: anon conseguiu ler a tabela de exclusões';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+
+-- -----------------------------------------------------------------------------
+-- 5. Permissões exatas (PR 6.4): nada além do necessário
+-- -----------------------------------------------------------------------------
+-- `has_table_privilege(papel, tabela, privilégio)` responde se o papel tem
+-- a permissão. Confere a camada de GRANT diretamente, sem depender da RLS.
+-- O TRUNCATE importa em especial: ele ignora a RLS.
+reset role;
+
+do $$
+declare
+  tabela text;
+begin
+  foreach tabela in array array['ingredientes', 'despensa', 'receitas', 'ingredientes_receita', 'exclusoes'] loop
+    assert not has_table_privilege('authenticated', 'public.' || tabela, 'TRUNCATE'),
+      format('authenticated pode dar TRUNCATE em %s', tabela);
+    assert not has_table_privilege('anon', 'public.' || tabela, 'SELECT'),
+      format('anon pode ler %s', tabela);
+  end loop;
+  assert not has_table_privilege('authenticated', 'public.exclusoes', 'DELETE'),
+    'authenticated pode apagar lápides';
 end $$;
 
 
 -- Chegou aqui: todas as assertions passaram.
-reset role;
 select 'RLS: todos os testes passaram ✅' as resultado;
 
 -- Desfaz tudo (usuários e dados de teste).

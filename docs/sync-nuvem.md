@@ -2,7 +2,8 @@
 
 > **Status: em andamento (Fase 6).** Este documento registra a direção, as
 > opções avaliadas e as decisões. O passo a passo do que já foi feito, PR a
-> PR, está no guia de estudo [`fase-6.md`](fase-6.md).
+> PR, está no guia de estudo [`fase-6.md`](fase-6.md), e o que ainda falta
+> decidir está nas [decisões pendentes](fase-6.md#decisões-pendentes).
 
 ---
 
@@ -83,15 +84,19 @@ Decisões da fase:
 - ✅ **Campo `atualizadoEm`** em ingredientes, itens da despensa e receitas,
   para a estratégia "a última escrita vence". Feito na PR 6.1. As ligações
   receita ↔ ingrediente não têm carimbo próprio: viajam junto com a receita.
-- ⏳ **Exclusões**: precisam ser registradas para que também sejam
-  sincronizadas. Ficou para a PR 6.4, junto com o desenho do envio e
-  recebimento. Atenção: *soft delete* (campo `apagadoEm` no próprio registro)
-  conflita com os índices únicos locais (`&ingredienteId`,
-  `&nomeNormalizado`); uma tabela separada de "lápides" é a alternativa a
-  avaliar. Veja `fase-6.md`, seção 8.
-- ⏳ **Ingrediente duplicado entre aparelhos**: o celular e o computador
-  podem criar "tomate" offline, cada um com o seu UUID. Na sincronização, os
-  dois precisam ser fundidos (e as referências reapontadas). PR 6.4.
+- ✅ **Exclusões**: registradas numa tabela separada de "lápides"
+  (`exclusoes`), no aparelho e na nuvem. O *soft delete* foi descartado
+  porque conflita com os índices únicos (`&ingredienteId`,
+  `&nomeNormalizado`). PR 6.4.
+- ✅ **Ingrediente duplicado entre aparelhos**: "tomate" criado offline
+  nos dois aparelhos, com UUIDs diferentes, é fundido no de menor id, e as
+  referências são reapontadas. PR 6.4.
+- ✅ **Sincronização por estado**: cada rodada baixa tudo do usuário,
+  mescla com uma função pura (`domain/sincronizacao.ts`) e grava só as
+  diferenças. O aparelho guarda o DONO dos dados: a primeira conta que
+  entra os adota; se outra conta entrar num aparelho com dados, o app
+  pergunta (substituir ou juntar) em vez de misturar. Ao sair, os dados
+  ficam no aparelho e a sincronização para. PR 6.4.
 - ✅ **Ingredientes por usuário**: todo ingrediente tem `user_id`, e a
   unicidade do nome normalizado vale por usuário. Ingredientes "do sistema"
   (compartilhados) ficaram de fora por ora. PR 6.2.
@@ -185,7 +190,9 @@ Um workflow do GitHub Actions aplica as migrations no banco de produção a
 cada push no `main`. É **grátis** (usa os minutos gratuitos do Actions e o
 plano Free do Supabase) e segue o mesmo modelo do `ci.yml` que já usamos.
 
-Esboço do workflow (ilustrativo, ainda não criado no repositório):
+Esboço do workflow (ilustrativo, ainda não criado no repositório; as versões
+das actions estão desatualizadas e serão revistas na 6.5b, que usará as
+mesmas do `banco.yml`):
 
 ```yaml
 # .github/workflows/supabase-deploy.yml
@@ -240,6 +247,10 @@ Limitação em relação à opção paga: **não há banco de preview por PR**. 
 migrations são testadas no projeto `dev` antes do merge.
 
 ### 🔍 A avaliar: integração oficial com o GitHub (Supabase Branching)
+
+> Pendência H em [`fase-6.md`](fase-6.md#decisões-pendentes). Recomendação
+> atual: não adotar por ora, porque o CI do banco (6.5a) já testa as
+> migrations de graça.
 
 O Supabase conecta direto ao repositório do GitHub, sem workflow escrito por
 nós:

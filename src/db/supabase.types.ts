@@ -21,8 +21,8 @@
  *           como `user_id`, preenchido por `auth.uid()`)
  *   Update  o que se manda ao alterar (tudo opcional: muda só o informado)
  *
- * Ainda não é usado pelo app: a PR 6.4 (src/db/sync.ts) vai traduzir entre
- * estes tipos (snake_case) e os de src/domain/tipos.ts (camelCase).
+ * Usado por src/db/nuvem.ts (PR 6.4), que traduz entre estes tipos
+ * (snake_case) e os de src/domain/tipos.ts (camelCase).
  *
  * Docs: https://supabase.com/docs/guides/api/rest/generating-types
  */
@@ -81,6 +81,28 @@ export type Database = {
             referencedColumns: ["id", "user_id"]
           },
         ]
+      }
+      exclusoes: {
+        Row: {
+          apagado_em: string
+          id: string
+          tabela: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          apagado_em: string
+          id: string
+          tabela: string
+          user_id?: string
+        }
+        Update: {
+          apagado_em?: string
+          id?: string
+          tabela?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       ingredientes: {
         Row: {
