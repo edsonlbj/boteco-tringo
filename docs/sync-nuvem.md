@@ -2,7 +2,8 @@
 
 > **Status: em andamento (Fase 6).** Este documento registra a direção, as
 > opções avaliadas e as decisões. O passo a passo do que já foi feito, PR a
-> PR, está no guia de estudo [`fase-6.md`](fase-6.md).
+> PR, está no guia de estudo [`fase-6.md`](fase-6.md), e o que ainda falta
+> decidir está nas [decisões pendentes](fase-6.md#decisões-pendentes).
 
 ---
 
@@ -189,7 +190,9 @@ Um workflow do GitHub Actions aplica as migrations no banco de produção a
 cada push no `main`. É **grátis** (usa os minutos gratuitos do Actions e o
 plano Free do Supabase) e segue o mesmo modelo do `ci.yml` que já usamos.
 
-Esboço do workflow (ilustrativo, ainda não criado no repositório):
+Esboço do workflow (ilustrativo, ainda não criado no repositório; as versões
+das actions estão desatualizadas e serão revistas na 6.5b, que usará as
+mesmas do `banco.yml`):
 
 ```yaml
 # .github/workflows/supabase-deploy.yml
@@ -244,6 +247,10 @@ Limitação em relação à opção paga: **não há banco de preview por PR**. 
 migrations são testadas no projeto `dev` antes do merge.
 
 ### 🔍 A avaliar: integração oficial com o GitHub (Supabase Branching)
+
+> Pendência H em [`fase-6.md`](fase-6.md#decisões-pendentes). Recomendação
+> atual: não adotar por ora, porque o CI do banco (6.5a) já testa as
+> migrations de graça.
 
 O Supabase conecta direto ao repositório do GitHub, sem workflow escrito por
 nós:

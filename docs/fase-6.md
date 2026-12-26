@@ -28,6 +28,146 @@ Editor antes do merge") foi trocada por um check automático: toda PR que
 mexe em `supabase/` ganha o check **"Banco / Migrations e RLS (Supabase
 local)"**, e ele precisa estar ✅ antes do merge.
 
+## Decisões pendentes
+
+O que ainda precisa ser decidido pelo dono do projeto, num lugar só. Cada
+item tem o contexto, as opções e uma recomendação. Quando uma decisão for
+tomada, marque-a como ✅ aqui, com a data e a escolha, e leve a consequência
+para o guia da PR correspondente. (Agentes: não decidam estes itens
+sozinhos; veja o `AGENTS.md`.)
+
+Registrado em 26/12/2026, com a PR 6.4 (#13) aberta.
+
+| # | Decisão | Urgência | Bloqueia |
+|---|---|---|---|
+| A | Para qual projeto Supabase o app publicado aponta | 🔴 alta | merge da PR 6.4 |
+| B | Ordem entre a 6.5b e o merge da 6.4 | 🔴 alta | merge da PR 6.4 |
+| C | Servidor de e-mail (SMTP) para produção | 🟡 média | uso por outras pessoas |
+| D | Comprar um domínio | 🟡 média | C (se for o Resend) |
+| E | Projeto gratuito do Supabase pausa sem uso | 🟡 média | confiabilidade em produção |
+| F | Confirmar as decisões de produto da 6.4 | 🟡 média | — |
+| G | Corrida entre dois aparelhos sincronizando juntos | 🟢 baixa | — |
+| H | Supabase Branching (banco de preview por PR) | 🟢 baixa | — |
+| I | Tamanho do pacote do app (aviso de 500 kB) | 🟢 baixa | — |
+
+### A. Para qual projeto Supabase o app publicado aponta
+
+**Contexto.** As migrations são aplicadas à mão, pelo MCP, no projeto
+**dev** (`nsmbqexghenwruwrjagm`). O deploy automático na produção é a 6.5b,
+que ainda não existe. O app publicado pela Vercel lê o projeto a partir das
+variáveis de ambiente do ambiente **Production** da Vercel, que o agente
+não consegue ver. Se elas apontarem para outro projeto sem as migrations
+novas, a sincronização falha em produção: ela baixa antes de gravar, então
+nenhum dado se perde, mas aparece erro na tela Conta.
+
+**Como descobrir.** Vercel → projeto boteco-tringo → Settings →
+Environment Variables → `VITE_SUPABASE_URL`, ambiente Production.
+
+| Resultado | Consequência |
+|---|---|
+| Variável ausente | Login desligado em produção; o merge da 6.4 é seguro |
+| Endereço do projeto dev | Já tem tudo; o merge é seguro, mas os dados reais ficam no projeto de testes (decidir se cria um prod) |
+| Outro endereço (prod) | Aplicar as 4 migrations lá antes do merge (veja B) |
+
+**Recomendação.** Ter dois projetos (dev e prod), como planejado em
+`sync-nuvem.md`, seção 5, com a produção recebendo migrations só pela 6.5b.
+
+### B. Ordem entre a 6.5b e o merge da 6.4
+
+**Contexto.** Só importa se A = "outro endereço (prod)". Aplicar as
+migrations colando-as no SQL Editor funciona, mas não registra o histórico
+de migrations do banco. A 6.5b (`supabase db push`) depois tentaria
+aplicá-las de novo e falharia, exigindo `supabase migration repair`.
+
+**Opções.** (1) Fazer a 6.5b primeiro, dar merge, deixar o workflow aplicar
+as 4 migrations no prod e só então dar merge na 6.4. (2) Aplicar à mão e
+consertar o histórico depois.
+
+**Recomendação.** Opção 1: primeiro o mapa de registradores, depois o
+firmware. As migrations novas só acrescentam uma tabela e apertam
+permissões, então aplicá-las antes do código novo é seguro para o app
+atual. Para a 6.5b, o dono precisa criar três segredos no GitHub:
+`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` e `SUPABASE_PROJECT_ID`.
+
+### C. Servidor de e-mail (SMTP) para produção
+
+**Contexto.** O código de login vai por e-mail. O servidor embutido do
+Supabase só serve para testes (veja a PR 6.3, seção 5). Este guia não
+registra qual SMTP está configurado hoje em cada projeto.
+
+**Opções.** Gmail com senha de app (sem domínio, mas sai do e-mail pessoal),
+Resend (precisa de domínio para enviar a qualquer pessoa) ou Brevo (sem
+domínio, 300/dia).
+
+**Recomendação.** Gmail no dev. Na produção, Resend com domínio próprio
+(depende de D) ou, para começar sem custo, Brevo. Registrar aqui o que for
+configurado em cada projeto.
+
+### D. Comprar um domínio
+
+**Contexto.** Serve ao Resend (C) e a um endereço próprio para o app, no
+lugar de `*.vercel.app`. Opções e preços: PR 6.3, seção 5.
+
+**Recomendação.** Só se C = Resend, ou quando o app for usado por outras
+pessoas.
+
+### E. Projeto gratuito do Supabase pausa sem uso
+
+**Contexto.** No plano Free, um projeto sem atividade por cerca de uma
+semana é **pausado** (veja `sync-nuvem.md`, seção 2). Pausado, o login e a
+sincronização falham até alguém reativá-lo no painel. O app continua
+funcionando localmente, mas quem estiver logado vê erro. Nada disso estava
+nos guias das PRs.
+
+**Opções.** Aceitar (uso pessoal frequente mantém o projeto ativo); manter
+o projeto ativo de propósito (por exemplo, um workflow agendado que faz uma
+consulta simples); ou o plano pago. Confira a regra atual em
+<https://supabase.com/pricing>.
+
+**Recomendação.** Aceitar por enquanto; reavaliar se a pausa acontecer na
+prática.
+
+### F. Confirmar as decisões de produto da 6.4
+
+Escolhidas durante a implementação e documentadas na PR 6.4, seção 8. A do
+dono do aparelho (opção C) foi decidida pelo dono do projeto; as outras
+foram propostas pelo agente e ainda esperam confirmação:
+
+- **Ao sair da conta**, os dados ficam no aparelho e a sincronização para.
+- **Importar um backup** não cria lápides; com a conta conectada, ele é
+  juntado com a nuvem, e nada da nuvem é apagado.
+- **Lápides na nuvem** ficam para sempre (poucos bytes cada).
+- **Última escrita vence**, confiando no relógio dos aparelhos.
+
+### G. Corrida entre dois aparelhos sincronizando juntos
+
+**Contexto.** O envio para a nuvem é um *upsert* que não confere a versão.
+Se dois aparelhos sincronizarem no mesmo instante, a gravação de um pode
+sobrescrever a do outro. A rodada seguinte de cada aparelho quase sempre
+corrige, mas uma edição pode se perder nessa janela de segundos. O
+compare-and-swap da PR 6.4 protege só o lado do aparelho.
+
+**Opções.** Aceitar (uso pessoal, uma pessoa por conta); ou fazer o envio
+por uma função no banco (RPC) que só grava se o `atualizado_em` recebido for
+mais novo que o guardado: um compare-and-swap também na nuvem.
+
+**Recomendação.** Aceitar por enquanto; fazer a RPC se o app passar a ser
+usado por várias pessoas na mesma conta.
+
+### H. Supabase Branching (banco de preview por PR)
+
+Avaliação em aberto em `sync-nuvem.md`, seção 5, com uma lista de pontos.
+Exige plano pago. Com o CI do banco (6.5a), o ganho ficou menor.
+**Recomendação:** não adotar por ora.
+
+### I. Tamanho do pacote do app (aviso de 500 kB)
+
+O build avisa "chunk maior que 500 kB" desde a 6.3: é o `supabase-js`
+(veja a PR 6.3, seção 7). Dividir o pacote (carregar o Supabase só para
+quem entra na conta) é possível, mas complica o código.
+**Recomendação:** aceitar o aviso; reavaliar se o app ficar lento para
+abrir no celular.
+
 ---
 
 ## PR 6.1: ids UUID e `atualizadoEm`
@@ -174,6 +314,9 @@ o bug foi desfeito. É o mesmo princípio de injetar erros no DUT para provar
 que o checker os detecta.
 
 ### 8. O que ficou para a PR 6.4 (e por quê)
+
+> ✅ **Resolvido na PR 6.4**: as exclusões viraram uma tabela separada de
+> lápides. Veja [PR 6.4, seção 4](#4-lápides-em-vez-de-soft-delete).
 
 O plano previa também *soft delete* (marcar `apagadoEm` em vez de apagar).
 Isso ficou para a PR da sincronização, por dois motivos:
@@ -646,6 +789,9 @@ código do app continuam iguais.
 
 ### 8. O que ficou para a PR 6.4
 
+> ✅ **Resolvido na PR 6.4**: veja [PR 6.4, seção 8](#8-decisões-de-produto)
+> (dono dos dados do aparelho, o que acontece ao entrar e ao sair).
+
 - O que fazer com os dados locais ao **sair** (manter? apagar?) e ao
   **entrar** num aparelho que já tem dados (juntar com os da nuvem?).
 - Usar o `userId` da sessão para enviar e receber as tabelas.
@@ -1038,6 +1184,18 @@ Outras decisões:
 
 - **Ao sair**: os dados **ficam** no aparelho (ainda com o dono anterior),
   e a sincronização para. Se a mesma conta voltar, segue normalmente.
+
+Limitações conhecidas (aceitas por ora; veja as
+[decisões pendentes](#decisões-pendentes) F e G):
+
+- **Relógio dos aparelhos.** "A última escrita vence" confia na hora de cada
+  aparelho; um com a hora adiantada vence indevidamente.
+- **Dois aparelhos sincronizando no mesmo instante.** O envio não confere a
+  versão na nuvem, então um pode sobrescrever o outro; a rodada seguinte
+  quase sempre corrige.
+- **Lápides locais sem conta.** Quem nunca entra numa conta acumula uma
+  lápide por exclusão no aparelho (poucos bytes cada). Elas só são limpas
+  depois de enviadas.
 - **Importar backup** substitui os dados do aparelho, mas não cria lápides.
   Com a conta conectada, a sincronização seguinte junta o backup com a
   nuvem.

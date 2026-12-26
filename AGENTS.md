@@ -15,9 +15,16 @@ ingredientes disponíveis:
 
 Decisões de produto já tomadas:
 
-- **Local-first, sem login e sem backend.** Os dados ficam no aparelho do
-  usuário (IndexedDB via Dexie). Sincronização na nuvem (ex.: Supabase) é uma
-  possibilidade futura, que **não** deve ser introduzida sem pedido explícito.
+- **Local-first.** Os dados ficam no aparelho do usuário (IndexedDB via
+  Dexie), e o app funciona inteiro sem conta e sem internet.
+- **Login opcional e sincronização na nuvem (Fase 6).** Quem entrar (código
+  de 6 dígitos por e-mail, Supabase Auth) tem os dados sincronizados entre
+  aparelhos (Supabase: Postgres + Row Level Security). A nuvem é uma CÓPIA:
+  o Dexie continua sendo a fonte local, e nada no app pode passar a exigir
+  login ou conexão. Planejamento: `docs/sync-nuvem.md`; guia: `docs/fase-6.md`.
+- **Decisões em aberto** ficam registradas na seção "Decisões pendentes" de
+  `docs/fase-6.md`. Não tome uma delas por conta própria: pergunte ao
+  usuário e, decidida, marque-a como resolvida lá.
 - **PWA**: instalável no celular e funcional offline. Um app nativo, se vier,
   deve reaproveitar o mesmo código (ex.: Capacitor), não reescrevê-lo.
 - **Idioma da interface: português do Brasil.**
@@ -49,11 +56,12 @@ web**, e usa este projeto para **aprender** desenvolvimento web. Por isso:
 | Build / servidor dev | Vite |
 | Estilos | Tailwind CSS v4 (classes utilitárias; `@import 'tailwindcss'` em `src/index.css`) |
 | Dados locais | Dexie (IndexedDB) |
+| Nuvem (opcional) | Supabase: Auth, Postgres + RLS (`@supabase/supabase-js`); migrations em `supabase/migrations/` |
 | Testes | Vitest + jsdom + Testing Library (+ jest-dom) |
 | Lint | oxlint (`.oxlintrc.json`) |
 | PWA | vite-plugin-pwa (manifest configurado em `vite.config.ts`) |
 | Node | versão definida em `.nvmrc` |
-| CI | GitHub Actions (`.github/workflows/ci.yml`) |
+| CI | GitHub Actions: `ci.yml` (lint, testes, build) e `banco.yml` (Supabase local: migrations + testes SQL) |
 
 ## Comandos
 
@@ -62,6 +70,7 @@ npm install                  # instala dependências
 npm run dev                  # servidor de desenvolvimento (http://localhost:5173)
 npm test                     # testes em modo watch
 npm run test:run             # testes uma vez
+npm run test:db              # testes SQL do banco (exige Supabase local: `npx supabase start`, com Docker)
 npm run typecheck            # checagem de tipos (tsc -b)
 npm run lint                 # oxlint
 npm run build                # build de produção em dist/ (inclui typecheck)
@@ -95,8 +104,13 @@ src/
     despensa/  # tela "Minha geladeira"
     receitas/  # cadastro de receitas
     sugestoes/ # tela de sugestões
+    backup/    # exportar/importar JSON
+    conta/     # login opcional e estado da sincronização
   components/  # componentes de UI compartilhados
   test/        # setup dos testes
+supabase/
+  migrations/  # schema da nuvem, versionado (nunca edite uma já aplicada)
+  tests/       # testes SQL (RLS, permissões), rodados pelo banco.yml
 ```
 
 Princípios:
@@ -128,6 +142,12 @@ Exclusao           { tabela, id, apagadoEm }   # lápide, para a sincronização
   sempre disponíveis por padrão.
 - **Quantidade é opcional**. O essencial é saber se o usuário tem ou não tem o
   ingrediente.
+- **Migrations**: toda mudança de schema da nuvem é uma migration NOVA em
+  `supabase/migrations/`. Depois de aplicá-la no projeto dev, renomeie o
+  arquivo para a versão registrada no banco e regere
+  `src/db/supabase.types.ts`. Conceda permissões com `revoke all` + `grant`
+  exato (os privilégios padrão do Supabase diferem entre ambientes; veja
+  `docs/fase-6.md`, PR 6.4).
 - **Sincronização (Fase 6.4)**: a regra fica em `domain/sincronizacao.ts`
   (pura). Toda escrita feita pelo USUÁRIO em `db/` deve chamar
   `avisarMudancaLocal()`, e toda exclusão deve gravar uma lápide na mesma

@@ -2,8 +2,10 @@
 
 Diga o que tem na geladeira e descubra o que cozinhar.
 
-Um app web **local-first** (seus dados ficam no seu aparelho, sem login), que
-pode ser instalado no celular como um app (PWA). Também é um projeto de
+Um app web **local-first** (seus dados ficam no seu aparelho e o app funciona
+sem conta e sem internet), que pode ser instalado no celular como um app
+(PWA). Quem quiser pode **entrar com o e-mail** (login opcional) para
+sincronizar os dados entre aparelhos. Também é um projeto de
 **aprendizado** de desenvolvimento web: o código é bem comentado e há guias
 em [`docs/`](docs/).
 
@@ -17,9 +19,9 @@ npm install          # baixa as dependências (cria a pasta node_modules/)
 npm run dev          # servidor de desenvolvimento em http://localhost:5173
 ```
 
-Login (opcional): para a aba **Conta** funcionar, copie `.env.example` para
-`.env.local` e preencha com os dados do projeto Supabase. Sem isso, o app
-funciona normalmente, só sem login. Detalhes em
+Login e sincronização (opcionais): para a aba **Conta** funcionar, copie
+`.env.example` para `.env.local` e preencha com os dados do projeto Supabase.
+Sem isso, o app funciona normalmente, só sem login. Detalhes em
 [`docs/fase-6.md`](docs/fase-6.md#pr-63-login-opcional-por-código-de-e-mail).
 
 ## Comandos
@@ -29,6 +31,7 @@ funciona normalmente, só sem login. Detalhes em
 | `npm run dev` | Servidor local com recarga automática ao salvar |
 | `npm test` | Roda os testes em modo "watch" (re-executa ao salvar) |
 | `npm run test:run` | Roda os testes uma vez (é o que um CI usaria) |
+| `npm run test:db` | Roda os testes SQL do banco (exige Docker e `npx supabase start`; no dia a dia, quem roda é o CI) |
 | `npm run typecheck` | Checa os tipos do TypeScript |
 | `npm run lint` | Procura problemas comuns no código (oxlint) |
 | `npm run build` | Gera a versão de produção em `dist/` |
@@ -38,8 +41,10 @@ funciona normalmente, só sem login. Detalhes em
 ## Integração contínua (CI)
 
 Toda Pull Request para a `main` passa automaticamente por lint, testes e build
-no [GitHub Actions](https://docs.github.com/pt/actions). O resultado aparece na
-aba **Checks** da PR. Detalhes em [`docs/ci.md`](docs/ci.md).
+no [GitHub Actions](https://docs.github.com/pt/actions). As que mexem em
+`supabase/` também sobem um Supabase local, aplicam as migrations e rodam os
+testes de segurança do banco. O resultado aparece na aba **Checks** da PR.
+Detalhes em [`docs/ci.md`](docs/ci.md).
 
 ## Stack
 
@@ -50,6 +55,7 @@ aba **Checks** da PR. Detalhes em [`docs/ci.md`](docs/ci.md).
 - [Vitest](https://vitest.dev/) + [Testing Library](https://testing-library.com/): testes
 - [vite-plugin-pwa](https://vite-pwa-org.netlify.app/): app instalável e offline
 - [Dexie](https://dexie.org/): banco de dados no navegador (IndexedDB)
+- [Supabase](https://supabase.com/): login e cópia dos dados na nuvem (Postgres + Row Level Security), opcionais
 
 ## Roadmap
 
@@ -73,3 +79,6 @@ aba **Checks** da PR. Detalhes em [`docs/ci.md`](docs/ci.md).
 
   A 6.5 foi dividida e a parte de testes veio para antes da 6.4: o
   testbench automatizado fica pronto antes de o schema mudar de novo.
+
+  **Decisões pendentes** (o que precisa ser decidido antes de seguir, com
+  opções e recomendação): [`docs/fase-6.md`](docs/fase-6.md#decisões-pendentes).
