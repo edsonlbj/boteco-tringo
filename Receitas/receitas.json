@@ -1,0 +1,4217 @@
+[
+  {
+    "id": "batatas-assadas-crocantes-na-airfryer",
+    "titulo": "Batatas assadas crocantes na airfryer (roasties)",
+    "categoria": "Comida",
+    "noCatalogo": true,
+    "tags": [
+      "airfryer",
+      "vegetariana"
+    ],
+    "tempo": null,
+    "porcoes": null,
+    "incompleta": true,
+    "aviso": "INCOMPLETA: quantidades, temperatura e tempo não aparecem na legenda nem na fala.",
+    "ingredientes": [
+      {
+        "texto": "Batatas (quantidade não informada)",
+        "itens": [
+          {
+            "nome": "batata"
+          }
+        ]
+      },
+      {
+        "texto": "Manteiga (quantidade não informada)",
+        "itens": [
+          {
+            "nome": "manteiga"
+          }
+        ]
+      },
+      {
+        "texto": "Temperos (não detalhados)",
+        "itens": [
+          {
+            "nome": "temperos",
+            "opcional": true
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Cozinhe as batatas, amasse levemente com manteiga e tempere.",
+      "Asse na airfryer até crocante por fora e macia por dentro."
+    ],
+    "notas": "De @jamieoliver, divulgação do livro Easy Air Fryer. INCOMPLETA: quantidades, temperatura e tempo não aparecem na legenda nem na fala."
+  },
+  {
+    "id": "bifes-de-couve-flor-tipo-pizza",
+    "titulo": "Bifes de couve-flor tipo pizza (molho, muçarela e pepperoni)",
+    "categoria": "Comida",
+    "noCatalogo": true,
+    "tags": [
+      "forno",
+      "queijo",
+      "low carb"
+    ],
+    "tempo": null,
+    "porcoes": null,
+    "incompleta": true,
+    "aviso": "INCOMPLETA nas quantidades/temperatura/tempo: receita completa só por link na bio.",
+    "ingredientes": [
+      {
+        "texto": "1 couve-flor em fatias grossas (bifes)",
+        "itens": [
+          {
+            "nome": "couve-flor",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "Azeite e temperos (quantidades não informadas)",
+        "itens": [
+          {
+            "nome": "azeite"
+          },
+          {
+            "nome": "temperos",
+            "opcional": true
+          }
+        ]
+      },
+      {
+        "texto": "Molho de tomate",
+        "itens": [
+          {
+            "nome": "molho de tomate"
+          }
+        ]
+      },
+      {
+        "texto": "Muçarela",
+        "itens": [
+          {
+            "nome": "muçarela"
+          }
+        ]
+      },
+      {
+        "texto": "Pepperoni",
+        "itens": [
+          {
+            "nome": "pepperoni"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Corte a couve-flor em bifes grossos e tempere com azeite e especiarias.",
+      "Asse até dourar.",
+      "Cubra com molho de tomate, muçarela e pepperoni e volte ao forno até gratinar."
+    ],
+    "notas": "De @essen_paradies, traduzida. INCOMPLETA nas quantidades/temperatura/tempo: receita completa só por link na bio."
+  },
+  {
+    "id": "espetinho-de-frango-e-abobrinha-empanado-no-farelo-de-aveia",
+    "titulo": "Espetinho de frango e abobrinha empanado no farelo de aveia (airfryer)",
+    "categoria": "Comida",
+    "noCatalogo": true,
+    "tags": [
+      "airfryer",
+      "frango",
+      "aveia",
+      "queijo",
+      "rica em proteína"
+    ],
+    "tempo": "Airfryer cerca de 30 min a 190 °C",
+    "porcoes": null,
+    "incompleta": true,
+    "aviso": "INCOMPLETA no final: a legenda continua num comentário não fixado, não lido.",
+    "ingredientes": [
+      {
+        "texto": "400 g de peito de frango em cubos de cerca de 1 cm",
+        "itens": [
+          {
+            "nome": "peito de frango",
+            "quantidade": 400,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "2 abobrinhas italianas em fatias de 0,5 cm",
+        "itens": [
+          {
+            "nome": "abobrinha",
+            "quantidade": 2
+          }
+        ]
+      },
+      {
+        "texto": "2 dentes de alho amassados ou picados",
+        "itens": [
+          {
+            "nome": "alho",
+            "quantidade": 2,
+            "unidade": "dente"
+          }
+        ]
+      },
+      {
+        "texto": "Cerca de 30 g de parmesão ralado fino",
+        "itens": [
+          {
+            "nome": "parmesão",
+            "quantidade": 30,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "1 xícara de farelo de aveia",
+        "itens": [
+          {
+            "nome": "farelo de aveia",
+            "quantidade": 1,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1 fio de azeite e sal",
+        "itens": [
+          {
+            "nome": "azeite",
+            "quantidade": 1,
+            "unidade": "fio"
+          },
+          {
+            "nome": "sal"
+          }
+        ]
+      },
+      {
+        "texto": "Páprica e curry a gosto (opcionais)",
+        "itens": [
+          {
+            "nome": "páprica",
+            "unidade": "a gosto",
+            "opcional": true
+          },
+          {
+            "nome": "curry",
+            "unidade": "a gosto",
+            "opcional": true
+          }
+        ]
+      },
+      {
+        "texto": "Espetos de madeira",
+        "itens": []
+      }
+    ],
+    "preparo": [
+      "Junte abobrinha fatiada, frango em cubos e alho numa tigela; tempere com sal, páprica e curry.",
+      "Adicione o parmesão ralado fino e um fio de azeite, só para os temperos grudarem; misture.",
+      "Adicione o farelo de aveia e mexa bem (se só tiver aveia inteira, processe rápido até textura de farelo).",
+      "Meça o palito no tamanho da grelha da airfryer e corte; monte intercalando frango e abobrinha.",
+      "Airfryer pré-aquecida a 190 °C por cerca de 30 minutos, sem virar; a partir de 20 minutos, monitore, pois a potência varia."
+    ],
+    "notas": "De @balcaodamari. INCOMPLETA no final: a legenda continua num comentário não fixado, não lido."
+  },
+  {
+    "id": "frango-crocante-com-molho-coreano-na-airfryer",
+    "titulo": "Frango crocante com molho coreano na airfryer",
+    "categoria": "Comida",
+    "noCatalogo": true,
+    "tags": [
+      "airfryer",
+      "frango",
+      "rica em proteína"
+    ],
+    "tempo": "15–18 min na airfryer",
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "500 g de filé de peito de frango cru, cortado em cubos médios",
+        "itens": [
+          {
+            "nome": "peito de frango",
+            "quantidade": 500,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de sopa de shoyu light",
+        "itens": [
+          {
+            "nome": "shoyu",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "Pimenta-do-reino a gosto",
+        "itens": [
+          {
+            "nome": "pimenta-do-reino",
+            "unidade": "a gosto"
+          }
+        ]
+      },
+      {
+        "texto": "1 fio de azeite",
+        "itens": [
+          {
+            "nome": "azeite",
+            "quantidade": 1,
+            "unidade": "fio"
+          }
+        ]
+      },
+      {
+        "texto": "40 g de amido de milho (maisena)",
+        "itens": [
+          {
+            "nome": "amido de milho",
+            "quantidade": 40,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de sopa de páprica",
+        "itens": [
+          {
+            "nome": "páprica",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "60 ml de shoyu light",
+        "itens": [
+          {
+            "nome": "shoyu",
+            "quantidade": 60,
+            "unidade": "ml"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "60 ml de água",
+        "itens": [
+          {
+            "nome": "água",
+            "quantidade": 60,
+            "unidade": "ml"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "3 colheres de sopa de ketchup",
+        "itens": [
+          {
+            "nome": "ketchup",
+            "quantidade": 3,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "2 colheres de sopa de vinagre",
+        "itens": [
+          {
+            "nome": "vinagre",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "1 colher de sopa de mel",
+        "itens": [
+          {
+            "nome": "mel",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "1 colher de sopa de pasta de pimenta coreana (gochujang) ou pimenta de sua preferência",
+        "itens": [
+          {
+            "nome": "gochujang",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Para finalizar",
+        "texto": "gergelim e cebolinha picada",
+        "itens": [
+          {
+            "nome": "gergelim"
+          },
+          {
+            "nome": "cebolinha"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Tempere o frango com shoyu light e pimenta-do-reino.",
+      "Adicione o azeite, o amido de milho e a páprica. Coloque tudo em um pote com tampa e agite bem até empanar todos os pedaços.",
+      "Distribua o frango na airfryer, deixando espaço entre os cubos para garantir a crocância. Asse a 200 °C por 15 a 18 minutos por leva, até dourar e cozinhar completamente. Reserve.",
+      "Em uma panela, misture todos os ingredientes do molho e leve ao fogo até começar a ferver.",
+      "Adicione o frango crocante e misture até o molho encorpar e envolver todos os pedaços.",
+      "Finalize com gergelim e cebolinha picada."
+    ],
+    "notas": "Receita do Luan Castro, transcrita de dois prints."
+  },
+  {
+    "id": "marmita-de-frango-glaceado-oriental-com-arroz-e-brocolis",
+    "titulo": "Marmita de frango glaceado oriental com arroz e brócolis",
+    "categoria": "Comida",
+    "noCatalogo": true,
+    "tags": [
+      "marmita",
+      "frango",
+      "rica em proteína"
+    ],
+    "tempo": "45 min",
+    "porcoes": "6 porções",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "1 kg de peito de frango em cubos",
+        "itens": [
+          {
+            "nome": "peito de frango",
+            "quantidade": 1,
+            "unidade": "kg"
+          }
+        ]
+      },
+      {
+        "texto": "50 g de farinha de trigo",
+        "itens": [
+          {
+            "nome": "farinha de trigo",
+            "quantidade": 50,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "20 g de alho em pó",
+        "itens": [
+          {
+            "nome": "alho em pó",
+            "quantidade": 20,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "20 g de páprica",
+        "itens": [
+          {
+            "nome": "páprica",
+            "quantidade": 20,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "Sal",
+        "itens": [
+          {
+            "nome": "sal"
+          }
+        ]
+      },
+      {
+        "texto": "50 g de alho",
+        "itens": [
+          {
+            "nome": "alho",
+            "quantidade": 50,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "50 g de shoyu",
+        "itens": [
+          {
+            "nome": "shoyu",
+            "quantidade": 50,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "20 g de mel",
+        "itens": [
+          {
+            "nome": "mel",
+            "quantidade": 20,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "Suco de 1 limão",
+        "itens": [
+          {
+            "nome": "limão",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "30 g de gochujang",
+        "itens": [
+          {
+            "nome": "gochujang",
+            "quantidade": 30,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "1 brócolis",
+        "itens": [
+          {
+            "nome": "brócolis",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "900 g de arroz cozido",
+        "itens": [
+          {
+            "nome": "arroz",
+            "quantidade": 900,
+            "unidade": "g cozido"
+          }
+        ]
+      },
+      {
+        "texto": "Cebolinha e gergelim",
+        "itens": [
+          {
+            "nome": "cebolinha"
+          },
+          {
+            "nome": "gergelim"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Envolva o frango na farinha temperada e grelhe bem.",
+      "Molho de alho, shoyu, mel, limão e gochujang sobre o frango, fogo médio-baixo 5 min até glacear.",
+      "Brócolis no vapor 3 min.",
+      "Monte marmitas com arroz e finalize."
+    ],
+    "notas": "De @ruimorschel. Custo estimado R$ 7,90/porção."
+  },
+  {
+    "id": "massa-fresca-caseira-com-molho-de-tomate-cereja-alho-e-leite-de-coco",
+    "titulo": "Massa fresca caseira com molho de tomate cereja, alho e leite de coco",
+    "categoria": "Comida",
+    "noCatalogo": true,
+    "tags": [
+      "ovo",
+      "vegetariana"
+    ],
+    "tempo": null,
+    "porcoes": "2 pessoas",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "grupo": "Massa",
+        "texto": "160 g de farinha de trigo",
+        "itens": [
+          {
+            "nome": "farinha de trigo",
+            "quantidade": 160,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "grupo": "Massa",
+        "texto": "40 g de sêmola de trigo",
+        "itens": [
+          {
+            "nome": "sêmola de trigo",
+            "quantidade": 40,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "grupo": "Massa",
+        "texto": "2 ovos",
+        "itens": [
+          {
+            "nome": "ovo",
+            "quantidade": 2
+          }
+        ]
+      },
+      {
+        "grupo": "Massa",
+        "texto": "água aos poucos, 1 colher por vez, se estiver seca",
+        "itens": [
+          {
+            "nome": "água"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "2 cebolas",
+        "itens": [
+          {
+            "nome": "cebola",
+            "quantidade": 2
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "100 g de tomate cereja",
+        "itens": [
+          {
+            "nome": "tomate cereja",
+            "quantidade": 100,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "1 cabeça de alho",
+        "itens": [
+          {
+            "nome": "alho",
+            "quantidade": 1,
+            "unidade": "cabeça"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "150 ml de leite de coco",
+        "itens": [
+          {
+            "nome": "leite de coco",
+            "quantidade": 150,
+            "unidade": "ml"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "3 colheres de sopa de molho de soja",
+        "itens": [
+          {
+            "nome": "shoyu",
+            "quantidade": 3,
+            "unidade": "colher de sopa"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Misture farinha, sêmola e ovos até formar a massa; se seca, adicione água 1 colher por vez até dar ponto.",
+      "Sove, abra e corte/formate a massa (no vídeo, formato recheado tipo ravioli; dá para fazer lasanha, pappardelle, massa recheada).",
+      "Cozinhe a massa em água fervente.",
+      "Molho: refogue cebola, alho e tomate cereja, adicione leite de coco e molho de soja e misture à massa."
+    ],
+    "notas": "De @receitas_de_peso. Massa fresca absorve mais molho que a industrializada. Preparo do molho resumido do vídeo, sem tempos informados."
+  },
+  {
+    "id": "sunomono",
+    "titulo": "Sunomono (salada de pepino japonesa da Ba)",
+    "categoria": "Comida",
+    "noCatalogo": true,
+    "tags": [
+      "sem cozinhar",
+      "vegana",
+      "vegetariana",
+      "rápida",
+      "low carb"
+    ],
+    "tempo": "15 min de descanso",
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "1 pepino japonês",
+        "itens": [
+          {
+            "nome": "pepino",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "1/4 de colher de chá de sal",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 0.25,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de sopa de vinagre de arroz",
+        "itens": [
+          {
+            "nome": "vinagre de arroz",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de sopa de açúcar",
+        "itens": [
+          {
+            "nome": "açúcar",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "1/2 colher de chá de shoyu",
+        "itens": [
+          {
+            "nome": "shoyu",
+            "quantidade": 0.5,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de chá de óleo de gergelim",
+        "itens": [
+          {
+            "nome": "óleo de gergelim",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "Glutamato (opcional)",
+        "itens": [
+          {
+            "nome": "glutamato",
+            "opcional": true
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Rodelas finas com sal, 15 min para soltar água.",
+      "Descarte a água e tempere com o restante."
+    ],
+    "notas": "De @leokazuya com a Ba."
+  },
+  {
+    "id": "bolo-de-chocolate-quente-com-calda-e-ganache",
+    "titulo": "Bolo de chocolate quente com calda e ganache",
+    "categoria": "Doce",
+    "noCatalogo": true,
+    "tags": [
+      "forno",
+      "chocolate",
+      "ovo",
+      "sobremesa"
+    ],
+    "tempo": "Forno 35–40 min a 180 °C",
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "grupo": "Bolo",
+        "texto": "3 ovos",
+        "itens": [
+          {
+            "nome": "ovo",
+            "quantidade": 3
+          }
+        ]
+      },
+      {
+        "grupo": "Bolo",
+        "texto": "2 xícaras de açúcar",
+        "itens": [
+          {
+            "nome": "açúcar",
+            "quantidade": 2,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "grupo": "Bolo",
+        "texto": "2 xícaras de farinha de trigo",
+        "itens": [
+          {
+            "nome": "farinha de trigo",
+            "quantidade": 2,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "grupo": "Bolo",
+        "texto": "1 xícara de água quente",
+        "itens": [
+          {
+            "nome": "água",
+            "quantidade": 1,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "grupo": "Bolo",
+        "texto": "1 xícara de chocolate em pó",
+        "itens": [
+          {
+            "nome": "chocolate em pó",
+            "quantidade": 1,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "grupo": "Bolo",
+        "texto": "2/3 de xícara de óleo",
+        "itens": [
+          {
+            "nome": "óleo",
+            "quantidade": 0.6667,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "grupo": "Bolo",
+        "texto": "1 colher de sopa de fermento em pó",
+        "itens": [
+          {
+            "nome": "fermento em pó",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Calda",
+        "texto": "200 ml de leite",
+        "itens": [
+          {
+            "nome": "leite",
+            "quantidade": 200,
+            "unidade": "ml"
+          }
+        ]
+      },
+      {
+        "grupo": "Calda",
+        "texto": "2 colheres de sopa generosas de manteiga",
+        "itens": [
+          {
+            "nome": "manteiga",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Calda",
+        "texto": "100 g de chocolate em pó",
+        "itens": [
+          {
+            "nome": "chocolate em pó",
+            "quantidade": 100,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "grupo": "Calda",
+        "texto": "100 g de açúcar",
+        "itens": [
+          {
+            "nome": "açúcar",
+            "quantidade": 100,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "grupo": "Ganache",
+        "texto": "200 g de chocolate ao leite",
+        "itens": [
+          {
+            "nome": "chocolate ao leite",
+            "quantidade": 200,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "grupo": "Ganache",
+        "texto": "100 g de creme de leite",
+        "itens": [
+          {
+            "nome": "creme de leite",
+            "quantidade": 100,
+            "unidade": "g"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Misture ovos e açúcar até creme claro; adicione óleo, chocolate em pó e água quente.",
+      "Incorpore a farinha aos poucos até massa lisa; finalize com fermento, misturando delicadamente.",
+      "Forma untada e enfarinhada, forno pré-aquecido a 180 °C por 35–40 minutos.",
+      "Calda: misture tudo numa panela, fogo médio mexendo até engrossar levemente; regue o bolo ainda quente.",
+      "Ganache: derreta o chocolate, misture o creme de leite até liso e cubra o bolo sobre a calda.",
+      "Sirva quentinho."
+    ],
+    "notas": "De @tpmjuferraz. Bolo úmido e intenso, para servir quente."
+  },
+  {
+    "id": "brownie-individual-na-airfryer",
+    "titulo": "Brownie individual na airfryer",
+    "categoria": "Doce",
+    "noCatalogo": true,
+    "tags": [
+      "airfryer",
+      "chocolate",
+      "ovo",
+      "sobremesa",
+      "rápida"
+    ],
+    "tempo": "20 min de airfryer",
+    "porcoes": "1 pessoa",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "1 ovo",
+        "itens": [
+          {
+            "nome": "ovo",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "4 colheres de sopa rasas de açúcar",
+        "itens": [
+          {
+            "nome": "açúcar",
+            "quantidade": 4,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de sopa rasas de manteiga",
+        "itens": [
+          {
+            "nome": "manteiga",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "6 colheres de Nescau ou 4 de cacau",
+        "itens": [
+          {
+            "nome": "achocolatado em pó",
+            "quantidade": 6,
+            "unidade": "colher"
+          }
+        ]
+      },
+      {
+        "texto": "5 colheres de farinha de trigo",
+        "itens": [
+          {
+            "nome": "farinha de trigo",
+            "quantidade": 5,
+            "unidade": "colher"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Misture tudo num recipiente.",
+      "Airfryer 20 min a 180 °C, primeiros 5 a 200 °C."
+    ],
+    "notas": "De @sobrevictoria. Marmita de vidro = mais casquinha, menos molhado."
+  },
+  {
+    "id": "cookies-de-natal-recheados-com-nutella",
+    "titulo": "Cookies de Natal recheados com Nutella",
+    "categoria": "Doce",
+    "noCatalogo": true,
+    "tags": [
+      "forno",
+      "chocolate",
+      "Natal",
+      "sobremesa"
+    ],
+    "tempo": "10–12 min de forno",
+    "porcoes": "6 cookies grandes",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "1/2 xícara de manteiga (113 g)",
+        "itens": [
+          {
+            "nome": "manteiga",
+            "quantidade": 0.5,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1/4 de xícara de açúcar (50 g)",
+        "itens": [
+          {
+            "nome": "açúcar",
+            "quantidade": 0.25,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1 ovo grande (50 g)",
+        "itens": [
+          {
+            "nome": "ovo",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de chá de pasta de baunilha (5 g)",
+        "itens": [
+          {
+            "nome": "essência de baunilha",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "1 e 3/4 de xícara de farinha de trigo (220 g)",
+        "itens": [
+          {
+            "nome": "farinha de trigo",
+            "quantidade": 1.75,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1/2 colher de chá de bicarbonato de sódio (2 g)",
+        "itens": [
+          {
+            "nome": "bicarbonato de sódio",
+            "quantidade": 0.5,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "1/4 de colher de chá de sal (1,5 g)",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 0.25,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "Gotas de chocolate (medir com o coração)",
+        "itens": [
+          {
+            "nome": "gotas de chocolate"
+          }
+        ]
+      },
+      {
+        "texto": "M&M's de Natal, vermelho e verde (medir com o coração)",
+        "itens": [
+          {
+            "nome": "M&M's"
+          }
+        ]
+      },
+      {
+        "texto": "Nutella (6 colheradas para rechear)",
+        "itens": [
+          {
+            "nome": "Nutella",
+            "quantidade": 6,
+            "unidade": "colher"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Coloque 6 colheradas de Nutella sobre um prato ou forma forrada com papel-manteiga e congele até firmar completamente.",
+      "Preaqueça o forno a 175 °C (350 °F).",
+      "Bata a manteiga amolecida com o açúcar até ficar claro e fofo.",
+      "Adicione o ovo e a pasta de baunilha e misture até incorporar.",
+      "Adicione a farinha, o bicarbonato e o sal, misturando até formar a massa.",
+      "Incorpore as gotas de chocolate e os M&M's de Natal.",
+      "Pegue porções da massa, achate um pouco e coloque uma colherada de Nutella congelada no centro.",
+      "Envolva a Nutella com a massa, selando bem. Enrole em bolas e coloque numa forma forrada com papel-manteiga.",
+      "Pressione M&M's e gotas de chocolate extras por cima.",
+      "Asse por 10–12 minutos, ou até as bordas dourarem levemente e o centro parecer um pouco cru.",
+      "Deixe esfriar na forma por 5–10 minutos antes de passar para uma grade."
+    ],
+    "notas": "Traduzida do inglês. Dica da receita: mantenha as colheradas de Nutella congeladas até a hora de rechear, para segurarem o formato na montagem."
+  },
+  {
+    "id": "pudim-de-chia-com-chocolate",
+    "titulo": "Pudim de chia com chocolate",
+    "categoria": "Doce",
+    "noCatalogo": true,
+    "tags": [
+      "sem glúten",
+      "sem lactose",
+      "sem cozinhar",
+      "chocolate",
+      "sobremesa"
+    ],
+    "tempo": "Geladeira: várias horas ou de um dia para o outro",
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "2 xícaras de água gelada (ou leite sem lactose/vegetal)",
+        "itens": [
+          {
+            "nome": "água",
+            "quantidade": 2,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "2/3 de xícara de sementes de chia",
+        "itens": [
+          {
+            "nome": "chia",
+            "quantidade": 0.6667,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1/2 xícara de cacau em pó",
+        "itens": [
+          {
+            "nome": "cacau em pó",
+            "quantidade": 0.5,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1/3 de xícara de xarope de maple puro (ou mel cru)",
+        "itens": [
+          {
+            "nome": "xarope de maple",
+            "quantidade": 0.3333,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de chá de extrato de baunilha puro",
+        "itens": [
+          {
+            "nome": "essência de baunilha",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "1/2 colher de chá de sal rosa do Himalaia",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 0.5,
+            "unidade": "colher de chá"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Coloque todos os ingredientes num liquidificador potente e bata até ficar liso e cremoso, raspando as laterais conforme necessário.",
+      "Leve o pudim de chia batido à geladeira por várias horas, ou de um dia para o outro.",
+      "Depois de gelado, sirva. As sobras duram cerca de 5 dias na geladeira."
+    ],
+    "notas": "Sem glúten, sem lactose e sem açúcar refinado. Receita da Ruth Anne Bigley, traduzida do inglês."
+  },
+  {
+    "id": "xarope-tipo-maple-caseiro",
+    "titulo": "Xarope tipo maple caseiro",
+    "categoria": "Doce",
+    "noCatalogo": true,
+    "tags": [
+      "café da manhã"
+    ],
+    "tempo": null,
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "1 xícara de açúcar cristal",
+        "itens": [
+          {
+            "nome": "açúcar",
+            "quantidade": 1,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1 xícara de açúcar mascavo, bem apertado na xícara",
+        "itens": [
+          {
+            "nome": "açúcar mascavo",
+            "quantidade": 1,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1 xícara de água",
+        "itens": [
+          {
+            "nome": "água",
+            "quantidade": 1,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de chá de extrato de maple",
+        "itens": [
+          {
+            "nome": "extrato de maple",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de sopa de manteiga (opcional)",
+        "itens": [
+          {
+            "nome": "manteiga",
+            "quantidade": 1,
+            "unidade": "colher de sopa",
+            "opcional": true
+          }
+        ]
+      },
+      {
+        "texto": "1 pitada de sal (opcional)",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 1,
+            "unidade": "pitada",
+            "opcional": true
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Misture 1 xícara de açúcar cristal, 1 xícara de açúcar mascavo e 1 xícara de água numa panela média.",
+      "Leve para ferver em fogo médio-alto, mexendo de vez em quando. Deixe ferver por cerca de 90 segundos, mexendo.",
+      "Retire do fogo e deixe esfriar por 2 ou 3 minutos, mexendo. Adicione 1 colher de chá de extrato de maple, 1 colher de sopa de manteiga e uma pitadinha de sal.",
+      "Deixe esfriar completamente; o xarope engrossa ao esfriar. Aqueça de novo para servir, se quiser. Sirva sobre panquecas e waffles!",
+      "Guarde o xarope num pote fechado na geladeira. Reaqueça no micro-ondas ou no fogão para servir."
+    ],
+    "notas": "Traduzida do inglês (thefoodcharlatan.com). A última linha do print estava cortada — o passo de guardar/requecer foi transcrito do que aparecia."
+  },
+  {
+    "id": "cha-de-frutas-de-inverno",
+    "titulo": "Chá de frutas de inverno (tangerina, maçã e chá preto)",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "bebida",
+      "vegetariana"
+    ],
+    "tempo": "Fervura 10 min + infusão",
+    "porcoes": null,
+    "incompleta": true,
+    "aviso": "INCOMPLETA nas quantidades de açúcar mascavo e chá preto.",
+    "ingredientes": [
+      {
+        "texto": "2 tangerinas descascadas",
+        "itens": [
+          {
+            "nome": "tangerina",
+            "quantidade": 2
+          }
+        ]
+      },
+      {
+        "texto": "1 maçã fatiada",
+        "itens": [
+          {
+            "nome": "maçã",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "Açúcar mascavo (quantidade não informada)",
+        "itens": [
+          {
+            "nome": "açúcar mascavo"
+          }
+        ]
+      },
+      {
+        "texto": "500 ml de água",
+        "itens": [
+          {
+            "nome": "água",
+            "quantidade": 500,
+            "unidade": "ml"
+          }
+        ]
+      },
+      {
+        "texto": "Chá preto (quantidade não informada)",
+        "itens": [
+          {
+            "nome": "chá preto"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Coloque tangerinas, maçã, açúcar mascavo e 500 ml de água numa chaleira/panela.",
+      "Ferva por 10 minutos.",
+      "Adicione o chá preto, mexa e deixe em infusão alguns minutos.",
+      "Sirva quente."
+    ],
+    "notas": "De @vivamaisdocha. INCOMPLETA nas quantidades de açúcar mascavo e chá preto."
+  },
+  {
+    "id": "costelinha-de-milho",
+    "titulo": "Costelinha de milho (vegana)",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "airfryer",
+      "vegana",
+      "vegetariana",
+      "rápida",
+      "festa"
+    ],
+    "tempo": "2 min + 10 min de airfryer",
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "2 espigas de milho",
+        "itens": [
+          {
+            "nome": "milho",
+            "quantidade": 2,
+            "unidade": "espiga"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de sopa de azeite ou manteiga vegetal",
+        "itens": [
+          {
+            "nome": "azeite",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de chá de páprica",
+        "itens": [
+          {
+            "nome": "páprica",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de chá de alho em pó",
+        "itens": [
+          {
+            "nome": "alho em pó",
+            "quantidade": 2,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de chá de fumaça líquida (opcional)",
+        "itens": [
+          {
+            "nome": "fumaça líquida",
+            "quantidade": 1,
+            "unidade": "colher de chá",
+            "opcional": true
+          }
+        ]
+      },
+      {
+        "texto": "1 pitada de sal",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 1,
+            "unidade": "pitada"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Cozinhe as espigas 2 minutos, escorra e passe água fria.",
+      "Misture azeite e temperos.",
+      "Corte cada espiga em 4 no comprimento, pincele a mistura.",
+      "Airfryer cerca de 10 minutos até tostar."
+    ],
+    "notas": "De @vinicordeiro. Pré-cozinhar evita milho cru; boa para churrasco."
+  },
+  {
+    "id": "couve-flor-empanada-na-airfryer",
+    "titulo": "Couve-flor empanada na airfryer",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "airfryer",
+      "vegetariana",
+      "rápida",
+      "lanche da tarde"
+    ],
+    "tempo": "Airfryer 15–18 min a 200 °C",
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "1 couve-flor",
+        "itens": [
+          {
+            "nome": "couve-flor",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "2/3 de xícara de farinha de trigo",
+        "itens": [
+          {
+            "nome": "farinha de trigo",
+            "quantidade": 0.6667,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "2/3 de xícara de amido de milho",
+        "itens": [
+          {
+            "nome": "amido de milho",
+            "quantidade": 0.6667,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1/4 de xícara de azeite ou outro óleo",
+        "itens": [
+          {
+            "nome": "azeite",
+            "quantidade": 0.25,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de sopa de sal",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de chá de pimenta-do-reino",
+        "itens": [
+          {
+            "nome": "pimenta-do-reino",
+            "quantidade": 2,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de chá de páprica",
+        "itens": [
+          {
+            "nome": "páprica",
+            "quantidade": 2,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de chá de alho em pó",
+        "itens": [
+          {
+            "nome": "alho em pó",
+            "quantidade": 2,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "Água até dar o ponto",
+        "itens": [
+          {
+            "nome": "água"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Corte em floretes pequenos.",
+      "Misture farinha, amido, temperos, sal e azeite; água aos poucos até massa pesada que não escorra.",
+      "Envolva os floretes na massa.",
+      "Airfryer a 200 °C por 15–18 minutos."
+    ],
+    "notas": "De @vinicordeiro. Sal na massa para não ficar sem gosto; ótimo petisco, sirva com molho."
+  },
+  {
+    "id": "cuscuz-de-frigideira-recheado-com-queijo",
+    "titulo": "Cuscuz de frigideira recheado com queijo",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "queijo",
+      "café da manhã",
+      "rápida"
+    ],
+    "tempo": null,
+    "porcoes": null,
+    "incompleta": true,
+    "aviso": "INCOMPLETA: legenda só diz que é cuscuz de frigideira recheado com queijo, o melhor que ele já fez; vídeo sem transcrição/texto retornado.",
+    "ingredientes": [
+      {
+        "texto": "Cuscuz e queijo (quantidades não informadas)",
+        "itens": [
+          {
+            "nome": "cuscuz"
+          },
+          {
+            "nome": "queijo"
+          }
+        ]
+      }
+    ],
+    "preparo": [],
+    "notas": "De @eduverlang. INCOMPLETA: legenda só diz que é cuscuz de frigideira recheado com queijo, o melhor que ele já fez; vídeo sem transcrição/texto retornado."
+  },
+  {
+    "id": "enroladinhos-de-presunto-e-queijo",
+    "titulo": "Enroladinhos de presunto e queijo (massa econômica, rende 52)",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "forno",
+      "queijo",
+      "festa",
+      "lanche da tarde"
+    ],
+    "tempo": "Descanso 40 min + forno 20–25 min a 200 °C",
+    "porcoes": "52 enroladinhos",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "grupo": "Massa",
+        "texto": "300 ml de água morna",
+        "itens": [
+          {
+            "nome": "água",
+            "quantidade": 300,
+            "unidade": "ml"
+          }
+        ]
+      },
+      {
+        "grupo": "Massa",
+        "texto": "100 ml de óleo",
+        "itens": [
+          {
+            "nome": "óleo",
+            "quantidade": 100,
+            "unidade": "ml"
+          }
+        ]
+      },
+      {
+        "grupo": "Massa",
+        "texto": "550 g de farinha de trigo",
+        "itens": [
+          {
+            "nome": "farinha de trigo",
+            "quantidade": 550,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "grupo": "Massa",
+        "texto": "2 colheres de sopa de açúcar",
+        "itens": [
+          {
+            "nome": "açúcar",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Massa",
+        "texto": "1 colher de chá de sal",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "grupo": "Massa",
+        "texto": "10 g de fermento biológico instantâneo",
+        "itens": [
+          {
+            "nome": "fermento biológico",
+            "quantidade": 10,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "grupo": "Recheio",
+        "texto": "350 g de muçarela ralada",
+        "itens": [
+          {
+            "nome": "muçarela",
+            "quantidade": 350,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "grupo": "Recheio",
+        "texto": "350 g de presunto ralado",
+        "itens": [
+          {
+            "nome": "presunto",
+            "quantidade": 350,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "grupo": "Recheio",
+        "texto": "cerca de 100 g de requeijão cremoso",
+        "itens": [
+          {
+            "nome": "requeijão",
+            "quantidade": 100,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "Gema para pincelar e orégano",
+        "itens": [
+          {
+            "nome": "ovo",
+            "unidade": "gema"
+          },
+          {
+            "nome": "orégano"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Misture água morna, óleo, açúcar e fermento; adicione metade da farinha, o sal e o restante da farinha.",
+      "Sove uns 5 minutos até massa macia e deixe descansar cerca de 40 minutos, até crescer.",
+      "Abra a massa bem grande em espessura média, espalhe o recheio, enrole apertando bem para fechar.",
+      "Corte os enroladinhos e coloque juntinhos em forma levemente untada; pincele gema e salpique orégano.",
+      "Asse direto, sem esperar crescer de novo, em forno pré-aquecido a 200 °C por 20–25 minutos."
+    ],
+    "notas": "De @endrikbr. Massa sem leite e sem ovo, custo estimado da massa R$ 5,26; recheio pode variar."
+  },
+  {
+    "id": "gin-jam",
+    "titulo": "Gin & Jam (gin com geleia de morango)",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "sem cozinhar",
+      "rápida",
+      "festa",
+      "bebida"
+    ],
+    "tempo": "5 min",
+    "porcoes": "2 drinques",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "1 colher de sopa de geleia de morango",
+        "itens": [
+          {
+            "nome": "geleia de morango",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "45 ml de suco de limão",
+        "itens": [
+          {
+            "nome": "limão",
+            "quantidade": 45,
+            "unidade": "ml de suco"
+          }
+        ]
+      },
+      {
+        "texto": "Raspas de limão",
+        "itens": [
+          {
+            "nome": "limão",
+            "unidade": "raspas"
+          }
+        ]
+      },
+      {
+        "texto": "120 ml de gin",
+        "itens": [
+          {
+            "nome": "gin",
+            "quantidade": 120,
+            "unidade": "ml"
+          }
+        ]
+      },
+      {
+        "texto": "Gelo",
+        "itens": [
+          {
+            "nome": "gelo",
+            "opcional": true
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Coqueteleira com gelo, agite e sirva."
+    ],
+    "notas": "De @brittsbevs, traduzida."
+  },
+  {
+    "id": "gin-tonica-com-cereja-e-pimenta-do-reino",
+    "titulo": "Gin tônica com cereja e pimenta-do-reino",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "sem cozinhar",
+      "rápida",
+      "festa",
+      "bebida"
+    ],
+    "tempo": "5 min",
+    "porcoes": "1 copo",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "Gelo",
+        "itens": [
+          {
+            "nome": "gelo",
+            "opcional": true
+          }
+        ]
+      },
+      {
+        "texto": "2 cerejas ao meio",
+        "itens": [
+          {
+            "nome": "cereja",
+            "quantidade": 2
+          }
+        ]
+      },
+      {
+        "texto": "Grãos de pimenta-do-reino",
+        "itens": [
+          {
+            "nome": "pimenta-do-reino",
+            "unidade": "grãos"
+          }
+        ]
+      },
+      {
+        "texto": "50 ml de gin",
+        "itens": [
+          {
+            "nome": "gin",
+            "quantidade": 50,
+            "unidade": "ml"
+          }
+        ]
+      },
+      {
+        "texto": "Tônica gelada",
+        "itens": [
+          {
+            "nome": "água tônica"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Copo com gelo, cerejas e pimenta.",
+      "Gin, complete com tônica, mexa e sirva."
+    ],
+    "notas": "De @jamieoliver, traduzida."
+  },
+  {
+    "id": "gin-tonica-com-pera-e-tomilho",
+    "titulo": "Gin tônica com pera e tomilho",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "sem cozinhar",
+      "rápida",
+      "festa",
+      "bebida"
+    ],
+    "tempo": "5 min",
+    "porcoes": "1 copo",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "Gelo",
+        "itens": [
+          {
+            "nome": "gelo",
+            "opcional": true
+          }
+        ]
+      },
+      {
+        "texto": "2 fatias de pera",
+        "itens": [
+          {
+            "nome": "pera",
+            "quantidade": 2,
+            "unidade": "fatia"
+          }
+        ]
+      },
+      {
+        "texto": "2 ramos de tomilho",
+        "itens": [
+          {
+            "nome": "tomilho",
+            "quantidade": 2,
+            "unidade": "ramo"
+          }
+        ]
+      },
+      {
+        "texto": "50 ml de gin",
+        "itens": [
+          {
+            "nome": "gin",
+            "quantidade": 50,
+            "unidade": "ml"
+          }
+        ]
+      },
+      {
+        "texto": "Tônica gelada",
+        "itens": [
+          {
+            "nome": "água tônica"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Copo com gelo, pera e tomilho.",
+      "Gin, complete com tônica, mexa e sirva."
+    ],
+    "notas": "De @jamieoliver, traduzida."
+  },
+  {
+    "id": "ideias-com-folha-de-arroz",
+    "titulo": "Ideias com folha de arroz (rolinhos, bagel, samosa e mais)",
+    "categoria": "Lanches",
+    "noCatalogo": false,
+    "tags": [
+      "festa"
+    ],
+    "tempo": null,
+    "porcoes": null,
+    "incompleta": true,
+    "aviso": "INCOMPLETA: compilado; receitas completas só por link no post.",
+    "ingredientes": [
+      {
+        "texto": "Folhas de arroz como base"
+      }
+    ],
+    "preparo": [
+      "Versões do vídeo: peixe frito enrolado, mini quiches, dumplings de camarão, bagel com salmão defumado, folhado de mirtilo, conchinhas de atum picante, pretzel, samosas, galette de tomate e queijo."
+    ],
+    "notas": "De @recipesbyvictoria, traduzida. INCOMPLETA: compilado; receitas completas só por link no post."
+  },
+  {
+    "id": "limonada-de-morango-com-balsamico",
+    "titulo": "Limonada de morango com balsâmico",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "liquidificador",
+      "vegetariana",
+      "bebida"
+    ],
+    "tempo": "10 min de fervura + gelar",
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "500 g de morangos ao meio",
+        "itens": [
+          {
+            "nome": "morango",
+            "quantidade": 500,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "1 xícara de açúcar",
+        "itens": [
+          {
+            "nome": "açúcar",
+            "quantidade": 1,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "Suco de 1 limão Tahiti",
+        "itens": [
+          {
+            "nome": "limão",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de sopa de vinagre balsâmico",
+        "itens": [
+          {
+            "nome": "vinagre balsâmico",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "Suco de 8 limões",
+        "itens": [
+          {
+            "nome": "limão",
+            "quantidade": 8
+          }
+        ]
+      },
+      {
+        "texto": "6 xícaras de água",
+        "itens": [
+          {
+            "nome": "água",
+            "quantidade": 6,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "Gelo",
+        "itens": [
+          {
+            "nome": "gelo",
+            "opcional": true
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Cozinhe morangos, açúcar e suco de 1 limão; ferva 10 minutos até a calda engrossar.",
+      "Desligue e adicione o balsâmico.",
+      "Esfrie e bata com suco dos 8 limões e água.",
+      "Sirva com gelo."
+    ],
+    "notas": "De @raizacostaofficial. Opcional: shot de rum no copo."
+  },
+  {
+    "id": "margarita",
+    "titulo": "Margarita (Jamie Oliver)",
+    "categoria": "Lanches",
+    "noCatalogo": false,
+    "tags": [
+      "festa",
+      "bebida"
+    ],
+    "tempo": null,
+    "porcoes": null,
+    "incompleta": true,
+    "aviso": "INCOMPLETA: legenda sem ingredientes/preparo e vídeo sem transcrição retornada.",
+    "ingredientes": [],
+    "preparo": [],
+    "notas": "De @jamieoliver. INCOMPLETA: legenda sem ingredientes/preparo e vídeo sem transcrição retornada."
+  },
+  {
+    "id": "milho-crocante-na-airfryer",
+    "titulo": "Milho crocante na airfryer (snack temperado)",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "airfryer",
+      "vegetariana",
+      "rápida",
+      "lanche da tarde"
+    ],
+    "tempo": "Airfryer 15–17 min a 200 °C",
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "1 lata de milho",
+        "itens": [
+          {
+            "nome": "milho",
+            "quantidade": 1,
+            "unidade": "lata"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de sopa de amido (fécula)",
+        "itens": [
+          {
+            "nome": "amido de milho",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de chá de cúrcuma",
+        "itens": [
+          {
+            "nome": "cúrcuma",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de chá de páprica em pó",
+        "itens": [
+          {
+            "nome": "páprica",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "1/2 colher de chá de sal defumado",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 0.5,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "Um pouco de pimenta",
+        "itens": [
+          {
+            "nome": "pimenta-do-reino"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de sopa de óleo",
+        "itens": [
+          {
+            "nome": "óleo",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Escorra bem o milho e seque com papel absorvente.",
+      "Numa tigela, misture o milho com temperos, amido e óleo.",
+      "Espalhe na airfryer e asse a 200 °C por 15–17 minutos até crocante, sacudindo na metade."
+    ],
+    "notas": "De @passion_cuisine_77, traduzida do francês. Cerca de 105 kcal por 100 g de milho."
+  },
+  {
+    "id": "pepinos-marinados",
+    "titulo": "Pepinos marinados (snack crocante de pepino)",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "sem cozinhar",
+      "vegana",
+      "vegetariana",
+      "sem glúten",
+      "low carb",
+      "festa"
+    ],
+    "tempo": "30 min de marinada (ou até 2 h na geladeira)",
+    "porcoes": "Travessa para compartilhar",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "900 g de pepinos mini (persa ou outro mini), cerca de 10 unidades",
+        "itens": [
+          {
+            "nome": "pepino",
+            "quantidade": 900,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de chá (ou mais) de sal kosher",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 2,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "1 fatia grossa de limão-siciliano",
+        "itens": [
+          {
+            "nome": "limão",
+            "quantidade": 1,
+            "unidade": "fatia"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de chá de vinagre de vinho branco ou de arroz",
+        "itens": [
+          {
+            "nome": "vinagre",
+            "quantidade": 2,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "Bastante pimenta-do-reino moída na hora",
+        "itens": [
+          {
+            "nome": "pimenta-do-reino"
+          }
+        ]
+      },
+      {
+        "texto": "1/2 colher de chá de flocos de pimenta suave (gochugaru ou tipo Aleppo)",
+        "itens": [
+          {
+            "nome": "gochugaru",
+            "quantidade": 0.5,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "Sal marinho em flocos",
+        "itens": [
+          {
+            "nome": "sal"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de sopa do seu melhor azeite extravirgem",
+        "itens": [
+          {
+            "nome": "azeite",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Corte os pepinos ao meio no comprimento e depois cada metade na diagonal, formando lanças bonitas.",
+      "Misture os pepinos com o sal kosher numa tigela grande e deixe descansar por 30 minutos (ou na geladeira por até 2 horas).",
+      "Escorra o líquido que soltou e esprema a fatia de limão por cima.",
+      "Adicione o vinagre, a pimenta-do-reino, os flocos de pimenta, uma pitada generosa de sal em flocos e o azeite; misture bem para envolver tudo.",
+      "Prove e ajuste o sal, se quiser. Monte numa travessa e finalize com mais pimenta-do-reino e flocos de pimenta por cima."
+    ],
+    "notas": "Receita da Christina Chaey (@seechaey), traduzida do inglês. Petisco fresco, vegano e sem glúten, pensado como entrada de festa."
+  },
+  {
+    "id": "paezinhos-de-2-ingredientes",
+    "titulo": "Pãezinhos de 2 ingredientes (farinha com fermento + iogurte grego)",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "forno",
+      "café da manhã",
+      "lanche da tarde"
+    ],
+    "tempo": "Forno ventilado 120 °C, 20–30 min",
+    "porcoes": null,
+    "incompleta": true,
+    "aviso": "INCOMPLETA nas quantidades/proporção.",
+    "ingredientes": [
+      {
+        "texto": "Farinha de trigo com fermento (self-raising; quantidade não informada)",
+        "itens": [
+          {
+            "nome": "farinha de trigo com fermento"
+          }
+        ]
+      },
+      {
+        "texto": "Iogurte grego natural (quantidade não informada)",
+        "itens": [
+          {
+            "nome": "iogurte grego"
+          }
+        ]
+      },
+      {
+        "texto": "Opcional: manteiga derretida, alho e orégano para pincelar",
+        "itens": [
+          {
+            "nome": "manteiga",
+            "opcional": true
+          },
+          {
+            "nome": "alho",
+            "opcional": true
+          },
+          {
+            "nome": "orégano",
+            "opcional": true
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Misture a farinha com fermento e o iogurte grego até formar uma massa.",
+      "Enrole em bolinhas do tamanho de um punhado e disponha na assadeira.",
+      "Opcional: pincele manteiga derretida com alho e orégano.",
+      "Asse em forno ventilado a 120 °C por 20–30 minutos, até crescer e ficar fofinho."
+    ],
+    "notas": "De @jesslackey_, traduzida. INCOMPLETA nas quantidades/proporção."
+  },
+  {
+    "id": "pao-d-agua-facil-e-economico",
+    "titulo": "Pão d'água fácil e econômico (sem leite, sem ovo, sem manteiga)",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "forno",
+      "vegana",
+      "sem lactose",
+      "café da manhã",
+      "lanche da tarde"
+    ],
+    "tempo": "Sova 10 min · descanso 40–60 min · forno 20–30 min a 180 °C",
+    "porcoes": "3 pães",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "1/2 kg de farinha de trigo",
+        "itens": [
+          {
+            "nome": "farinha de trigo",
+            "quantidade": 0.5,
+            "unidade": "kg"
+          }
+        ]
+      },
+      {
+        "texto": "10 g (1 sachê) de fermento biológico seco Fleischmann",
+        "itens": [
+          {
+            "nome": "fermento biológico",
+            "quantidade": 10,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "4 colheres de sopa de óleo",
+        "itens": [
+          {
+            "nome": "óleo",
+            "quantidade": 4,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "4 colheres de sopa de açúcar",
+        "itens": [
+          {
+            "nome": "açúcar",
+            "quantidade": 4,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "1,5 colher de chá rasa de sal",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 1.5,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "Água até dar o ponto (cerca de 250 a 300 ml)",
+        "itens": [
+          {
+            "nome": "água"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Numa tigela grande, coloque a farinha e o sachê de fermento biológico e misture.",
+      "Adicione o óleo, o açúcar e o sal.",
+      "Vá colocando a água aos poucos, misturando, até a massa chegar no ponto (cerca de 250 a 300 ml no total).",
+      "Sove por uns 10 minutinhos.",
+      "Cubra e deixe descansar até dobrar de tamanho — deve levar uns 40 a 60 minutos.",
+      "Divida a massa em 3 partes iguais.",
+      "Estique cada parte e enrole bem firminho, formando um cilindro (é isso que deixa o pão cheio de ar por dentro).",
+      "Coloque os cilindros numa forma, polvilhe farinha por cima e leve ao forno a 180 °C por cerca de 20–30 minutos, até dourar na superfície."
+    ],
+    "notas": "Receita do Leo Kazuya (@leokazuya) com a Batchan Cecília, completada a partir do vídeo. Dicas e truques do vídeo: é um pão sem leite, sem lactose, sem manteiga e sem ovo, só com ingredientes simples e baratos que já tem em casa; o segredo da fofura é o fermento biológico, que faz a massa crescer bastante e ficar cheia de bolhinhas de ar; a água vai aos poucos, nunca de uma vez, até dar o ponto da massa; sovar por uns 10 minutos; deixar dobrar de tamanho (40–60 min) antes de modelar; dividir em 3, esticar e enrolar bem firminho em cilindro para o pão ficar cheio de ar; polvilhar farinha por cima antes de assar; assar a 180 °C até dourar (20–30 min)."
+  },
+  {
+    "id": "pao-facil-de-iogurte-na-airfryer",
+    "titulo": "Pão fácil de iogurte na airfryer",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "airfryer",
+      "café da manhã",
+      "lanche da tarde"
+    ],
+    "tempo": "Descanso 30 min + 15 min a 160 °C",
+    "porcoes": "8 pãezinhos",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "320 g de farinha de trigo",
+        "itens": [
+          {
+            "nome": "farinha de trigo",
+            "quantidade": 320,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "320 g de iogurte natural integral",
+        "itens": [
+          {
+            "nome": "iogurte natural",
+            "quantidade": 320,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de chá rasa de sal",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de chá rasa de açúcar",
+        "itens": [
+          {
+            "nome": "açúcar",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "1 sachê (10 g) de fermento biológico seco",
+        "itens": [
+          {
+            "nome": "fermento biológico",
+            "quantidade": 10,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "Manteiga derretida para pincelar",
+        "itens": [
+          {
+            "nome": "manteiga"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Misture tudo, sove até liso.",
+      "Descanso coberto 30 min.",
+      "Divida em 8 bolinhas, descanse de novo.",
+      "Papel-manteiga na cesta, pincele manteiga, 160 °C por 15 min."
+    ],
+    "notas": "De @frazaocozinha. Iogurte natural, nunca adoçado; fermento de pão, não de bolo."
+  },
+  {
+    "id": "tortilha-com-ovos-tomate-milho-e-queijo-na-frigideira",
+    "titulo": "Tortilha com ovos, tomate, milho e queijo na frigideira",
+    "categoria": "Lanches",
+    "noCatalogo": true,
+    "tags": [
+      "ovo",
+      "queijo",
+      "rápida",
+      "café da manhã"
+    ],
+    "tempo": null,
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "1 tortilha (wrap)",
+        "itens": [
+          {
+            "nome": "tortilha",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "3 ovos",
+        "itens": [
+          {
+            "nome": "ovo",
+            "quantidade": 3
+          }
+        ]
+      },
+      {
+        "texto": "1 tomate",
+        "itens": [
+          {
+            "nome": "tomate",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "30 g de milho",
+        "itens": [
+          {
+            "nome": "milho",
+            "quantidade": 30,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "80 g de queijo",
+        "itens": [
+          {
+            "nome": "queijo",
+            "quantidade": 80,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "50 g de manteiga",
+        "itens": [
+          {
+            "nome": "manteiga",
+            "quantidade": 50,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "Sal a gosto",
+        "itens": [
+          {
+            "nome": "sal",
+            "unidade": "a gosto"
+          }
+        ]
+      },
+      {
+        "texto": "Ervas e cebolinha (opcional)",
+        "itens": [
+          {
+            "nome": "ervas",
+            "opcional": true
+          },
+          {
+            "nome": "cebolinha",
+            "opcional": true
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Refogue o tomate na manteiga e adicione o milho.",
+      "Despeje os ovos batidos e salpique um pouco do queijo.",
+      "Cubra com a tortilha e deixe em fogo baixo até o ovo firmar.",
+      "Vire a tortilha, salpique ervas e cebolinha, adicione o restante do queijo e dobre ao meio.",
+      "Deixe em fogo médio até dourar dos dois lados."
+    ],
+    "notas": "De @ramnat.food, traduzida do russo."
+  },
+  {
+    "id": "6-saladas-de-pepino",
+    "titulo": "6 saladas de pepino (tailandesa, grega, cremosa, coreana, abacate, gergelim)",
+    "categoria": "Para dieta",
+    "noCatalogo": false,
+    "tags": [
+      "sem cozinhar",
+      "low carb",
+      "vegetariana",
+      "rápida"
+    ],
+    "tempo": null,
+    "porcoes": null,
+    "incompleta": true,
+    "aviso": "INCOMPLETA nas quantidades: cards nas imagens não lidos.",
+    "ingredientes": [
+      {
+        "texto": "Pepino (base)"
+      },
+      {
+        "grupo": "Tailandesa",
+        "texto": "molho de amendoim, amendoim, ervas, pimenta"
+      },
+      {
+        "grupo": "Grega",
+        "texto": "tomate, cebola roxa, azeitonas, feta"
+      },
+      {
+        "grupo": "Cremosa",
+        "texto": "molho cremoso e endro"
+      },
+      {
+        "grupo": "Coreana",
+        "texto": "pimenta, cebolinha, gergelim"
+      },
+      {
+        "grupo": "Abacate",
+        "texto": "abacate e cebola roxa"
+      },
+      {
+        "grupo": "Gergelim",
+        "texto": "gengibre, cebolinha, gergelim"
+      }
+    ],
+    "preparo": [
+      "Fatias finas absorvem molho; grossas mantêm crocância.",
+      "Salgue, deixe soltar água, escorra e seque para molho não aguar.",
+      "Amendoim perto de servir; abacate com delicadeza."
+    ],
+    "notas": "De @eatinghealthytoday, traduzida. INCOMPLETA nas quantidades: cards nas imagens não lidos."
+  },
+  {
+    "id": "aneis-de-abobrinha-crocantes-com-parmesao-e-molho-do-miolo",
+    "titulo": "Anéis de abobrinha crocantes com parmesão e molho do miolo",
+    "categoria": "Para dieta",
+    "noCatalogo": true,
+    "tags": [
+      "forno",
+      "low carb",
+      "vegetariana",
+      "queijo",
+      "lanche da tarde"
+    ],
+    "tempo": "Forno 30 min a 200 °C",
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "3 abobrinhas",
+        "itens": [
+          {
+            "nome": "abobrinha",
+            "quantidade": 3
+          }
+        ]
+      },
+      {
+        "texto": "20 g de parmesão ralado",
+        "itens": [
+          {
+            "nome": "parmesão",
+            "quantidade": 20,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "1/2 dente de alho esmagado",
+        "itens": [
+          {
+            "nome": "alho",
+            "quantidade": 0.5,
+            "unidade": "dente"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de sopa de azeite",
+        "itens": [
+          {
+            "nome": "azeite",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "Sal e pimenta-do-reino a gosto",
+        "itens": [
+          {
+            "nome": "sal",
+            "unidade": "a gosto"
+          },
+          {
+            "nome": "pimenta-do-reino",
+            "unidade": "a gosto"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Corte a abobrinha em fatias de cerca de 1 cm e retire o miolo, formando anéis; reserve o miolo.",
+      "Misture os anéis com azeite generoso, pimenta-do-reino, parmesão e outros temperos. Não coloque sal agora, senão a abobrinha fica molenga.",
+      "Espalhe separados em assadeira com papel antiaderente e asse em forno pré-aquecido a 200 °C até ficar bem dourado (ele deixou 30 minutos) para a casquinha crocante de queijo.",
+      "Molho: refogue o miolo reservado na frigideira com um fio de azeite, alho, sal, pimenta e parmesão até dourar; bata/misture num pote e sirva para chuchar os anéis."
+    ],
+    "notas": "De @bettoauge. Petisco de pouca caloria, praticamente zero carboidrato."
+  },
+  {
+    "id": "biscoito-de-laranja-sem-leite-e-sem-gluten",
+    "titulo": "Biscoito de laranja sem leite e sem glúten",
+    "categoria": "Para dieta",
+    "noCatalogo": true,
+    "tags": [
+      "sem glúten",
+      "sem lactose",
+      "forno",
+      "lanche da tarde",
+      "ovo"
+    ],
+    "tempo": "15–20 min de forno a 180 °C",
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "3/4 de xícara de farinha de arroz",
+        "itens": [
+          {
+            "nome": "farinha de arroz",
+            "quantidade": 0.75,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "4 colheres de sopa de farinha de amêndoas",
+        "itens": [
+          {
+            "nome": "farinha de amêndoas",
+            "quantidade": 4,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "4 colheres de sopa de açúcar demerara (ou 3)",
+        "itens": [
+          {
+            "nome": "açúcar",
+            "quantidade": 4,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de sopa de óleo",
+        "itens": [
+          {
+            "nome": "óleo",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "1 ovo",
+        "itens": [
+          {
+            "nome": "ovo",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "Raspas de 1 laranja",
+        "itens": [
+          {
+            "nome": "laranja",
+            "quantidade": 1
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Misture farinhas e açúcar.",
+      "Óleo e ovo até massa que desgruda; água se precisar.",
+      "Raspas, abra, corte e asse 15–20 min a 180 °C."
+    ],
+    "notas": "De @julianabnutri_."
+  },
+  {
+    "id": "biscoitos-de-ovo-proteicos-com-tomate-seco-e-couve",
+    "titulo": "Biscoitos de ovo proteicos com tomate seco e couve (café da manhã)",
+    "categoria": "Para dieta",
+    "noCatalogo": true,
+    "tags": [
+      "forno",
+      "ovo",
+      "queijo",
+      "rica em proteína",
+      "sem glúten",
+      "café da manhã",
+      "marmita"
+    ],
+    "tempo": "Forno 18–25 min a 190 °C (375 °F)",
+    "porcoes": "10 biscoitos",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "6 ovos grandes",
+        "itens": [
+          {
+            "nome": "ovo",
+            "quantidade": 6
+          }
+        ]
+      },
+      {
+        "texto": "1/2 xícara de cebola amarela picada",
+        "itens": [
+          {
+            "nome": "cebola",
+            "quantidade": 0.5,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de chá de alho picado",
+        "itens": [
+          {
+            "nome": "alho",
+            "quantidade": 2,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "2 xícaras de couve kale",
+        "itens": [
+          {
+            "nome": "couve",
+            "quantidade": 2,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1/2 xícara de tomate seco no óleo (enxaguado e seco)",
+        "itens": [
+          {
+            "nome": "tomate seco",
+            "quantidade": 0.5,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1/2 xícara de queijo cottage",
+        "itens": [
+          {
+            "nome": "queijo cottage",
+            "quantidade": 0.5,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "3/4 de xícara de farinha de amêndoas",
+        "itens": [
+          {
+            "nome": "farinha de amêndoas",
+            "quantidade": 0.75,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1/4 de xícara de farinha de coco (ou mais 3/4 de xícara de farinha de amêndoas)",
+        "itens": [
+          {
+            "nome": "farinha de coco",
+            "quantidade": 0.25,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1/2 colher de chá de fermento em pó",
+        "itens": [
+          {
+            "nome": "fermento em pó",
+            "quantidade": 0.5,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "texto": "1/2 xícara de queijo ralado",
+        "itens": [
+          {
+            "nome": "queijo",
+            "quantidade": 0.5,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1/2 colher de sopa de óleo de abacate",
+        "itens": [
+          {
+            "nome": "óleo de abacate",
+            "quantidade": 0.5,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "Sal e pimenta a gosto",
+        "itens": [
+          {
+            "nome": "sal",
+            "unidade": "a gosto"
+          },
+          {
+            "nome": "pimenta-do-reino",
+            "unidade": "a gosto"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Pré-aqueça o forno a 190 °C (375 °F) e forre uma assadeira com papel-manteiga.",
+      "Refogue em fogo médio-alto o óleo, cebola, alho, tomate seco e couve até a cebola amaciar e a couve murchar.",
+      "Bata os ovos com sal e pimenta; adicione cottage, a mistura de couve, as farinhas e o fermento até formar massa grossa. Descanse 5 minutos.",
+      "Coloque colheradas de cerca de 1/4 de xícara na assadeira e salpique queijo ralado por cima.",
+      "Asse 18–25 minutos, até dourar e firmar. Geladeira por 4–5 dias; reaqueça se quiser."
+    ],
+    "notas": "De @nourishedbynutrition, traduzida. Café da manhã proteico para preparar com antecedência."
+  },
+  {
+    "id": "bolinho-de-banana-e-cacau-de-micro-ondas",
+    "titulo": "Bolinho de banana e cacau de micro-ondas (lanche em 2 minutos)",
+    "categoria": "Para dieta",
+    "noCatalogo": true,
+    "tags": [
+      "rápida",
+      "banana",
+      "ovo",
+      "chocolate",
+      "sem açúcar",
+      "lanche da tarde"
+    ],
+    "tempo": "Micro-ondas 1 min 15 s",
+    "porcoes": "1 porção",
+    "incompleta": true,
+    "aviso": "INCOMPLETA nas quantidades da cobertura.",
+    "ingredientes": [
+      {
+        "texto": "1 banana",
+        "itens": [
+          {
+            "nome": "banana",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "1 ovo",
+        "itens": [
+          {
+            "nome": "ovo",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de psyllium",
+        "itens": [
+          {
+            "nome": "psyllium",
+            "quantidade": 1,
+            "unidade": "colher"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de cacau em pó",
+        "itens": [
+          {
+            "nome": "cacau em pó",
+            "quantidade": 1,
+            "unidade": "colher"
+          }
+        ]
+      },
+      {
+        "texto": "Fermento a gosto",
+        "itens": [
+          {
+            "nome": "fermento em pó",
+            "unidade": "a gosto"
+          }
+        ]
+      },
+      {
+        "grupo": "Cobertura",
+        "texto": "chocolate meio amargo e creme de leite em pó (quantidades não informadas)",
+        "itens": [
+          {
+            "nome": "chocolate meio amargo"
+          },
+          {
+            "nome": "creme de leite em pó"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Bata muito bem a banana com o ovo no começo, antes dos outros ingredientes — é o segredo para ficar fofinho e não seco.",
+      "Misture psyllium, cacau e fermento.",
+      "Micro-ondas por apenas 1 minuto e 15 segundos.",
+      "Cubra com chocolate meio amargo e creme de leite em pó."
+    ],
+    "notas": "De @tatielenutri. INCOMPLETA nas quantidades da cobertura."
+  },
+  {
+    "id": "couve-flor-crocante-na-airfryer",
+    "titulo": "Couve-flor crocante na airfryer (vegana, sem glúten)",
+    "categoria": "Para dieta",
+    "noCatalogo": true,
+    "tags": [
+      "airfryer",
+      "vegana",
+      "vegetariana",
+      "sem glúten",
+      "lanche da tarde"
+    ],
+    "tempo": "Airfryer 18 min a 180 °C",
+    "porcoes": null,
+    "incompleta": true,
+    "aviso": "INCOMPLETA nas quantidades: receita completa só no blog da autora.",
+    "ingredientes": [
+      {
+        "texto": "1 couve-flor em floretes",
+        "itens": [
+          {
+            "nome": "couve-flor",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "grupo": "Massa úmida temperada",
+        "texto": "farinha, temperos e leite vegetal (quantidades não informadas)",
+        "itens": [
+          {
+            "nome": "farinha"
+          },
+          {
+            "nome": "temperos",
+            "opcional": true
+          },
+          {
+            "nome": "leite vegetal"
+          }
+        ]
+      },
+      {
+        "texto": "Mistura seca de farinha de rosca para empanar (quantidade não informada)",
+        "itens": [
+          {
+            "nome": "farinha de rosca"
+          }
+        ]
+      },
+      {
+        "texto": "Óleo em spray",
+        "itens": [
+          {
+            "nome": "óleo"
+          }
+        ]
+      },
+      {
+        "texto": "Molho para acompanhar e gergelim (opcional)",
+        "itens": [
+          {
+            "nome": "gergelim",
+            "opcional": true
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Separe a couve-flor em floretes e ferva brevemente.",
+      "Passe na massa úmida temperada e depois na mistura seca de farinha de rosca.",
+      "Airfryer a 180 °C por 18 minutos, borrifando óleo e sacudindo na metade.",
+      "Sirva com molho e gergelim por cima."
+    ],
+    "notas": "De @itsvegansis, traduzida. INCOMPLETA nas quantidades: receita completa só no blog da autora."
+  },
+  {
+    "id": "cupcake-de-chocolate-fit-recheado-com-doce-de-leite-sem-acucar",
+    "titulo": "Cupcake de chocolate fit recheado com doce de leite sem açúcar",
+    "categoria": "Para dieta",
+    "noCatalogo": true,
+    "tags": [
+      "sem açúcar",
+      "chocolate",
+      "ovo",
+      "aveia",
+      "lanche da tarde"
+    ],
+    "tempo": null,
+    "porcoes": null,
+    "incompleta": true,
+    "aviso": "INCOMPLETA: tempo/temperatura de forno não aparecem na legenda nem no vídeo.",
+    "ingredientes": [
+      {
+        "texto": "2 ovos",
+        "itens": [
+          {
+            "nome": "ovo",
+            "quantidade": 2
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de sopa de adoçante (xilitol)",
+        "itens": [
+          {
+            "nome": "adoçante",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de sopa de leite em pó desnatado",
+        "itens": [
+          {
+            "nome": "leite em pó",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "1/2 xícara de farinha de aveia",
+        "itens": [
+          {
+            "nome": "farinha de aveia",
+            "quantidade": 0.5,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "1/2 xícara de farelo de aveia",
+        "itens": [
+          {
+            "nome": "farelo de aveia",
+            "quantidade": 0.5,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de sopa de cacau",
+        "itens": [
+          {
+            "nome": "cacau em pó",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "20 ml de leite desnatado",
+        "itens": [
+          {
+            "nome": "leite",
+            "quantidade": 20,
+            "unidade": "ml"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de sopa de fermento em pó",
+        "itens": [
+          {
+            "nome": "fermento em pó",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Recheio",
+        "texto": "doce de leite sem açúcar",
+        "itens": [
+          {
+            "nome": "doce de leite sem açúcar"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Misture os ingredientes da massa.",
+      "Encha metade das forminhas de silicone, coloque uma colherada de doce de leite sem açúcar no centro e cubra com o restante da massa.",
+      "Asse até firmar (tempo e temperatura não informados no post)."
+    ],
+    "notas": "De @francampos92. INCOMPLETA: tempo/temperatura de forno não aparecem na legenda nem no vídeo."
+  },
+  {
+    "id": "frango-crocante-e-grao-de-bico-crocante-com-creme-de-abacate",
+    "titulo": "Frango crocante e grão-de-bico crocante com creme de abacate",
+    "categoria": "Para dieta",
+    "noCatalogo": true,
+    "tags": [
+      "airfryer",
+      "frango",
+      "rica em proteína",
+      "rápida"
+    ],
+    "tempo": "Airfryer 15–20 min",
+    "porcoes": "1 porção",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "grupo": "Creme",
+        "texto": "1/2 abacate",
+        "itens": [
+          {
+            "nome": "abacate",
+            "quantidade": 0.5
+          }
+        ]
+      },
+      {
+        "grupo": "Creme",
+        "texto": "1 colher de sopa de parmesão",
+        "itens": [
+          {
+            "nome": "parmesão",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Creme",
+        "texto": "2 colheres de chá de iogurte",
+        "itens": [
+          {
+            "nome": "iogurte natural",
+            "quantidade": 2,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "grupo": "Creme",
+        "texto": "suco de 1/4 de limão",
+        "itens": [
+          {
+            "nome": "limão",
+            "quantidade": 0.25
+          }
+        ]
+      },
+      {
+        "grupo": "Creme",
+        "texto": "1 pitada de sal",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 1,
+            "unidade": "pitada"
+          }
+        ]
+      },
+      {
+        "grupo": "Frango",
+        "texto": "1 peito de frango",
+        "itens": [
+          {
+            "nome": "peito de frango",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "grupo": "Frango",
+        "texto": "1 colher de chá de azeite",
+        "itens": [
+          {
+            "nome": "azeite",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "grupo": "Frango",
+        "texto": "1/4 de colher de chá de páprica",
+        "itens": [
+          {
+            "nome": "páprica",
+            "quantidade": 0.25,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "grupo": "Frango",
+        "texto": "suco de 1/4 de limão",
+        "itens": [
+          {
+            "nome": "limão",
+            "quantidade": 0.25
+          }
+        ]
+      },
+      {
+        "grupo": "Frango",
+        "texto": "1 pitada de sal",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 1,
+            "unidade": "pitada"
+          }
+        ]
+      },
+      {
+        "grupo": "Frango",
+        "texto": "2 colheres de sopa de farinha panko",
+        "itens": [
+          {
+            "nome": "farinha panko",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Frango",
+        "texto": "azeite em spray",
+        "itens": [
+          {
+            "nome": "azeite"
+          }
+        ]
+      },
+      {
+        "grupo": "Grão-de-bico",
+        "texto": "3 colheres de sopa cozido",
+        "itens": [
+          {
+            "nome": "grão-de-bico",
+            "quantidade": 3,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Grão-de-bico",
+        "texto": "1 colher de chá de azeite",
+        "itens": [
+          {
+            "nome": "azeite",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "grupo": "Grão-de-bico",
+        "texto": "1 colher de chá de mel",
+        "itens": [
+          {
+            "nome": "mel",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "grupo": "Grão-de-bico",
+        "texto": "1 pitada de sal",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 1,
+            "unidade": "pitada"
+          }
+        ]
+      },
+      {
+        "grupo": "Para servir",
+        "texto": "pepino, tomate e parmesão",
+        "itens": [
+          {
+            "nome": "pepino"
+          },
+          {
+            "nome": "tomate"
+          },
+          {
+            "nome": "parmesão"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Creme: amasse e misture todos os ingredientes.",
+      "Achate o frango com rolo, tempere com azeite, sal, páprica e limão.",
+      "Cubra com panko pressionando, borrife azeite, airfryer a 200 °C por cerca de 15 minutos até dourar.",
+      "Grão-de-bico com azeite, mel e sal: airfryer a 220 °C por 15–20 minutos, mexendo a cada 5.",
+      "Sirva com pepino com sal, tomate e parmesão."
+    ],
+    "notas": "Post de @talitatavares.nutri; receita creditada a @oneplategirluk."
+  },
+  {
+    "id": "hamburguer-de-forno-saudavel-de-frango",
+    "titulo": "Hambúrguer de forno saudável de frango (massa de 3 ingredientes)",
+    "categoria": "Para dieta",
+    "noCatalogo": true,
+    "tags": [
+      "frango",
+      "queijo",
+      "rica em proteína",
+      "marmita"
+    ],
+    "tempo": "Frigideira cerca de 5 min de cada lado",
+    "porcoes": "6 unidades",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "grupo": "Massa",
+        "texto": "340 g de farinha de trigo (pode ser integral)",
+        "itens": [
+          {
+            "nome": "farinha de trigo",
+            "quantidade": 340,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "grupo": "Massa",
+        "texto": "240 g de iogurte desnatado",
+        "itens": [
+          {
+            "nome": "iogurte natural",
+            "quantidade": 240,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "grupo": "Massa",
+        "texto": "1 pitada de sal",
+        "itens": [
+          {
+            "nome": "sal",
+            "quantidade": 1,
+            "unidade": "pitada"
+          }
+        ]
+      },
+      {
+        "grupo": "Recheio por unidade",
+        "texto": "90 g de frango cru (hambúrguer grelhado)",
+        "itens": [
+          {
+            "nome": "peito de frango",
+            "quantidade": 90,
+            "unidade": "g por unidade"
+          }
+        ]
+      },
+      {
+        "grupo": "Recheio por unidade",
+        "texto": "20 g de muçarela",
+        "itens": [
+          {
+            "nome": "muçarela",
+            "quantidade": 20,
+            "unidade": "g por unidade"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Misture farinha, iogurte e sal e sove bem até a massa ficar lisa; reserve descansando num bowl.",
+      "Enquanto descansa, grelhe o hambúrguer de frango.",
+      "Divida a massa em partes iguais (6, ou quantas preferir) e abra com a mão até cerca de 1 cm de espessura.",
+      "Coloque uma fatia de muçarela e o hambúrguer já cozido, feche bem.",
+      "Frigideira pré-aquecida e untada, cerca de 5 minutos de cada lado."
+    ],
+    "notas": "De @eduverlang. Por unidade: 378 kcal, 42 g carboidratos, 29 g proteínas, 10 g gorduras. Bom para marmitar; recheio pode variar."
+  },
+  {
+    "id": "marmitas-proteicas-5-ideias",
+    "titulo": "Marmitas proteicas: 5 ideias (frango, carne, salmão)",
+    "categoria": "Para dieta",
+    "noCatalogo": false,
+    "tags": [
+      "marmita",
+      "rica em proteína",
+      "low carb",
+      "frango",
+      "carne",
+      "peixe"
+    ],
+    "tempo": null,
+    "porcoes": null,
+    "incompleta": true,
+    "aviso": "INCOMPLETA: cards com quantidades nas imagens não lidos.",
+    "ingredientes": [
+      {
+        "texto": "Frango limão-ervas + batatas baby e vagem (390 kcal, 42 g proteína)"
+      },
+      {
+        "texto": "Macarrão com carne, brócolis e cenoura (520 kcal, 38 g)"
+      },
+      {
+        "texto": "Bowl frango, arroz, espinafre e tomate (510 kcal, 40 g)"
+      },
+      {
+        "texto": "Salmão com alho e batatas crocantes (540 kcal, 39 g)"
+      },
+      {
+        "texto": "Frango à parmegiana com macarrão de abobrinha (430 kcal, 45 g)"
+      }
+    ],
+    "preparo": [],
+    "notas": "De @eatinghealthytoday, traduzida. INCOMPLETA: cards com quantidades nas imagens não lidos."
+  },
+  {
+    "id": "pastel-proteico-de-frango-e-queijo-sem-fritura",
+    "titulo": "Pastel proteico de frango e queijo sem fritura",
+    "categoria": "Para dieta",
+    "noCatalogo": true,
+    "tags": [
+      "airfryer",
+      "rica em proteína",
+      "frango",
+      "queijo",
+      "ovo",
+      "low carb"
+    ],
+    "tempo": "1 h congelador + 20 min a 180 °C",
+    "porcoes": null,
+    "incompleta": true,
+    "aviso": "INCOMPLETA nas quantidades.",
+    "ingredientes": [
+      {
+        "texto": "Peito de frango cru (quantidade não informada)",
+        "itens": [
+          {
+            "nome": "peito de frango"
+          }
+        ]
+      },
+      {
+        "texto": "Temperos (cebola em pó, páprica, sal)",
+        "itens": [
+          {
+            "nome": "cebola em pó"
+          },
+          {
+            "nome": "páprica"
+          },
+          {
+            "nome": "sal"
+          }
+        ]
+      },
+      {
+        "texto": "Mussarela ralada",
+        "itens": [
+          {
+            "nome": "muçarela"
+          }
+        ]
+      },
+      {
+        "grupo": "Empanar",
+        "texto": "trigo, ovo, farinha de milho/flocão ou panko",
+        "itens": [
+          {
+            "nome": "farinha de trigo"
+          },
+          {
+            "nome": "ovo"
+          },
+          {
+            "nome": "flocão de milho"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Processe o frango até massinha e tempere.",
+      "Disquinhos no plástico filme, recheie e sele.",
+      "Congelador 1 hora até firmar.",
+      "Empane trigo, ovo e flocão/panko.",
+      "Airfryer 180 °C por 20 min."
+    ],
+    "notas": "De @paulobranco.nutri, versão de @danichoma. INCOMPLETA nas quantidades. Flocão = mais crocante."
+  },
+  {
+    "id": "salada-de-cenoura-e-pepino-com-molho-de-iogurte-grego-e-mostarda",
+    "titulo": "Salada de cenoura e pepino com molho de iogurte grego e mostarda",
+    "categoria": "Para dieta",
+    "noCatalogo": true,
+    "tags": [
+      "sem cozinhar",
+      "vegetariana",
+      "rápida",
+      "low carb"
+    ],
+    "tempo": null,
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "2 pepinos baby",
+        "itens": [
+          {
+            "nome": "pepino",
+            "quantidade": 2
+          }
+        ]
+      },
+      {
+        "texto": "1 cenoura",
+        "itens": [
+          {
+            "nome": "cenoura",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de sopa de sementes de girassol",
+        "itens": [
+          {
+            "nome": "semente de girassol",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "Salsinha para decorar",
+        "itens": [
+          {
+            "nome": "salsinha"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "150 g de iogurte grego",
+        "itens": [
+          {
+            "nome": "iogurte grego",
+            "quantidade": 150,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "suco de 1/2 limão",
+        "itens": [
+          {
+            "nome": "limão",
+            "quantidade": 0.5
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "1 colher de sopa de mel",
+        "itens": [
+          {
+            "nome": "mel",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "2 dentes de alho amassados",
+        "itens": [
+          {
+            "nome": "alho",
+            "quantidade": 2,
+            "unidade": "dente"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "1 colher de sopa de mostarda granulada",
+        "itens": [
+          {
+            "nome": "mostarda",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "sal e pimenta a gosto",
+        "itens": [
+          {
+            "nome": "sal",
+            "unidade": "a gosto"
+          },
+          {
+            "nome": "pimenta-do-reino",
+            "unidade": "a gosto"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "flocos de pimenta (opcional)",
+        "itens": [
+          {
+            "nome": "flocos de pimenta",
+            "opcional": true
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Fatie o pepino em rodelas finas e a cenoura em tiras finas.",
+      "Misture os ingredientes do molho.",
+      "Junte tudo, finalize com sementes de girassol e salsinha."
+    ],
+    "notas": "De @essen_paradies, traduzida. Preparo resumido do vídeo."
+  },
+  {
+    "id": "salada-de-pepino-e-cenoura-com-gochugaru-e-gergelim",
+    "titulo": "Salada de pepino e cenoura com gochugaru e gergelim",
+    "categoria": "Para dieta",
+    "noCatalogo": true,
+    "tags": [
+      "sem cozinhar",
+      "vegana",
+      "vegetariana",
+      "rápida",
+      "low carb"
+    ],
+    "tempo": "Descanso 5–10 min",
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "1 pepino grande em julienne ou fatias finas",
+        "itens": [
+          {
+            "nome": "pepino",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "2 cenouras médias em julienne",
+        "itens": [
+          {
+            "nome": "cenoura",
+            "quantidade": 2
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de sopa de sementes de gergelim",
+        "itens": [
+          {
+            "nome": "gergelim",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "2 colheres de sopa de salsinha fresca picada",
+        "itens": [
+          {
+            "nome": "salsinha",
+            "quantidade": 2,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "1 dente de alho picado",
+        "itens": [
+          {
+            "nome": "alho",
+            "quantidade": 1,
+            "unidade": "dente"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "1 colher de sopa de azeite",
+        "itens": [
+          {
+            "nome": "azeite",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "1 colher de sopa de suco de limão",
+        "itens": [
+          {
+            "nome": "limão",
+            "quantidade": 1,
+            "unidade": "colher de sopa de suco"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "1 colher de chá de gochugaru (flocos de pimenta coreana)",
+        "itens": [
+          {
+            "nome": "gochugaru",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "1 colher de chá de molho de soja",
+        "itens": [
+          {
+            "nome": "shoyu",
+            "quantidade": 1,
+            "unidade": "colher de chá"
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "texto": "1/2 colher de chá de açúcar",
+        "itens": [
+          {
+            "nome": "açúcar",
+            "quantidade": 0.5,
+            "unidade": "colher de chá"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Corte pepino e cenoura em tiras finas e uniformes.",
+      "Numa tigela grande, junte pepino, cenoura, gergelim, salsinha e alho.",
+      "Adicione azeite, limão, gochugaru, molho de soja e açúcar direto na tigela e misture até envolver tudo.",
+      "Deixe descansar 5–10 minutos para os sabores se misturarem e sirva gelada."
+    ],
+    "notas": "De @poosh, receita de @tastysimplyvegan, traduzida."
+  },
+  {
+    "id": "toast-de-frango-e-toast-de-banana-para-congelar",
+    "titulo": "Toast de frango e toast de banana para congelar (lanches da semana)",
+    "categoria": "Para dieta",
+    "noCatalogo": true,
+    "tags": [
+      "airfryer",
+      "marmita",
+      "frango",
+      "banana",
+      "queijo",
+      "rica em proteína",
+      "lanche da tarde"
+    ],
+    "tempo": "Airfryer 3–5 min a 180 °C",
+    "porcoes": "6 de cada",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "grupo": "Frango",
+        "texto": "6 fatias de pão de forma integral",
+        "itens": [
+          {
+            "nome": "pão de forma",
+            "quantidade": 6,
+            "unidade": "fatia"
+          }
+        ]
+      },
+      {
+        "grupo": "Frango",
+        "texto": "6 colheres de sobremesa de requeijão light",
+        "itens": [
+          {
+            "nome": "requeijão",
+            "quantidade": 6,
+            "unidade": "colher de sobremesa"
+          }
+        ]
+      },
+      {
+        "grupo": "Frango",
+        "texto": "420 g de frango desfiado pronto (70 g por toast)",
+        "itens": [
+          {
+            "nome": "peito de frango",
+            "quantidade": 420,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "grupo": "Frango",
+        "texto": "6 fatias de muçarela e orégano a gosto",
+        "itens": [
+          {
+            "nome": "muçarela",
+            "quantidade": 6,
+            "unidade": "fatia"
+          },
+          {
+            "nome": "orégano",
+            "unidade": "a gosto"
+          }
+        ]
+      },
+      {
+        "grupo": "Banana",
+        "texto": "6 fatias de pão de forma integral",
+        "itens": [
+          {
+            "nome": "pão de forma",
+            "quantidade": 6,
+            "unidade": "fatia"
+          }
+        ]
+      },
+      {
+        "grupo": "Banana",
+        "texto": "6 colheres de sopa de iogurte integral",
+        "itens": [
+          {
+            "nome": "iogurte natural",
+            "quantidade": 6,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "grupo": "Banana",
+        "texto": "3 bananas nanicas maduras e canela a gosto",
+        "itens": [
+          {
+            "nome": "banana",
+            "quantidade": 3
+          },
+          {
+            "nome": "canela",
+            "unidade": "a gosto"
+          }
+        ]
+      },
+      {
+        "grupo": "Banana",
+        "texto": "6 fatias de muçarela",
+        "itens": [
+          {
+            "nome": "muçarela",
+            "quantidade": 6,
+            "unidade": "fatia"
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Com uma colher, faça uma cavinha em cada fatia de pão.",
+      "Frango: passe requeijão, adicione 70 g de frango desfiado, cubra com muçarela e orégano.",
+      "Banana: passe iogurte, adicione meia banana fatiada, salpique canela e cubra com muçarela.",
+      "Airfryer a 180 °C por 3 a 5 minutos.",
+      "Para congelar: embale em plástico filme. Do congelador direto para a airfryer (sem o plástico): 160 °C por 10 minutos e mais 3 a 5 minutos a 180 °C."
+    ],
+    "notas": "De @patriciasteniconutri. Planejamento de lanches da semana; os dois toasts congelam bem."
+  },
+  {
+    "id": "torta-proteica-cremosa-de-frango-no-potinho",
+    "titulo": "Torta proteica cremosa de frango no potinho",
+    "categoria": "Para dieta",
+    "noCatalogo": true,
+    "tags": [
+      "rica em proteína",
+      "low carb",
+      "marmita",
+      "forno",
+      "frango",
+      "queijo",
+      "ovo",
+      "aveia"
+    ],
+    "tempo": "45 min de forno a 180 °C",
+    "porcoes": "1 pote 380 ml (290 kcal, 42 g proteína)",
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "1 ovo",
+        "itens": [
+          {
+            "nome": "ovo",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "100 g de frango desfiado",
+        "itens": [
+          {
+            "nome": "peito de frango",
+            "quantidade": 100,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de sopa de farinha de aveia ou tapioca",
+        "itens": [
+          {
+            "nome": "farinha de aveia",
+            "quantidade": 1,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "20 g de requeijão light",
+        "itens": [
+          {
+            "nome": "requeijão",
+            "quantidade": 20,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "10 g de queijo minas light",
+        "itens": [
+          {
+            "nome": "queijo minas",
+            "quantidade": 10,
+            "unidade": "g"
+          }
+        ]
+      },
+      {
+        "texto": "Sal e temperos",
+        "itens": [
+          {
+            "nome": "sal"
+          },
+          {
+            "nome": "temperos",
+            "opcional": true
+          }
+        ]
+      }
+    ],
+    "preparo": [
+      "Misture no pote, limpe as bordas.",
+      "Forno pré-aquecido a 180 °C por 45 min."
+    ],
+    "notas": "De @brunascimentos. Dá para congelar."
+  },
+  {
+    "id": "wrap-fit-xl-de-legumes-ralados-ovo-e-queijo",
+    "titulo": "Wrap fit XL de legumes ralados, ovo e queijo (massa de forno)",
+    "categoria": "Para dieta",
+    "noCatalogo": true,
+    "tags": [
+      "forno",
+      "ovo",
+      "queijo",
+      "vegetariana",
+      "rica em proteína"
+    ],
+    "tempo": "Forno a 180 °C até dourar",
+    "porcoes": null,
+    "incompleta": false,
+    "aviso": null,
+    "ingredientes": [
+      {
+        "texto": "2 abobrinhas",
+        "itens": [
+          {
+            "nome": "abobrinha",
+            "quantidade": 2
+          }
+        ]
+      },
+      {
+        "texto": "2 cenouras",
+        "itens": [
+          {
+            "nome": "cenoura",
+            "quantidade": 2
+          }
+        ]
+      },
+      {
+        "texto": "1 batata",
+        "itens": [
+          {
+            "nome": "batata",
+            "quantidade": 1
+          }
+        ]
+      },
+      {
+        "texto": "3 ovos",
+        "itens": [
+          {
+            "nome": "ovo",
+            "quantidade": 3
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de chá de flocos de pimenta, pimenta-do-reino e páprica",
+        "itens": [
+          {
+            "nome": "flocos de pimenta"
+          },
+          {
+            "nome": "pimenta-do-reino"
+          },
+          {
+            "nome": "páprica"
+          }
+        ]
+      },
+      {
+        "texto": "1 colher de sopa de farinha de trigo integral (opcional)",
+        "itens": [
+          {
+            "nome": "farinha de trigo",
+            "quantidade": 1,
+            "unidade": "colher de sopa",
+            "opcional": true
+          }
+        ]
+      },
+      {
+        "texto": "1 xícara de queijo cheddar/kasar ralado",
+        "itens": [
+          {
+            "nome": "queijo",
+            "quantidade": 1,
+            "unidade": "xícara"
+          }
+        ]
+      },
+      {
+        "texto": "3 colheres de sopa de azeite",
+        "itens": [
+          {
+            "nome": "azeite",
+            "quantidade": 3,
+            "unidade": "colher de sopa"
+          }
+        ]
+      },
+      {
+        "texto": "Recheio a gosto (no vídeo: molho cremoso, alface, tomate e frango desfiado)",
+        "itens": []
+      }
+    ],
+    "preparo": [
+      "Rale abobrinha, cenoura e batata descascada; coloque num pano e esprema bem o excesso de líquido.",
+      "Misture os legumes espremidos com ovos, queijo, temperos, farinha (se usar) e azeite.",
+      "Espalhe fino sobre papel-manteiga numa assadeira, regue azeite e salpique gergelim.",
+      "Asse a 180 °C até dourar e ficar firme.",
+      "Recheie a gosto e enrole como wrap."
+    ],
+    "notas": "De @mertcooks, traduzida do turco/inglês. Tempo de forno não informado, só até dourar."
+  }
+]

@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Material bruto do catálogo (PDF exportado, anotações): fica só na máquina.
+# O que vai para o git são os JSONs. Veja docs/catalogo.md.
+Receitas/*.pdf
+Receitas/*.txt
