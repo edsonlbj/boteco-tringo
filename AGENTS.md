@@ -108,6 +108,7 @@ src/
     conta/     # login opcional e estado da sincronização
   components/  # componentes de UI compartilhados
   test/        # setup dos testes
+Receitas/      # dados do catálogo de receitas (JSON); guia: docs/catalogo.md
 supabase/
   migrations/  # schema da nuvem, versionado (nunca edite uma já aplicada)
   tests/       # testes SQL (RLS, permissões), rodados pelo banco.yml
