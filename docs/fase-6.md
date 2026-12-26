@@ -47,8 +47,8 @@ Registrado em 26/12/2026; atualizado no mesmo dia, com a produção ligada.
 | B | Ordem entre a 6.5b e o merge da 6.4 | ✅ resolvida | — |
 | C | Servidor de e-mail (SMTP) para produção | ✅ Brevo, por ora | — |
 | D | Comprar um domínio | 🟢 baixa | troca do Brevo pelo Resend |
-| E | Projeto gratuito do Supabase pausa sem uso | 🟡 média | confiabilidade em produção |
-| F | Confirmar as decisões de produto da 6.4 | 🟡 média | — |
+| E | Projeto gratuito do Supabase pausa sem uso (ideia: cron) | 🟡 média | confiabilidade em produção |
+| F | Confirmar as decisões de produto da 6.4 | ✅ confirmadas | — |
 | G | Corrida entre dois aparelhos sincronizando juntos | 🟢 baixa | — |
 | H | Supabase Branching (banco de preview por PR) | 🟢 baixa | — |
 | I | Tamanho do pacote do app (aviso de 500 kB) | 🟢 baixa | — |
@@ -106,14 +106,43 @@ o projeto ativo de propósito (por exemplo, um workflow agendado que faz uma
 consulta simples); ou o plano pago. Confira a regra atual em
 <https://supabase.com/pricing>.
 
-**Recomendação.** Aceitar por enquanto; reavaliar se a pausa acontecer na
-prática.
+**Ideia a avaliar (do dono do projeto, 26/12/2026): um cron job.** Uma
+tarefa agendada acessa o projeto de tempos em tempos, para ele nunca ficar
+"sem uso". Analogia: é o *kick* periódico num watchdog, que dispara se
+ninguém der sinal de vida.
+
+Onde o cron poderia rodar:
+
+| Lugar | A favor | Contra |
+|---|---|---|
+| GitHub Actions (`on: schedule`) | já usamos; grátis; falha aparece na aba Actions | em repositório público, o GitHub desativa o agendamento após 60 dias sem atividade no repositório |
+| Vercel Cron Jobs | já hospeda o app; não depende de commits | exige criar uma função no servidor, que o app hoje não tem |
+| Serviço externo de cron | simples: só chama um endereço | mais uma conta para manter |
+
+Um cron **dentro** do banco (`pg_cron`) é duvidoso: não é acesso externo e,
+se o projeto pausar, ele para junto.
+
+A verificar antes de implementar:
+
+- [ ] A regra atual da pausa: quantos dias, e o que conta como atividade.
+- [ ] Se os termos do plano Free aceitam manter o projeto ativo assim.
+- [ ] Qual consulta basta. A chave pública sem login é recusada pela RLS e
+      pelas permissões; talvez seja preciso uma função mínima no banco, que
+      não exponha dados. **Não** usar a chave secreta só para isso.
+- [ ] A frequência, com folga: por exemplo, 2 vezes por semana, para uma
+      execução perdida não causar a pausa.
+- [ ] Se vale incluir o projeto dev, que também pausa.
+- [ ] Como saber que o cron parou de funcionar.
+
+**Recomendação.** Aceitar por enquanto e avaliar o cron mais tarde,
+começando pelo GitHub Actions, que não exige nenhum serviço novo.
+Docs: <https://docs.github.com/pt/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule>
+      <https://vercel.com/docs/cron-jobs>
 
 ### F. Confirmar as decisões de produto da 6.4
 
-Escolhidas durante a implementação e documentadas na PR 6.4, seção 8. A do
-dono do aparelho (opção C) foi decidida pelo dono do projeto; as outras
-foram propostas pelo agente e ainda esperam confirmação:
+✅ **Confirmadas pelo dono do projeto em 26/12/2026.** Detalhes na PR 6.4,
+seção 8. A do dono do aparelho (opção C) já tinha sido decidida antes.
 
 - **Ao sair da conta**, os dados ficam no aparelho e a sincronização para.
 - **Importar um backup** não cria lápides; com a conta conectada, ele é
