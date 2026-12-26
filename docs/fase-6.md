@@ -12,7 +12,10 @@ em que são feitas:
 | **6.3** | Login opcional (código de 6 dígitos por e-mail) | ✅ |
 | **6.5a** | CI: aplicar as migrations e rodar `supabase/tests/` num Supabase local | ✅ |
 | **6.4** | `db/sync.ts`: enviar e receber dados | ✅ |
-| 6.5b | GitHub Actions aplicando as migrations na produção | feita |
+| **6.5b** | GitHub Actions aplicando as migrations na produção | ✅ |
+
+**A produção está ligada desde 26/12/2026**: login por código e
+sincronização entre aparelhos testados no app publicado.
 
 **Por que a 6.5 foi dividida e adiantada.** O plano original deixava todo
 o GitHub Actions do banco para o fim. Durante a 6.2, o teste de RLS
@@ -36,14 +39,14 @@ tomada, marque-a como ✅ aqui, com a data e a escolha, e leve a consequência
 para o guia da PR correspondente. (Agentes: não decidam estes itens
 sozinhos; veja o `AGENTS.md`.)
 
-Registrado em 26/12/2026, com a PR 6.4 (#13) aberta.
+Registrado em 26/12/2026; atualizado no mesmo dia, com a produção ligada.
 
 | # | Decisão | Urgência | Bloqueia |
 |---|---|---|---|
 | A | Para qual projeto Supabase o app publicado aponta | ✅ decidida | — |
 | B | Ordem entre a 6.5b e o merge da 6.4 | ✅ resolvida | — |
-| C | Servidor de e-mail (SMTP) para produção | 🟡 média | uso por outras pessoas |
-| D | Comprar um domínio | 🟡 média | C (se for o Resend) |
+| C | Servidor de e-mail (SMTP) para produção | ✅ Brevo, por ora | — |
+| D | Comprar um domínio | 🟢 baixa | troca do Brevo pelo Resend |
 | E | Projeto gratuito do Supabase pausa sem uso | 🟡 média | confiabilidade em produção |
 | F | Confirmar as decisões de produto da 6.4 | 🟡 média | — |
 | G | Corrida entre dois aparelhos sincronizando juntos | 🟢 baixa | — |
@@ -56,9 +59,8 @@ Registrado em 26/12/2026, com a PR 6.4 (#13) aberta.
 (`nsmbqexghenwruwrjagm`) continua sendo o dev; um projeto novo será a
 produção, para um teste nunca atingir os dados reais.
 
-Verificado no mesmo dia, no JavaScript publicado: a produção foi compilada
-**sem** as variáveis do Supabase, então o login e a sincronização estão
-desligados lá. Só serão ligados no fim do roteiro da PR 6.5b, seção 3.
+O app publicado aponta para o prod (`cvtrahkuokkgdddsguqj`), conferido no
+JavaScript publicado. O passo a passo está na PR 6.5b, seção 3.
 
 **Não confunda:** o painel do Supabase mostra `main` / "Production" em
 *todo* projeto (é o nome da branch principal dele). O que identifica o
@@ -73,24 +75,22 @@ SQL Editor (o que deixaria o histórico de migrations incompleto).
 
 ### C. Servidor de e-mail (SMTP) para produção
 
-**Contexto.** O código de login vai por e-mail. O servidor embutido do
-Supabase só serve para testes (veja a PR 6.3, seção 5). Este guia não
-registra qual SMTP está configurado hoje em cada projeto.
+✅ **Decidido em 26/12/2026: Brevo, por ora.** É grátis, não exige domínio
+e já envia os códigos de login do projeto prod. Configuração: PR 6.3,
+seção 5.1, opção C.
 
-**Opções.** Gmail com senha de app (sem domínio, mas sai do e-mail pessoal),
-Resend (precisa de domínio para enviar a qualquer pessoa) ou Brevo (sem
-domínio, 300/dia).
-
-**Recomendação.** Gmail no dev. Na produção, Resend com domínio próprio
-(depende de D) ou, para começar sem custo, Brevo. Registrar aqui o que for
-configurado em cada projeto.
+A escolha não é definitiva. Trocar por outra opção (Resend, Gmail) é só
+mudar os campos de SMTP no painel do Supabase; o app e os modelos de e-mail
+continuam iguais. **Quando reavaliar:** se os e-mails caírem no spam, se o
+limite diário apertar ou se um domínio for comprado (D), o que abre caminho
+para o Resend.
 
 ### D. Comprar um domínio
 
 **Contexto.** Serve ao Resend (C) e a um endereço próprio para o app, no
 lugar de `*.vercel.app`. Opções e preços: PR 6.3, seção 5.
 
-**Recomendação.** Só se C = Resend, ou quando o app for usado por outras
+**Recomendação.** Só se C mudar para o Resend, ou quando o app for usado por outras
 pessoas.
 
 ### E. Projeto gratuito do Supabase pausa sem uso
@@ -691,6 +691,26 @@ A API key segue a mesma regra da senha de app: só no painel, nunca no git.
 Docs: <https://resend.com/docs/send-with-supabase-smtp>
       <https://resend.com/docs/dashboard/domains/introduction>
 
+**C. Brevo (em uso na produção)**
+
+1. Crie a conta em <https://www.brevo.com> e valide o seu e-mail como
+   remetente, em **Senders**.
+2. Em **SMTP & API → SMTP**, copie o **Login** e gere uma **chave SMTP**.
+3. Painel do Supabase → **SMTP Settings**:
+
+   | Campo | Valor |
+   |---|---|
+   | Host | `smtp-relay.brevo.com` |
+   | Port | `587` |
+   | Username | o **Login** mostrado pelo Brevo (pode não ser o seu e-mail) |
+   | Password | a chave SMTP (não a senha da conta, nem uma *API key*) |
+   | Sender email | o remetente validado no passo 1 |
+   | Sender name | `Boteco Tringo` |
+
+Se o e-mail não chegar, olhe o spam e os logs de envio do Brevo. A chave
+segue a mesma regra das outras: só no painel, nunca no git.
+Docs: <https://developers.brevo.com/docs/smtp-integration>
+
 **Domínio: grátis ou barato?**
 
 - **Grátis e confiável, praticamente não existe mais.** O Freenom (`.tk`,
@@ -1276,6 +1296,14 @@ andamento.
 
 1. **Criar o projeto** em <https://supabase.com/dashboard>, com o nome
    `boteco-tringo-prod`. Guarde a senha do banco. Não crie tabelas à mão.
+   Em "Data access":
+
+   | Opção | Escolha | Por quê |
+   |---|---|---|
+   | Enable Data API | ligar | o app conversa com o banco por ela |
+   | Grant API access to new tables automatically | desligar | as migrations já dão as permissões exatas |
+   | Enable RLS on new tables automatically | ligar | rede de segurança, se uma migration esquecer |
+
 2. **Cadastrar 3 segredos** no GitHub (Settings → Secrets and variables →
    Actions → New repository secret):
 
@@ -1293,6 +1321,9 @@ andamento.
 5. **Ligar na Vercel**: criar `VITE_SUPABASE_URL` e
    `VITE_SUPABASE_PUBLISHABLE_KEY`, com os valores do prod, só no ambiente
    **Production**, e publicar de novo (o Vite as fixa no build).
+   A Vercel avisa sobre o prefixo `VITE_`: mantenha-o (veja a seção 4).
+6. **Testar com dois aparelhos** na mesma conta: um item criado num deles
+   aparece no outro, e um item apagado some dos dois.
 
 ### 4. Lições
 
@@ -1301,6 +1332,18 @@ andamento.
   nuvem é preciso `--remote`. Leia o `--help` da versão que você fixou.
 - **O deploy não é testável na PR.** Ele precisa dos segredos e da
   produção, então a primeira execução real acontece após o merge.
+- **O aviso da Vercel sobre `VITE_`.** Ela alerta que variáveis com esse
+  prefixo ficam visíveis no navegador. Seguimos o aviso, tiramos o prefixo,
+  e o app publicado passou a dizer "O login não está configurado": o Vite só
+  entrega ao app as variáveis `VITE_*`. Aqui o prefixo é correto, porque o
+  endereço e a chave *publishable* são públicos por projeto; quem protege os
+  dados é a RLS. O aviso vale para segredos: uma chave `sb_secret_...`
+  **nunca** pode ter esse prefixo.
+- **Como achamos a causa.** O Vite põe no nome do arquivo um *hash* do
+  conteúdo. O build local sem as variáveis gerou o mesmo
+  `index-BWg4O5XR.js` da produção; com elas, outro nome. Mesmo hash, mesmo
+  conteúdo: o código estava certo e faltava a configuração. É como comparar
+  a assinatura (CRC) de dois bitstreams.
 - **Se falhar**, corrija a causa e use Actions → Deploy do banco → Run
   workflow. As migrations já aplicadas não se repetem.
 
@@ -1316,3 +1359,4 @@ andamento.
 - `supabase db push`: <https://supabase.com/docs/reference/cli/supabase-db-push>
 - Segredos no GitHub Actions: <https://docs.github.com/pt/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions>
 - Variáveis de ambiente na Vercel: <https://vercel.com/docs/environment-variables>
+- Variáveis de ambiente no Vite: <https://vite.dev/guide/env-and-mode>
