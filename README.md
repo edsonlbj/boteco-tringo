@@ -65,7 +65,7 @@ Detalhes em [`docs/ci.md`](docs/ci.md).
 - [x] **Fase 3**: cadastro de receitas ([guia](docs/fase-3.md))
 - [x] **Fase 4**: algoritmo e tela de sugestões ← MVP ([guia](docs/fase-4.md))
 - [x] **Fase 5**: validade, "cozinhei", backup em JSON ([guia](docs/fase-5.md))
-- [ ] **Fase 6**: sincronização na nuvem por usuário ([guia](docs/fase-6.md)):
+- [x] **Fase 6**: sincronização na nuvem por usuário ([guia](docs/fase-6.md)):
   login opcional e dados de cada usuário salvos no
   [Supabase](https://supabase.com/) (Postgres + Row Level Security), mantendo
   o app funcionando offline. Planejamento e opções avaliadas em
@@ -80,5 +80,5 @@ Detalhes em [`docs/ci.md`](docs/ci.md).
   A 6.5 foi dividida e a parte de testes veio para antes da 6.4: o
   testbench automatizado fica pronto antes de o schema mudar de novo.
 
-  **Decisões pendentes** (o que precisa ser decidido antes de seguir, com
-  opções e recomendação): [`docs/fase-6.md`](docs/fase-6.md#decisões-pendentes).
+  **Decisões pendentes** (o que ainda está em aberto, com opções e
+  recomendação): [`docs/fase-6.md`](docs/fase-6.md#decisões-pendentes).
