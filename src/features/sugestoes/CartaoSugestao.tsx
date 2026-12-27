@@ -21,6 +21,7 @@
  * mexe no banco é a tela (o "pai"). Mesmo padrão do FormularioAdicionar.
  */
 import { useState } from 'react'
+import type { ReceitaDoCatalogo } from '../../domain/catalogo'
 import { formatarNumero, juntarNomes } from '../../domain/receitas'
 import type { Sugestao } from '../../domain/sugestoes'
 import type { Id, Ingrediente } from '../../domain/tipos'
@@ -32,10 +33,16 @@ type CartaoSugestaoProps = {
    * dos ingredientes que ACABARAM (os que o usuário deixou marcados).
    */
   onCozinhar?: (acabou: Ingrediente[]) => Promise<void>
+  /** Chamada pelo botão "Salvar nas minhas receitas" (só no catálogo). */
+  onSalvar: (receita: ReceitaDoCatalogo) => Promise<void>
 }
 
-/** "2 porções · 15 min" (mesmo formato do cartão de receita). */
-function resumo({ receita }: Sugestao['receita']): string {
+/**
+ * "2 porções · 15 min" (mesmo formato do cartão de receita). No catálogo, o
+ * texto da fonte ("6 cookies grandes"), que diz mais do que um número.
+ */
+function resumo({ receita, catalogo }: Sugestao['receita']): string {
+  if (catalogo) return [catalogo.porcoes, catalogo.tempo].filter(Boolean).join(' · ')
   const porcoes = `${receita.porcoes} ${receita.porcoes === 1 ? 'porção' : 'porções'}`
   return receita.tempo === undefined ? porcoes : `${porcoes} · ${receita.tempo} min`
 }
@@ -158,12 +165,14 @@ function FormularioCozinhei({
   )
 }
 
-export function CartaoSugestao({ sugestao, onCozinhar }: CartaoSugestaoProps) {
-  const { receita, ingredientes } = sugestao.receita
+export function CartaoSugestao({ sugestao, onCozinhar, onSalvar }: CartaoSugestaoProps) {
+  const { receita, ingredientes, catalogo } = sugestao.receita
   // Um Set com os ids que faltam, para marcar cada ingrediente da lista.
   const idsFaltando = new Set(sugestao.faltando.map((ingrediente) => ingrediente.id))
   // O formulário "O que acabou?" está aberto?
   const [cozinhando, setCozinhando] = useState(false)
+  // Trava o botão enquanto grava: um toque duplo salvaria duas cópias.
+  const [salvando, setSalvando] = useState(false)
 
   return (
     <article
@@ -173,7 +182,19 @@ export function CartaoSugestao({ sugestao, onCozinhar }: CartaoSugestaoProps) {
       <header>
         <h4 className="text-lg font-semibold text-stone-900">{receita.nome}</h4>
         <p className="text-sm text-stone-600">{resumo(sugestao.receita)}</p>
+        {catalogo && (
+          <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs text-orange-900">
+            Catálogo
+          </span>
+        )}
       </header>
+
+      {catalogo?.aviso && (
+        <p className="text-sm text-amber-900">
+          <span aria-hidden="true">⚠️ </span>
+          {catalogo.aviso}
+        </p>
+      )}
 
       {sugestao.faltando.length > 0 && (
         <p className="text-sm text-amber-900">
@@ -225,6 +246,19 @@ export function CartaoSugestao({ sugestao, onCozinhar }: CartaoSugestaoProps) {
         {receita.modoPreparo !== '' && (
           <p className="mt-2 whitespace-pre-line">{receita.modoPreparo}</p>
         )}
+        {/* target="_blank" abre em outra aba; rel="noreferrer" não conta ao
+            site de destino de onde a pessoa veio.
+            Docs: https://developer.mozilla.org/pt-BR/docs/Web/HTML/Element/a */}
+        {catalogo?.fonte && (
+          <a
+            href={catalogo.fonte}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 inline-block text-sm font-medium text-orange-800 underline"
+          >
+            Ver receita original
+          </a>
+        )}
       </details>
 
       {/* `onCozinhar &&`: o botão só existe quando a tela pediu por ele. */}
@@ -248,6 +282,24 @@ export function CartaoSugestao({ sugestao, onCozinhar }: CartaoSugestaoProps) {
             <span aria-hidden="true">🍳 </span>Cozinhei!
           </button>
         ))}
+
+      {catalogo && (
+        <button
+          type="button"
+          disabled={salvando}
+          onClick={async () => {
+            setSalvando(true)
+            try {
+              await onSalvar({ ...sugestao.receita, catalogo })
+            } finally {
+              setSalvando(false)
+            }
+          }}
+          className="block rounded-xl px-3 py-1.5 text-sm font-medium text-orange-900 ring-1 ring-orange-200 hover:bg-orange-50 disabled:opacity-50"
+        >
+          Salvar nas minhas receitas
+        </button>
+      )}
     </article>
   )
 }

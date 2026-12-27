@@ -62,6 +62,11 @@ export const MAXIMO_FALTANDO = 2
 export type ReceitaParaSugestao = {
   receita: Receita
   ingredientes: { ingrediente: Ingrediente; uso: IngredienteReceita }[]
+  /**
+   * Só nas receitas do catálogo (catalogo.ts): o que a tela mostra a mais.
+   * Ausente = receita do próprio usuário.
+   */
+  catalogo?: { tempo?: string; porcoes?: string; aviso?: string; fonte?: string }
 }
 
 /** Uma receita sugerida, com o "diagnóstico" de por que ela foi sugerida. */
@@ -178,7 +183,13 @@ export function sugerirReceitas(
   // Monta o Map id → item uma vez só, e não uma vez por receita.
   const porIngrediente = new Map(despensa.map((item) => [item.ingredienteId, item] as const))
 
-  const analisadas = receitas.map((receita) => analisarReceita(receita, porIngrediente, hoje))
+  const analisadas = receitas
+    .map((receita) => analisarReceita(receita, porIngrediente, hoje))
+    // Do catálogo, só o que usa ALGO da geladeira. Sem isso, uma receita de
+    // dois ingredientes ("cuscuz e queijo") estaria sempre em "Falta pouco",
+    // mesmo com a geladeira vazia. As do usuário não passam por este filtro:
+    // ele as cadastrou porque quer vê-las.
+    .filter((s) => s.receita.catalogo === undefined || s.cobertura > 0)
 
   // Passo 3: agrupar. Passo 4: ordenar cada grupo.
   // (`filter` cria uma lista nova, então o `sort`, que altera a lista no
