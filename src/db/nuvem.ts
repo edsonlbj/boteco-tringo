@@ -199,7 +199,11 @@ export type Passo =
   | { tipo: 'gravar'; tabela: 'ingredientes'; linhas: TablesInsert<'ingredientes'>[] }
   | { tipo: 'gravar'; tabela: 'receitas'; linhas: TablesInsert<'receitas'>[] }
   | { tipo: 'gravar'; tabela: 'despensa'; linhas: TablesInsert<'despensa'>[] }
-  | { tipo: 'gravar'; tabela: 'ingredientes_receita'; linhas: TablesInsert<'ingredientes_receita'>[] }
+  | {
+      tipo: 'gravar'
+      tabela: 'ingredientes_receita'
+      linhas: TablesInsert<'ingredientes_receita'>[]
+    }
   | { tipo: 'apagar'; tabela: 'ingredientes' | 'despensa' | 'receitas'; ids: Id[] }
   | { tipo: 'apagarLigacoes'; receitaId: Id; ingredienteIds: Id[] }
 
@@ -237,20 +241,34 @@ export function passosDeEnvio(dif: Diferenca, lapides: Exclusao[]): Passo[] {
   for (const [receitaId, ingredienteIds] of porReceita) {
     passos.push({ tipo: 'apagarLigacoes', receitaId, ingredienteIds })
   }
-  if (dif.despensa.apagar.length > 0) passos.push({ tipo: 'apagar', tabela: 'despensa', ids: dif.despensa.apagar })
-  if (dif.receitas.apagar.length > 0) passos.push({ tipo: 'apagar', tabela: 'receitas', ids: dif.receitas.apagar })
+  if (dif.despensa.apagar.length > 0)
+    passos.push({ tipo: 'apagar', tabela: 'despensa', ids: dif.despensa.apagar })
+  if (dif.receitas.apagar.length > 0)
+    passos.push({ tipo: 'apagar', tabela: 'receitas', ids: dif.receitas.apagar })
   if (dif.ingredientes.apagar.length > 0) {
     passos.push({ tipo: 'apagar', tabela: 'ingredientes', ids: dif.ingredientes.apagar })
   }
 
   if (dif.ingredientes.gravar.length > 0) {
-    passos.push({ tipo: 'gravar', tabela: 'ingredientes', linhas: dif.ingredientes.gravar.map(paraLinhaIngrediente) })
+    passos.push({
+      tipo: 'gravar',
+      tabela: 'ingredientes',
+      linhas: dif.ingredientes.gravar.map(paraLinhaIngrediente),
+    })
   }
   if (dif.receitas.gravar.length > 0) {
-    passos.push({ tipo: 'gravar', tabela: 'receitas', linhas: dif.receitas.gravar.map(paraLinhaReceita) })
+    passos.push({
+      tipo: 'gravar',
+      tabela: 'receitas',
+      linhas: dif.receitas.gravar.map(paraLinhaReceita),
+    })
   }
   if (dif.despensa.gravar.length > 0) {
-    passos.push({ tipo: 'gravar', tabela: 'despensa', linhas: dif.despensa.gravar.map(paraLinhaItem) })
+    passos.push({
+      tipo: 'gravar',
+      tabela: 'despensa',
+      linhas: dif.despensa.gravar.map(paraLinhaItem),
+    })
   }
   if (dif.ingredientesReceita.gravar.length > 0) {
     passos.push({
@@ -295,7 +313,10 @@ function conferir(resposta: { error: { message: string } | null }, acao: string)
 }
 
 /** Lê todas as páginas de uma consulta. `pagina(de, ate)` faz uma consulta. */
-async function lerTudo<T>(pagina: (de: number, ate: number) => PromiseLike<Resposta<T>>, acao: string): Promise<T[]> {
+async function lerTudo<T>(
+  pagina: (de: number, ate: number) => PromiseLike<Resposta<T>>,
+  acao: string,
+): Promise<T[]> {
   const todas: T[] = []
   for (let de = 0; ; de += TAMANHO_DA_PAGINA) {
     const resposta = await pagina(de, de + TAMANHO_DA_PAGINA - 1)
@@ -323,16 +344,31 @@ export function criarNuvemSupabase(cliente: SupabaseClient<Database>): Nuvem {
       // `.order(...)`: paginar sem ordem fixa pode repetir ou pular linhas.
       // Docs: https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
       const [ingredientes, despensa, receitas, ligacoes, lapides] = await Promise.all([
-        lerTudo((de, ate) => cliente.from('ingredientes').select('*').order('id').range(de, ate), 'ler os ingredientes'),
-        lerTudo((de, ate) => cliente.from('despensa').select('*').order('id').range(de, ate), 'ler a despensa'),
-        lerTudo((de, ate) => cliente.from('receitas').select('*').order('id').range(de, ate), 'ler as receitas'),
+        lerTudo(
+          (de, ate) => cliente.from('ingredientes').select('*').order('id').range(de, ate),
+          'ler os ingredientes',
+        ),
+        lerTudo(
+          (de, ate) => cliente.from('despensa').select('*').order('id').range(de, ate),
+          'ler a despensa',
+        ),
+        lerTudo(
+          (de, ate) => cliente.from('receitas').select('*').order('id').range(de, ate),
+          'ler as receitas',
+        ),
         lerTudo(
           (de, ate) =>
-            cliente.from('ingredientes_receita').select('*').order('receita_id').order('ingrediente_id').range(de, ate),
+            cliente
+              .from('ingredientes_receita')
+              .select('*')
+              .order('receita_id')
+              .order('ingrediente_id')
+              .range(de, ate),
           'ler os ingredientes das receitas',
         ),
         lerTudo(
-          (de, ate) => cliente.from('exclusoes').select('*').order('tabela').order('id').range(de, ate),
+          (de, ate) =>
+            cliente.from('exclusoes').select('*').order('tabela').order('id').range(de, ate),
           'ler as exclusões',
         ),
       ])
@@ -385,13 +421,19 @@ async function executar(cliente: SupabaseClient<Database>, passo: Passo): Promis
         case 'despensa':
           return conferir(await cliente.from('despensa').upsert(passo.linhas, opcoes), acao)
         case 'ingredientes_receita':
-          return conferir(await cliente.from('ingredientes_receita').upsert(passo.linhas, opcoes), acao)
+          return conferir(
+            await cliente.from('ingredientes_receita').upsert(passo.linhas, opcoes),
+            acao,
+          )
       }
       return
     }
     case 'apagar':
       for (const lote of emLotes(passo.ids, TAMANHO_DO_LOTE)) {
-        conferir(await cliente.from(passo.tabela).delete().in('id', lote), `apagar de ${passo.tabela}`)
+        conferir(
+          await cliente.from(passo.tabela).delete().in('id', lote),
+          `apagar de ${passo.tabela}`,
+        )
       }
       return
     case 'apagarLigacoes':

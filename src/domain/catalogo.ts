@@ -201,7 +201,9 @@ function descreverMedida({ quantidade, unidade }: Pick<ItemDoArquivo, 'quantidad
  *   - unidades diferentes: não dá para somar colheres com ml, então as
  *     medidas viram um texto no campo unidade ("2 colheres de sopa + 60 ml").
  */
-function juntarMedidas(itens: readonly ItemDoArquivo[]): Pick<ItemDoArquivo, 'quantidade' | 'unidade'> {
+function juntarMedidas(
+  itens: readonly ItemDoArquivo[],
+): Pick<ItemDoArquivo, 'quantidade' | 'unidade'> {
   // Quem não tem medida nenhuma não acrescenta informação.
   const comMedida = itens.filter((i) => i.quantidade !== undefined || i.unidade !== undefined)
   if (comMedida.length === 0) return {}
@@ -300,7 +302,9 @@ export function ligarCatalogo(
         catalogo: {
           ...(r.tempo !== null ? { tempo: r.tempo } : {}),
           ...(r.porcoes !== null ? { porcoes: r.porcoes } : {}),
-          ...(r.aviso !== null ? { aviso: r.aviso.replace(/^INCOMPLETA/, 'Receita incompleta') } : {}),
+          ...(r.aviso !== null
+            ? { aviso: r.aviso.replace(/^INCOMPLETA/, 'Receita incompleta') }
+            : {}),
           ...(fonte !== undefined ? { fonte } : {}),
         },
       }

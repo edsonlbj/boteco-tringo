@@ -1,0 +1,4 @@
+# Roda antes de cada `git push`: a "regressão" completa dos testes.
+# Se um teste falhar, nada é enviado ao GitHub.
+# Guia: docs/qualidade.md
+npm run test:run

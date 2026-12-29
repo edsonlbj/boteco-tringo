@@ -100,7 +100,10 @@ export function TelaBackup() {
       setPendente(null)
     } catch {
       // A transação foi desfeita: os dados antigos continuam intactos.
-      setAviso({ tipo: 'erro', texto: 'Não foi possível restaurar. Seus dados não foram alterados.' })
+      setAviso({
+        tipo: 'erro',
+        texto: 'Não foi possível restaurar. Seus dados não foram alterados.',
+      })
     } finally {
       setRestaurando(false)
     }

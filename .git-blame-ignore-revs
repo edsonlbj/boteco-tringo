@@ -1,0 +1,6 @@
+# Commits que só mudaram a FORMATAÇÃO. O `git blame` os pula e mostra quem
+# escreveu a linha de verdade. O GitHub lê este arquivo sozinho; na sua
+# máquina, ative uma vez: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Formata o código com o Prettier
+b7ea0db5d8341fce398702f083c446889a8e702e

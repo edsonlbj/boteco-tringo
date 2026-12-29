@@ -92,7 +92,11 @@ describe('TelaSugestoes', () => {
     await usuario.click(within(cartao).getByText('Ver receita'))
 
     const lista = within(cartao).getByRole('list', { name: 'Ingredientes de Omelete' })
-    expect(within(lista).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+    expect(
+      within(lista)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual([
       '✅ ovo', // o nome vem do 1º cadastro (na geladeira, em minúsculas)
       '❌ Queijo (falta)',
       '▫️ Cebolinha — 1 colher (opcional)',
@@ -163,7 +167,9 @@ describe('TelaSugestoes: Cozinhei! (Fase 5)', () => {
     expect(await naGeladeira()).toEqual(['queijo', 'tomate'])
     // Sem ovo, a omelete saiu de "Dá para fazer agora" (o liveQuery recalculou).
     const faltaPouco = await screen.findByRole('region', { name: /Falta pouco/ })
-    expect(within(faltaPouco).getByRole('article', { name: 'Omelete' })).toHaveTextContent('Falta: ovo')
+    expect(within(faltaPouco).getByRole('article', { name: 'Omelete' })).toHaveTextContent(
+      'Falta: ovo',
+    )
   })
 
   it('cancelar fecha a pergunta sem mexer na geladeira', async () => {
@@ -178,7 +184,9 @@ describe('TelaSugestoes: Cozinhei! (Fase 5)', () => {
 
     // Buscamos pelo NOME: o <details> ("Ver receita") também tem o papel
     // "group", então `queryByRole('group')` sozinho acharia ele.
-    expect(within(cartao).queryByRole('group', { name: 'Cozinhei Omelete' })).not.toBeInTheDocument()
+    expect(
+      within(cartao).queryByRole('group', { name: 'Cozinhei Omelete' }),
+    ).not.toBeInTheDocument()
     expect(within(cartao).getByRole('button', { name: /Cozinhei!/ })).toBeInTheDocument()
     expect(await naGeladeira()).toEqual(['ovo'])
   })

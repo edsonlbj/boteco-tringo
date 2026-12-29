@@ -1,0 +1,10 @@
+# Roda antes de cada `git commit`. Se um comando falhar, o commit não acontece.
+# Precisa ser rápido (poucos segundos); os testes ficam no pre-push.
+# Guia: docs/qualidade.md
+
+# Prettier + oxlint, só nos arquivos do commit (veja lint-staged.config.js).
+npx lint-staged || exit 1
+
+# Tipos: no projeto INTEIRO, porque mudar um arquivo pode quebrar outro que
+# não está no commit (como mudar a porta de um módulo quebra quem o instancia).
+npm run typecheck

@@ -44,7 +44,11 @@ describe('tradução entre o app e a nuvem', () => {
   })
 
   it('ao enviar, campo ausente vira `null` explícito (para APAGAR o valor antigo na nuvem)', () => {
-    const item: ItemDespensa = { id: ID_ITEM, ingredienteId: ID_TOMATE, atualizadoEm: '2026-12-13T10:00:00.000Z' }
+    const item: ItemDespensa = {
+      id: ID_ITEM,
+      ingredienteId: ID_TOMATE,
+      atualizadoEm: '2026-12-13T10:00:00.000Z',
+    }
 
     expect(paraLinhaItem(item)).toMatchObject({ quantidade: null, unidade: null, validade: null })
   })
@@ -57,14 +61,21 @@ describe('tradução entre o app e a nuvem', () => {
       unidade: 'kg',
       atualizadoEm: '2026-12-13T10:00:00.000Z',
     }
-    const linha = { ...paraLinhaItem(item), user_id: 'qualquer' } as Parameters<typeof deLinhaItem>[0]
+    const linha = { ...paraLinhaItem(item), user_id: 'qualquer' } as Parameters<
+      typeof deLinhaItem
+    >[0]
 
     expect(deLinhaItem(linha)).toEqual(item)
   })
 
   it('lápide com tabela desconhecida é ignorada', () => {
     expect(
-      deLinhaLapide({ tabela: 'outra', id: ID_ITEM, apagado_em: '2026-12-13T10:00:00+00:00', user_id: 'x' }),
+      deLinhaLapide({
+        tabela: 'outra',
+        id: ID_ITEM,
+        apagado_em: '2026-12-13T10:00:00+00:00',
+        user_id: 'x',
+      }),
     ).toBeUndefined()
   })
 })
@@ -76,8 +87,21 @@ describe('passosDeEnvio', () => {
 
   it('ordem: lápides, apagar (ligações → itens → receitas → ingredientes), gravar (ingredientes → receitas → itens → ligações)', () => {
     const quando = '2026-12-13T10:00:00.000Z'
-    const ingrediente = { id: ID_TOMATE, nome: 'Tomate', nomeNormalizado: 'tomate', sinonimos: [], atualizadoEm: quando }
-    const receita = { id: 'r', nome: 'Molho', modoPreparo: '-', porcoes: 1, tags: [], atualizadoEm: quando }
+    const ingrediente = {
+      id: ID_TOMATE,
+      nome: 'Tomate',
+      nomeNormalizado: 'tomate',
+      sinonimos: [],
+      atualizadoEm: quando,
+    }
+    const receita = {
+      id: 'r',
+      nome: 'Molho',
+      modoPreparo: '-',
+      porcoes: 1,
+      tags: [],
+      atualizadoEm: quando,
+    }
     const de = {
       ...fotoVazia(),
       ingredientes: [{ ...ingrediente, id: 'velho' }],
@@ -96,7 +120,9 @@ describe('passosDeEnvio', () => {
 
     const passos = passosDeEnvio(diferencas(de, para), [lapide])
 
-    expect(passos.map((p) => (p.tipo === 'apagarLigacoes' ? p.tipo : `${p.tipo} ${p.tabela}`))).toEqual([
+    expect(
+      passos.map((p) => (p.tipo === 'apagarLigacoes' ? p.tipo : `${p.tipo} ${p.tabela}`)),
+    ).toEqual([
       'gravar exclusoes',
       'apagarLigacoes',
       'apagar despensa',

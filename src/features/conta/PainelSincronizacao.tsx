@@ -12,7 +12,11 @@
  * Docs: https://developer.mozilla.org/pt-BR/docs/Web/Accessibility/ARIA/Attributes/aria-live
  */
 import { useState } from 'react'
-import { pedirSincronizacao, resolverOutraConta, type EstadoDaSincronizacao } from '../../db/sincronizador'
+import {
+  pedirSincronizacao,
+  resolverOutraConta,
+  type EstadoDaSincronizacao,
+} from '../../db/sincronizador'
 import { useEstadoDaSincronizacao } from './useSincronizacao'
 
 /**
@@ -57,7 +61,10 @@ export function PainelSincronizacao() {
 
   return (
     <div className="space-y-2 rounded-xl bg-orange-50 p-3">
-      <p aria-live="polite" className={estado.situacao === 'erro' ? 'text-sm text-red-700' : 'text-sm text-stone-700'}>
+      <p
+        aria-live="polite"
+        className={estado.situacao === 'erro' ? 'text-sm text-red-700' : 'text-sm text-stone-700'}
+      >
         {textoDoEstado(estado)}
       </p>
       <button

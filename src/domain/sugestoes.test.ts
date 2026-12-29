@@ -8,11 +8,7 @@
  * mudar só os campos que quer exercitar.
  */
 import { describe, expect, it } from 'vitest'
-import {
-  compararSugestoes,
-  sugerirReceitas,
-  type ReceitaParaSugestao,
-} from './sugestoes'
+import { compararSugestoes, sugerirReceitas, type ReceitaParaSugestao } from './sugestoes'
 import type { Ingrediente, ItemDespensa } from './tipos'
 
 // ---------------------------------------------------------------------------
@@ -36,7 +32,14 @@ function proximoId(): string {
 
 /** Um ingrediente. `basico: true` para sal, água etc. */
 function ing(nome: string, basico = false): Ingrediente {
-  return { id: proximoId(), atualizadoEm: CARIMBO, nome, nomeNormalizado: nome, sinonimos: [], basico }
+  return {
+    id: proximoId(),
+    atualizadoEm: CARIMBO,
+    nome,
+    nomeNormalizado: nome,
+    sinonimos: [],
+    basico,
+  }
 }
 
 const ovo = ing('ovo')
@@ -178,7 +181,11 @@ describe('sugerirReceitas: naGeladeira (para o "Cozinhei!")', () => {
   it('lista o que a receita usa e está na despensa, inclusive opcionais, sem básicos', () => {
     const omelete = receita('Omelete', [ovo, queijo, sal, opc(cebolinha)])
 
-    const { agora } = sugerirReceitas(naDespensa(ovo, queijo, cebolinha, sal, tomate), [omelete], HOJE)
+    const { agora } = sugerirReceitas(
+      naDespensa(ovo, queijo, cebolinha, sal, tomate),
+      [omelete],
+      HOJE,
+    )
 
     // Nem o sal (básico) nem o tomate (fora da receita) entram.
     expect(agora[0].naGeladeira).toEqual([ovo, queijo, cebolinha])
@@ -209,7 +216,11 @@ describe('sugerirReceitas: ordenação', () => {
   })
 
   it('desempata pelo nome em ordem alfabética do português', () => {
-    const receitas = [receita('Ovo frito', [ovo]), receita('Abobrinha', [ovo]), receita('Égua', [ovo])]
+    const receitas = [
+      receita('Ovo frito', [ovo]),
+      receita('Abobrinha', [ovo]),
+      receita('Égua', [ovo]),
+    ]
 
     const { agora } = sugerirReceitas(naDespensa(ovo), receitas, HOJE)
 

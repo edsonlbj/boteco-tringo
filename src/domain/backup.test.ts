@@ -169,7 +169,9 @@ describe('validarBackup: arquivos da versão 1 (antes da Fase 6)', () => {
           tags: [],
         },
       ],
-      despensa: [{ id: 'id-4', atualizadoEm: CARIMBO, ingredienteId: 'id-1', validade: '2026-12-10' }],
+      despensa: [
+        { id: 'id-4', atualizadoEm: CARIMBO, ingredienteId: 'id-1', validade: '2026-12-10' },
+      ],
       ingredientesReceita: [
         { receitaId: 'id-3', ingredienteId: 'id-1', quantidade: 2, ordem: 0 },
         { receitaId: 'id-3', ingredienteId: 'id-2', opcional: true, ordem: 1 },

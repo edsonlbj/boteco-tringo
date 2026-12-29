@@ -38,21 +38,30 @@ class NuvemFalsa implements Nuvem {
 
   async enviar(d: Diferenca, lapides: Exclusao[]): Promise<void> {
     const f = this.foto
-    const semIds = <T extends { id: string }>(lista: T[], ids: string[]) => lista.filter((x) => !ids.includes(x.id))
+    const semIds = <T extends { id: string }>(lista: T[], ids: string[]) =>
+      lista.filter((x) => !ids.includes(x.id))
     const porId = <T extends { id: string }>(lista: T[], novos: T[]) => [
-      ...semIds(lista, novos.map((n) => n.id)),
+      ...semIds(
+        lista,
+        novos.map((n) => n.id),
+      ),
       ...structuredClone(novos),
     ]
     f.ingredientes = porId(semIds(f.ingredientes, d.ingredientes.apagar), d.ingredientes.gravar)
     f.despensa = porId(semIds(f.despensa, d.despensa.apagar), d.despensa.gravar)
     f.receitas = porId(semIds(f.receitas, d.receitas.apagar), d.receitas.gravar)
-    const chave = (l: { receitaId: string; ingredienteId: string }) => `${l.receitaId}|${l.ingredienteId}`
-    const tirar = new Set([...d.ingredientesReceita.apagar, ...d.ingredientesReceita.gravar].map(chave))
+    const chave = (l: { receitaId: string; ingredienteId: string }) =>
+      `${l.receitaId}|${l.ingredienteId}`
+    const tirar = new Set(
+      [...d.ingredientesReceita.apagar, ...d.ingredientesReceita.gravar].map(chave),
+    )
     f.ingredientesReceita = [
       ...f.ingredientesReceita.filter((l) => !tirar.has(chave(l))),
       ...structuredClone(d.ingredientesReceita.gravar),
     ]
-    const outrasLapides = f.exclusoes.filter((x) => !lapides.some((l) => l.tabela === x.tabela && l.id === x.id))
+    const outrasLapides = f.exclusoes.filter(
+      (x) => !lapides.some((l) => l.tabela === x.tabela && l.id === x.id),
+    )
     f.exclusoes = [...outrasLapides, ...structuredClone(lapides)]
   }
 }
@@ -96,7 +105,11 @@ describe('sincronizar', () => {
     const nuvem = new NuvemFalsa()
     await sincronizar(nuvem)
 
-    expect(await sincronizar(nuvem)).toEqual({ enviados: 0, recebidos: 0, precisaDeOutraRodada: false })
+    expect(await sincronizar(nuvem)).toEqual({
+      enviados: 0,
+      recebidos: 0,
+      precisaDeOutraRodada: false,
+    })
   })
 
   it('uma exclusão neste aparelho apaga na nuvem, e a lápide local é limpa depois', async () => {
@@ -117,7 +130,13 @@ describe('sincronizar', () => {
     const nuvem = new NuvemFalsa()
     // Na nuvem há um ingrediente que este aparelho não tem.
     nuvem.foto.ingredientes = [
-      { id: crypto.randomUUID(), nome: 'Ovo', nomeNormalizado: 'ovo', sinonimos: [], atualizadoEm: '2026-12-13T10:00:00.000Z' },
+      {
+        id: crypto.randomUUID(),
+        nome: 'Ovo',
+        nomeNormalizado: 'ovo',
+        sinonimos: [],
+        atualizadoEm: '2026-12-13T10:00:00.000Z',
+      },
     ]
     // Enquanto o download "demora", o usuário põe um tomate na geladeira.
     nuvem.duranteODownload = async () => {

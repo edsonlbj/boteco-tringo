@@ -137,6 +137,7 @@ Há dois tipos de step:
 | Instalar Node.js | `actions/setup-node`, lendo `.nvmrc` | Mesma versão do Node que você usa localmente |
 | Instalar dependências | `npm ci` | Instalação exata do `package-lock.json` |
 | Lint | `npm run lint` | Mais rápido; falha cedo |
+| Formatação | `npm run format:check` | Prettier, sem corrigir ([guia](qualidade.md)) |
 | Testes | `npm run test:run` | Vitest uma vez (sem watch) |
 | Build | `npm run build` | Inclui `tsc -b`, então cobre o typecheck |
 
@@ -156,7 +157,8 @@ Ou seja, o `npm ci` é reprodutível. Se você esquecer de commitar o
 ## 4. Usando no dia a dia
 
 1. Crie o branch e trabalhe normalmente (fluxo do `AGENTS.md`).
-2. Rode localmente `npm run test:run`, `npm run lint` e `npm run build`. O CI
+2. Rode localmente `npm run test:run`, `npm run lint`, `npm run format:check` e
+   `npm run build` (os hooks do git já rodam parte disso: [guia](qualidade.md)). O CI
    **não substitui** isso: ele é a segunda barreira, não a primeira. Achar o
    erro localmente é mais rápido do que esperar a VM.
 3. Abra a PR. Na aba **Checks** (ou no rodapé da PR) aparece

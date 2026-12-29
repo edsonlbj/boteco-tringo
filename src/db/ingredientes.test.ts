@@ -110,13 +110,17 @@ describe('buscarIngrediente', () => {
 
 describe('schema do banco', () => {
   it('o índice único impede dois ingredientes com a mesma chave', async () => {
-    await db.ingredientes.add(ingredienteDeTeste({ nome: 'Ovo', nomeNormalizado: 'ovo', sinonimos: [] }))
+    await db.ingredientes.add(
+      ingredienteDeTeste({ nome: 'Ovo', nomeNormalizado: 'ovo', sinonimos: [] }),
+    )
 
     // Gravar direto (sem obterOuCriarIngrediente) uma chave repetida: o
     // próprio banco recusa, com um erro do tipo "ConstraintError".
     // É a última linha de defesa contra duplicatas.
     await expect(
-      db.ingredientes.add(ingredienteDeTeste({ nome: 'Ovos', nomeNormalizado: 'ovo', sinonimos: [] })),
+      db.ingredientes.add(
+        ingredienteDeTeste({ nome: 'Ovos', nomeNormalizado: 'ovo', sinonimos: [] }),
+      ),
     ).rejects.toThrow()
   })
 

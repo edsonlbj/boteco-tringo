@@ -45,7 +45,8 @@ export function TelaConta() {
       await sair()
       setAviso({
         tipo: 'sucesso',
-        texto: 'Você saiu da conta. Seus dados continuam neste aparelho, mas deixam de ser sincronizados.',
+        texto:
+          'Você saiu da conta. Seus dados continuam neste aparelho, mas deixam de ser sincronizados.',
       })
     } catch (erro) {
       const texto = erro instanceof ErroDeLogin ? erro.message : 'Não foi possível sair.'
@@ -111,8 +112,7 @@ export function TelaConta() {
           👤 Conta
         </h2>
         <p className="text-sm text-stone-600">
-          Entrar é opcional. Sem conta, o app funciona normalmente, com os dados só neste
-          aparelho.
+          Entrar é opcional. Sem conta, o app funciona normalmente, com os dados só neste aparelho.
         </p>
       </div>
 

@@ -83,8 +83,7 @@ export type RascunhoReceita = Omit<Receita, 'id' | 'atualizadoEm'> & {
  * Docs: https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions
  */
 export type ResultadoValidacao =
-  | { ok: true; receita: RascunhoReceita }
-  | { ok: false; erros: string[] }
+  { ok: true; receita: RascunhoReceita } | { ok: false; erros: string[] }
 
 // ---------------------------------------------------------------------------
 // Números digitados pelo usuário
