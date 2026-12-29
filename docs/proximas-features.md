@@ -11,7 +11,7 @@ entram em desenvolvimento se ele as aprovar.)
 | # | Feature | Origem | Situação |
 |---|---|---|---|
 | 1.1 | Mudar o nome do aplicativo | dono do projeto | falta escolher o nome |
-| 1.2 | Sincronizar com mais frequência, conforme as ações do usuário | dono do projeto | falta definir as ações |
+| 1.2 | Sincronizar com mais frequência, conforme as ações do usuário | dono do projeto | cenário definido; falta aprovar a solução |
 | 2.1 | Lista de compras | sugestão da IA (Claude) | não avaliada |
 | 2.2 | Navegar pelo catálogo | sugestão da IA (Claude) | não avaliada |
 | 2.3 | Busca e filtros | sugestão da IA (Claude) | não avaliada |
@@ -27,40 +27,54 @@ As decisões técnicas em aberto (Supabase, domínio etc.) continuam em
 
 ### 1.1 Mudar o nome do aplicativo
 
+**Definido pelo dono do projeto (29/12/2026):** mudar **só o que aparece
+para o usuário**, como o link e o nome do app no celular. Nomes internos
+ficam como estão.
+
 **A definir:** o nome novo.
 
-O nome aparece em dois tipos de lugar, e a diferença importa. Analogia:
-trocar o rótulo de um registrador na documentação é inofensivo; trocar o
-**endereço** dele quebra o software que já o usa.
+**Muda (o usuário vê):**
 
-**Texto visível (pode trocar):**
+| O quê | Onde |
+|---|---|
+| Nome do app no celular | `name` e `short_name` (hoje "Tringo") em `vite.config.ts` |
+| Título da aba do navegador | `<title>` em `index.html` |
+| Título no topo do app | `src/App.tsx` |
+| Nome do arquivo de backup e mensagem de erro | `src/domain/backup.ts` |
+| Remetente e texto do e-mail com o código | Brevo e modelos de e-mail do Supabase (painel) |
+| Link | endereço do projeto no Vercel (painel) |
 
-- `index.html` (`<title>`), `vite.config.ts` (manifest do PWA) e o título em
-  `src/App.tsx`;
-- a mensagem de erro e o nome do arquivo de backup em `src/domain/backup.ts`;
-- os testes que conferem esses textos;
-- `README.md`, `AGENTS.md` e os guias em `docs/`;
-- fora do código: o remetente (Brevo) e os modelos de e-mail do Supabase, em
-  dev e prod, e o endereço no Vercel, se for mudar também.
+Os testes que conferem esses textos mudam junto.
 
-**Identificador interno (não trocar sem cuidado):**
+**Não muda (interno):** nome do repositório, `package.json`, projetos do
+Supabase e, principalmente, estes dois:
 
 - `new Dexie('boteco-tringo')`, em `src/db/db.ts`: é o nome do banco no
-  aparelho. Com outro nome, o app abriria um banco **vazio**, e os dados do
-  usuário pareceriam ter sumido.
+  aparelho. Com outro nome, o app abriria um banco **vazio**.
 - `APP_DO_BACKUP`, em `src/domain/backup.ts`: é o que reconhece um backup.
   Com outro valor, os backups antigos seriam recusados.
 
-O mais simples é manter os dois identificadores como estão: o usuário não os
-vê na interface.
+**Cuidado com o link.** O navegador guarda o IndexedDB **por origem** (o
+endereço do site). No link novo, o app começa com o banco vazio, mesmo sem
+mudar nada no código; os dados continuam guardados no link antigo. Analogia:
+o mesmo programa rodando em outro chip, com outra memória. Antes da troca:
 
-**A verificar:** como um PWA já instalado recebe o nome novo. Depende do
-navegador e do sistema; pode ser preciso reinstalar o ícone.
+1. no link antigo, entrar na conta e sincronizar, ou exportar um backup;
+2. abrir o link novo, entrar na conta ou importar o backup, e instalar o app
+   de novo no celular;
+3. manter o link antigo no ar até todos terem migrado.
+
+**A verificar:** como um PWA já instalado recebe o nome novo, se o link não
+mudar. Depende do navegador e do sistema.
+
 Docs: <https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/name>
+      <https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria>
 
 ### 1.2 Sincronizar com mais frequência, conforme as ações do usuário
 
-**A definir:** quais ações devem disparar uma sincronização.
+**Cenário que preocupa o dono do projeto (29/12/2026):** adicionar
+ingredientes, sair do app logo em seguida, e a mudança não chegar à nuvem.
+É uma preocupação preventiva: o problema não foi observado.
 
 **O que já existe** (`src/db/sincronizador.ts`), com alguém logado:
 
@@ -72,26 +86,33 @@ Docs: <https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifes
 | O app voltar para a frente da tela | na hora |
 | Botão "Sincronizar agora" | na hora |
 
-Ou seja, o que o usuário **grava** já é enviado logo em seguida. A lacuna é
-**receber**: com o app aberto e parado na frente, uma mudança feita em outro
-aparelho só chega no próximo gatilho.
+**O cenário pode acontecer.** A mudança espera 2 s antes de ser enviada. Se o
+app for fechado ou suspenso nesse intervalo (ou no meio do envio), ela não
+sai naquele momento.
 
-**Candidatas, para começar a conversa** (levantadas pela IA; nenhuma foi
-decidida):
+**Mas nada se perde.** Ela já está gravada no aparelho, e cada rodada compara
+o aparelho inteiro com a nuvem; então ela sobe na próxima vez que o app abrir
+**naquele aparelho**, com internet. O efeito real é **atraso**: até lá, os
+outros aparelhos não veem a mudança.
 
-- trocar de tela dentro do app, ou só ao abrir "Sugestões";
-- de tempos em tempos, enquanto o app está visível;
-- ao sair do app, sem esperar os 2 s.
+**Proposta da IA (Claude), a aprovar:** sincronizar também quando o app **sai
+da frente da tela**, se houver mudança esperando os 2 s. O evento é o mesmo
+`visibilitychange` já usado na volta, agora com o estado `hidden`. Analogia:
+um *flush* do buffer de escrita antes de desligar o clock.
 
-**Perguntas a responder:**
+- Só dispara com mudança pendente, então quase não aumenta o consumo.
+- **Não é garantia.** Uma rodada baixa, compara e envia, e o celular pode
+  suspender o app no meio. Aí vale o de sempre: sobe na próxima abertura.
+- Complemento possível: reduzir os 2 s, ao custo de mais rodadas.
 
-- [ ] Que situação motivou o pedido? Ex.: a geladeira do celular demorou a
-      aparecer no computador.
-- [ ] Quais ações entram na lista?
-- [ ] Qual o intervalo mínimo entre rodadas? Cada uma consulta a nuvem e
-      gasta bateria, dados e a cota do plano gratuito.
-- [ ] Mais rodadas tornam mais provável dois aparelhos sincronizarem juntos.
-      Rever a [decisão G](fase-6.md#g-corrida-entre-dois-aparelhos-sincronizando-juntos)?
+**A definir:**
+
+- [ ] Aprovar a proposta?
+- [ ] Incluir outras ações? Ex.: sincronizar ao trocar de tela, ou de tempos
+      em tempos com o app aberto. Isso resolve outro problema: **receber**
+      mais cedo o que mudou em outro aparelho.
+
+Docs: <https://developer.mozilla.org/pt-BR/docs/Web/API/Document/visibilitychange_event>
 
 ---
 
