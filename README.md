@@ -85,3 +85,6 @@ Detalhes em [`docs/ci.md`](docs/ci.md).
 - [x] **Catálogo de receitas** embutido no app ([guia](docs/catalogo.md)):
   - [x] receitas em JSON, com ingredientes e quantidades separados
   - [x] usar o catálogo nas sugestões
+
+**Próximas features** (pedidas pelo dono do projeto e, à parte, sugestões da
+IA): [`docs/proximas-features.md`](docs/proximas-features.md).
