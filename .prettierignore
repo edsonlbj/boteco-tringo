@@ -1,0 +1,14 @@
+# O que o Prettier NÃO deve formatar (mesma sintaxe do .gitignore, cujo
+# conteúdo ele também já respeita: node_modules/, dist/ etc.).
+# Guia: docs/qualidade.md
+
+# Texto escrito à mão: as quebras de linha e tabelas são escolha nossa.
+*.md
+
+# Dados do catálogo de receitas: layout próprio (docs/catalogo.md).
+Receitas/
+
+# Arquivos GERADOS por ferramentas: a próxima geração desfaria a formatação.
+package-lock.json
+src/db/supabase.types.ts
+supabase/config.jsonc
