@@ -58,7 +58,9 @@ web**, e usa este projeto para **aprender** desenvolvimento web. Por isso:
 | Dados locais | Dexie (IndexedDB) |
 | Nuvem (opcional) | Supabase: Auth, Postgres + RLS (`@supabase/supabase-js`); migrations em `supabase/migrations/` |
 | Testes | Vitest + jsdom + Testing Library (+ jest-dom) |
-| Lint | oxlint (`.oxlintrc.json`) |
+| Lint | oxlint (`.oxlintrc.json`); não adicionar ESLint (motivo em `docs/qualidade.md`) |
+| Formatação | Prettier (`.prettierrc.json`, `.prettierignore`) |
+| Hooks do git | husky (`.husky/`) + lint-staged (`lint-staged.config.js`) |
 | PWA | vite-plugin-pwa (manifest configurado em `vite.config.ts`) |
 | Node | versão definida em `.nvmrc` |
 | CI | GitHub Actions: `ci.yml` (lint, testes, build) e `banco.yml` (Supabase local: migrations + testes SQL); `deploy-banco.yml` (migrations na produção, após o merge) |
@@ -72,14 +74,20 @@ npm test                     # testes em modo watch
 npm run test:run             # testes uma vez
 npm run test:db              # testes SQL do banco (exige Supabase local: `npx supabase start`, com Docker)
 npm run typecheck            # checagem de tipos (tsc -b)
-npm run lint                 # oxlint
+npm run lint                 # oxlint (avisos também falham)
+npm run format               # formata tudo com o Prettier
+npm run format:check         # só verifica a formatação (usado no CI)
 npm run build                # build de produção em dist/ (inclui typecheck)
 npm run preview              # serve dist/ (para testar PWA/offline)
 npm run generate-pwa-assets  # regera ícones PNG a partir de public/icon.svg
 ```
 
 **Antes de considerar uma tarefa concluída**, rode: `npm run test:run`,
-`npm run lint` e `npm run build`. Todos devem passar.
+`npm run lint`, `npm run format:check` e `npm run build`. Todos devem passar.
+
+**Hooks do git** (guia: `docs/qualidade.md`): o commit roda Prettier, oxlint e
+typecheck; o push roda os testes. Não use `--no-verify`: se o hook barrar,
+corrija a causa.
 
 ### Ambiente
 
@@ -186,12 +194,13 @@ Função pura (ex.: `sugerirReceitas(despensa, receitas)` em `domain/`):
   - Nomes sugeridos: `feature/<descricao-curta>` (ex.: `feature/tela-despensa`)
     ou `fase-N/<descricao-curta>` (ex.: `fase-1/modelo-de-dados`).
 - **Ao concluir a atividade, abra uma Pull Request** do branch para a `main`
-  (ex.: `gh pr create`), depois que `npm run test:run`, `npm run lint` e
-  `npm run build` passarem. A descrição da PR deve resumir o que foi feito, o
+  (ex.: `gh pr create`), depois que `npm run test:run`, `npm run lint`,
+  `npm run format:check` e `npm run build` passarem. A descrição da PR deve resumir o que foi feito, o
   porquê e como testar. Não faça o merge da PR: quem revisa e aprova é o usuário.
 - Mensagens de commit em português, com um título curto e um corpo explicando o quê e o porquê.
 - **CI (GitHub Actions)**: o workflow `.github/workflows/ci.yml` roda
-  `npm ci`, `npm run lint`, `npm run test:run` e `npm run build` em toda PR
+  `npm ci`, `npm run lint`, `npm run format:check`, `npm run test:run` e
+  `npm run build` em toda PR
   para a `main` e em todo push na `main`. O resultado aparece na aba "Checks"
   da PR. Guia: `docs/ci.md`.
   - O CI **não substitui** rodar os comandos localmente antes da PR.

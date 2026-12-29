@@ -34,13 +34,20 @@ Sem isso, o app funciona normalmente, só sem login. Detalhes em
 | `npm run test:db` | Roda os testes SQL do banco (exige Docker e `npx supabase start`; no dia a dia, quem roda é o CI) |
 | `npm run typecheck` | Checa os tipos do TypeScript |
 | `npm run lint` | Procura problemas comuns no código (oxlint) |
+| `npm run format` | Formata o código (Prettier); `format:check` só verifica |
 | `npm run build` | Gera a versão de produção em `dist/` |
 | `npm run preview` | Serve a pasta `dist/` localmente (teste do PWA/offline) |
 | `npm run generate-pwa-assets` | Regera os ícones PNG a partir de `public/icon.svg` |
 
+## Hooks de qualidade
+
+O `npm install` ativa hooks do git: o commit formata e verifica o código (lint
+e tipos), e o push roda os testes. Se algo falhar, a operação é cancelada.
+Detalhes em [`docs/qualidade.md`](docs/qualidade.md).
+
 ## Integração contínua (CI)
 
-Toda Pull Request para a `main` passa automaticamente por lint, testes e build
+Toda Pull Request para a `main` passa automaticamente por lint, formatação, testes e build
 no [GitHub Actions](https://docs.github.com/pt/actions). As que mexem em
 `supabase/` também sobem um Supabase local, aplicam as migrations e rodam os
 testes de segurança do banco. O resultado aparece na aba **Checks** da PR.

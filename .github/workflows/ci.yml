@@ -10,7 +10,8 @@
 # publica o resultado (✅/❌) na aba "Checks" da Pull Request.
 #
 # Os passos aqui são os mesmos que o AGENTS.md manda rodar à mão antes de
-# abrir uma PR: `npm run lint`, `npm run test:run` e `npm run build`.
+# abrir uma PR: `npm run lint`, `npm run format:check`, `npm run test:run` e
+# `npm run build`.
 #
 # Guia completo, linha a linha: docs/ci.md
 # Referência da sintaxe:
@@ -84,11 +85,17 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      # 5. Testes (Vitest), uma vez só (sem modo watch, que nunca terminaria).
+      # 5. Formatação (Prettier). `format:check` só VERIFICA, não corrige: falha se
+      # algum arquivo não estiver formatado (ex.: commit feito com --no-verify,
+      # que pula o hook). Para corrigir: `npm run format`. Guia: docs/qualidade.md
+      - name: Formatação
+        run: npm run format:check
+
+      # 6. Testes (Vitest), uma vez só (sem modo watch, que nunca terminaria).
       - name: Testes
         run: npm run test:run
 
-      # 6. Build de produção. O script `build` roda `tsc -b` (checagem de tipos)
+      # 7. Build de produção. O script `build` roda `tsc -b` (checagem de tipos)
       #    antes do `vite build`, então este passo também cobre o typecheck.
       - name: Build
         run: npm run build
