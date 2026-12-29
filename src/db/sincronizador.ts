@@ -141,7 +141,8 @@ export async function pedirSincronizacao(): Promise<void> {
     if (!navigator.onLine) {
       definirEstado({ situacao: 'sem-conexao', ultimaVez: ultimaVez() })
     } else {
-      const mensagem = erro instanceof ErroDeSincronizacao ? erro.message : 'Não foi possível sincronizar.'
+      const mensagem =
+        erro instanceof ErroDeSincronizacao ? erro.message : 'Não foi possível sincronizar.'
       definirEstado({ situacao: 'erro', mensagem, ultimaVez: ultimaVez() })
     }
   } finally {

@@ -36,7 +36,14 @@ export async function aparelhoTemDados(): Promise<boolean> {
  * conta, se ela já os tinha sincronizado, continuam a salvo na nuvem dela.
  */
 export async function substituirDadosPelosDe(userId: string): Promise<void> {
-  const tabelas = [db.ingredientes, db.despensa, db.receitas, db.ingredientesReceita, db.exclusoes, db.metadados]
+  const tabelas = [
+    db.ingredientes,
+    db.despensa,
+    db.receitas,
+    db.ingredientesReceita,
+    db.exclusoes,
+    db.metadados,
+  ]
   await db.transaction('rw', tabelas, async () => {
     await Promise.all(tabelas.map((tabela) => tabela.clear()))
     await definirDono(userId)

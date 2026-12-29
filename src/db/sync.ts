@@ -90,7 +90,9 @@ async function aplicarNoAparelho(foto: Foto, d: Diferenca): Promise<boolean> {
     // Aqui usamos as tabelas DIRETO, e não removerDaDespensa/excluirReceita:
     // essas criariam lápides e avisariam "mudou", e esta escrita é da
     // própria sincronização, não do usuário.
-    await db.ingredientesReceita.bulkDelete(d.ingredientesReceita.apagar.map((l) => [l.receitaId, l.ingredienteId]))
+    await db.ingredientesReceita.bulkDelete(
+      d.ingredientesReceita.apagar.map((l) => [l.receitaId, l.ingredienteId]),
+    )
     await db.despensa.bulkDelete(d.despensa.apagar)
     await db.receitas.bulkDelete(d.receitas.apagar)
     await db.ingredientes.bulkDelete(d.ingredientes.apagar)

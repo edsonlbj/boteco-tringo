@@ -95,7 +95,10 @@ export async function enviarCodigo(emailDigitado: string): Promise<void> {
  * `type: 'email'` = "código recebido por e-mail". Serve tanto para quem já
  * tinha conta quanto para quem acabou de ser criado no passo 1.
  */
-export async function confirmarCodigo(emailDigitado: string, codigoDigitado: string): Promise<void> {
+export async function confirmarCodigo(
+  emailDigitado: string,
+  codigoDigitado: string,
+): Promise<void> {
   const email = normalizarEmail(emailDigitado)
   const codigo = limparCodigo(codigoDigitado)
   if (!codigoValido(codigo)) {

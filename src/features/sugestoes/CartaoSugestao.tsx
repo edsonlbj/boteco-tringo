@@ -213,7 +213,9 @@ export function CartaoSugestao({ sugestao, onCozinhar, onSalvar }: CartaoSugesta
 
       {/* <details>: abre e fecha sem JavaScript (veja a Fase 3). */}
       <details className="text-stone-800">
-        <summary className="cursor-pointer text-sm font-medium text-orange-800">Ver receita</summary>
+        <summary className="cursor-pointer text-sm font-medium text-orange-800">
+          Ver receita
+        </summary>
         <ul aria-label={`Ingredientes de ${receita.nome}`} className="mt-2 space-y-0.5">
           {ingredientes.map(({ ingrediente, uso }) => {
             const falta = idsFaltando.has(ingrediente.id)

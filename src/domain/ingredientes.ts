@@ -124,7 +124,6 @@ export function encontrarIngrediente(
 ): Ingrediente | undefined {
   const chave = chaveDoIngrediente(nome)
   return lista.find(
-    (ingrediente) =>
-      ingrediente.nomeNormalizado === chave || ingrediente.sinonimos.includes(chave),
+    (ingrediente) => ingrediente.nomeNormalizado === chave || ingrediente.sinonimos.includes(chave),
   )
 }

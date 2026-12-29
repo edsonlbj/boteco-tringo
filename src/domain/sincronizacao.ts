@@ -147,7 +147,15 @@ function conteudoItem(item: ItemDespensa): string {
 }
 
 function conteudoReceita(r: Receita): string {
-  return JSON.stringify([r.id, r.nome, r.modoPreparo, r.porcoes, r.tempo ?? null, r.tags, ms(r.atualizadoEm)])
+  return JSON.stringify([
+    r.id,
+    r.nome,
+    r.modoPreparo,
+    r.porcoes,
+    r.tempo ?? null,
+    r.tags,
+    ms(r.atualizadoEm),
+  ])
 }
 
 function conteudoLigacao(l: IngredienteReceita): string {
@@ -179,7 +187,10 @@ function receitasComLigacoes(foto: Foto): ReceitaComLigacoes[] {
     lista.push(ligacao)
     porReceita.set(ligacao.receitaId, lista)
   }
-  return foto.receitas.map((registro) => ({ registro, ligacoes: porReceita.get(registro.id) ?? [] }))
+  return foto.receitas.map((registro) => ({
+    registro,
+    ligacoes: porReceita.get(registro.id) ?? [],
+  }))
 }
 
 /**
@@ -286,7 +297,14 @@ export function mesclar(local: Foto, nuvem: Foto, agora: string): Foto {
     (i) => i,
     conteudoIngrediente,
   )
-  const despensa = mesclarTabela('despensa', local.despensa, nuvem.despensa, lapides, (i) => i, conteudoItem)
+  const despensa = mesclarTabela(
+    'despensa',
+    local.despensa,
+    nuvem.despensa,
+    lapides,
+    (i) => i,
+    conteudoItem,
+  )
   const receitas = mesclarTabela(
     'receitas',
     receitasComLigacoes(local),
@@ -346,7 +364,9 @@ export function mesclar(local: Foto, nuvem: Foto, agora: string): Foto {
   // --- Receitas: redireciona as ligações de cada receita viva --------------
   const receitasFinais: Receita[] = []
   const ligacoesFinais: IngredienteReceita[] = []
-  for (const { registro, ligacoes } of [...receitas.vivos].sort((a, b) => porId(a.registro, b.registro))) {
+  for (const { registro, ligacoes } of [...receitas.vivos].sort((a, b) =>
+    porId(a.registro, b.registro),
+  )) {
     const ajustadas: IngredienteReceita[] = []
     const jaUsados = new Set<Id>()
     // Pela ordem da receita, para que, se dois ingredientes viraram um só,
@@ -389,7 +409,12 @@ export function mesclar(local: Foto, nuvem: Foto, agora: string): Foto {
  */
 export function diferencas(de: Foto, para: Foto): Diferenca {
   return {
-    ingredientes: diferencaDaTabela(de.ingredientes, para.ingredientes, (i) => i.id, conteudoIngrediente),
+    ingredientes: diferencaDaTabela(
+      de.ingredientes,
+      para.ingredientes,
+      (i) => i.id,
+      conteudoIngrediente,
+    ),
     despensa: diferencaDaTabela(de.despensa, para.despensa, (i) => i.id, conteudoItem),
     receitas: diferencaDaTabela(de.receitas, para.receitas, (r) => r.id, conteudoReceita),
     ingredientesReceita: (() => {
@@ -443,7 +468,11 @@ export function diferencaVazia(d: Diferenca): boolean {
  * A função principal: dadas as duas fotos, o plano completo. É ela que o
  * src/db/sync.ts chama.
  */
-export function planejarSincronizacao(local: Foto, nuvem: Foto, agora: string): PlanoDeSincronizacao {
+export function planejarSincronizacao(
+  local: Foto,
+  nuvem: Foto,
+  agora: string,
+): PlanoDeSincronizacao {
   const mesclado = mesclar(local, nuvem, agora)
   const lapidesDaNuvem = unirLapides(nuvem.exclusoes)
   return {

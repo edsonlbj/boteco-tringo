@@ -58,7 +58,10 @@ describe('App', () => {
     await screen.findByText(/Sua geladeira está vazia/)
 
     // A tela atual é marcada com aria-current="page".
-    expect(screen.getByRole('button', { name: 'Geladeira' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('button', { name: 'Geladeira' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
 
     await usuario.click(screen.getByRole('button', { name: 'Receitas' }))
 
@@ -71,7 +74,10 @@ describe('App', () => {
     await usuario.click(screen.getByRole('button', { name: 'Sugestões' }))
 
     expect(screen.getByRole('heading', { name: /Sugestões/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Sugestões' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('button', { name: 'Sugestões' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
     await screen.findByText(/Sua geladeira está vazia/)
   })
 

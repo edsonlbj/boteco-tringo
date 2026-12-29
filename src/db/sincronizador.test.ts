@@ -58,7 +58,8 @@ afterEach(() => {
 async function esperarRodadas() {
   await vi.waitFor(() => {
     const { situacao } = obterEstadoDaSincronizacao()
-    if (situacao === 'desligada' || situacao === 'sincronizando') throw new Error('rodada em andamento')
+    if (situacao === 'desligada' || situacao === 'sincronizando')
+      throw new Error('rodada em andamento')
   })
 }
 
@@ -106,7 +107,9 @@ describe('sincronizador', () => {
   })
 
   it('erro da nuvem vira o estado "erro", com a mensagem', async () => {
-    sincronizarFalso.mockRejectedValue(new ErroDeSincronizacao('Não foi possível ler a despensa: falhou'))
+    sincronizarFalso.mockRejectedValue(
+      new ErroDeSincronizacao('Não foi possível ler a despensa: falhou'),
+    )
 
     parar = iniciarSincronizacao(nuvem, ANA)
     await esperarRodadas()

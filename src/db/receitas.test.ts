@@ -89,7 +89,12 @@ describe('salvarReceita', () => {
 
   it('não grava nada se um ingrediente for inválido (transação desfeita)', async () => {
     const promessa = salvarReceita(
-      rascunho({ ingredientes: [{ nome: 'Ovo', opcional: false }, { nome: '!!!', opcional: false }] }),
+      rascunho({
+        ingredientes: [
+          { nome: 'Ovo', opcional: false },
+          { nome: '!!!', opcional: false },
+        ],
+      }),
     )
 
     await expect(promessa).rejects.toThrow('Nome de ingrediente inválido')
@@ -100,7 +105,12 @@ describe('salvarReceita', () => {
 
   it('o banco recusa ingrediente repetido na mesma receita', async () => {
     const promessa = salvarReceita(
-      rascunho({ ingredientes: [{ nome: 'Ovo', opcional: false }, { nome: 'ovos', opcional: true }] }),
+      rascunho({
+        ingredientes: [
+          { nome: 'Ovo', opcional: false },
+          { nome: 'ovos', opcional: true },
+        ],
+      }),
     )
 
     await expect(promessa).rejects.toThrow()
@@ -131,7 +141,9 @@ describe('excluirReceita', () => {
 
   it('não mexe nas outras receitas', async () => {
     const id = await salvarReceita(rascunho())
-    await salvarReceita(rascunho({ nome: 'Ovo cozido', ingredientes: [{ nome: 'Ovo', opcional: false }] }))
+    await salvarReceita(
+      rascunho({ nome: 'Ovo cozido', ingredientes: [{ nome: 'Ovo', opcional: false }] }),
+    )
 
     await excluirReceita(id)
 
@@ -147,7 +159,9 @@ describe('listarReceitas', () => {
   it('ordena as receitas pelo nome (pt-BR) e mantém a ordem dos ingredientes', async () => {
     // Os ingredientes são criados nesta ordem: Ovo, Açúcar, Leite. A receita
     // "Pudim" os usa em outra ordem, que deve ser respeitada na listagem.
-    await salvarReceita(rascunho({ nome: 'Ovo frito', ingredientes: [{ nome: 'Ovo', opcional: false }] }))
+    await salvarReceita(
+      rascunho({ nome: 'Ovo frito', ingredientes: [{ nome: 'Ovo', opcional: false }] }),
+    )
     await salvarReceita(
       rascunho({
         nome: 'Pudim',
@@ -158,7 +172,9 @@ describe('listarReceitas', () => {
         ],
       }),
     )
-    await salvarReceita(rascunho({ nome: 'arroz doce', ingredientes: [{ nome: 'Arroz', opcional: false }] }))
+    await salvarReceita(
+      rascunho({ nome: 'arroz doce', ingredientes: [{ nome: 'Arroz', opcional: false }] }),
+    )
 
     expect(await resumo()).toEqual([
       { nome: 'arroz doce', ingredientes: ['Arroz'] },

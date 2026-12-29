@@ -33,7 +33,9 @@ async function criarBancoDaFase5() {
     ingredientesReceita: '[receitaId+ingredienteId], receitaId, ingredienteId',
   })
   // Sem passar o id: o auto-incremento dá 1, 2, 3... como na Fase 5.
-  const ovo = await antigo.table('ingredientes').add({ nome: 'Ovo', nomeNormalizado: 'ovo', sinonimos: [] })
+  const ovo = await antigo
+    .table('ingredientes')
+    .add({ nome: 'Ovo', nomeNormalizado: 'ovo', sinonimos: [] })
   const sal = await antigo
     .table('ingredientes')
     .add({ nome: 'Sal', nomeNormalizado: 'sal', sinonimos: [], basico: true })

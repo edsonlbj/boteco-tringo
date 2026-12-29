@@ -35,7 +35,12 @@ function ingrediente(id: string, nome: string, atualizadoEm = ONTEM): Ingredient
   return { id, nome, nomeNormalizado: nome.toLowerCase(), sinonimos: [], atualizadoEm }
 }
 
-function item(id: string, ingredienteId: string, atualizadoEm = ONTEM, extra: Partial<ItemDespensa> = {}): ItemDespensa {
+function item(
+  id: string,
+  ingredienteId: string,
+  atualizadoEm = ONTEM,
+  extra: Partial<ItemDespensa> = {},
+): ItemDespensa {
   return { id, ingredienteId, atualizadoEm, ...extra }
 }
 
@@ -94,7 +99,11 @@ describe('a última escrita vence', () => {
     const naNuvem = receita(ID_R, 'Molho', ONTEM)
     const noAparelho = { ...receita(ID_R, 'Molho da vó', HOJE) }
 
-    const plano = planejarSincronizacao(foto({ receitas: [noAparelho] }), foto({ receitas: [naNuvem] }), AGORA)
+    const plano = planejarSincronizacao(
+      foto({ receitas: [noAparelho] }),
+      foto({ receitas: [naNuvem] }),
+      AGORA,
+    )
 
     expect(plano.paraNuvem.receitas.gravar).toEqual([noAparelho])
     expect(plano.paraLocal.receitas.gravar).toEqual([])
@@ -104,7 +113,11 @@ describe('a última escrita vence', () => {
     const naNuvem = receita(ID_R, 'Molho da vó', HOJE)
     const noAparelho = receita(ID_R, 'Molho', ONTEM)
 
-    const plano = planejarSincronizacao(foto({ receitas: [noAparelho] }), foto({ receitas: [naNuvem] }), AGORA)
+    const plano = planejarSincronizacao(
+      foto({ receitas: [noAparelho] }),
+      foto({ receitas: [naNuvem] }),
+      AGORA,
+    )
 
     expect(plano.paraLocal.receitas.gravar).toEqual([naNuvem])
     expect(plano.paraNuvem.receitas.gravar).toEqual([])
@@ -116,7 +129,11 @@ describe('a última escrita vence', () => {
 
     // "Celular" e "computador" rodando a mesma regra com os lados trocados.
     const noCelular = mesclar(foto({ receitas: [versao1] }), foto({ receitas: [versao2] }), AGORA)
-    const noComputador = mesclar(foto({ receitas: [versao2] }), foto({ receitas: [versao1] }), AGORA)
+    const noComputador = mesclar(
+      foto({ receitas: [versao2] }),
+      foto({ receitas: [versao1] }),
+      AGORA,
+    )
 
     expect(noCelular.receitas).toEqual(noComputador.receitas)
   })
@@ -127,7 +144,11 @@ describe('diferenças de formato que NÃO são diferenças de conteúdo', () => 
     const noAparelho = ingrediente(ID_A, 'Tomate', '2026-12-13T10:00:00.000Z')
     const naNuvem = { ...noAparelho, atualizadoEm: '2026-12-13T10:00:00+00:00' }
 
-    const plano = planejarSincronizacao(foto({ ingredientes: [noAparelho] }), foto({ ingredientes: [naNuvem] }), AGORA)
+    const plano = planejarSincronizacao(
+      foto({ ingredientes: [noAparelho] }),
+      foto({ ingredientes: [naNuvem] }),
+      AGORA,
+    )
 
     expect(diferencaVazia(plano.paraLocal)).toBe(true)
     expect(diferencaVazia(plano.paraNuvem)).toBe(true)
@@ -137,7 +158,11 @@ describe('diferenças de formato que NÃO são diferenças de conteúdo', () => 
     const noAparelho = ingrediente(ID_A, 'Tomate') // sem `basico`
     const naNuvem = { ...noAparelho, basico: false }
 
-    const plano = planejarSincronizacao(foto({ ingredientes: [noAparelho] }), foto({ ingredientes: [naNuvem] }), AGORA)
+    const plano = planejarSincronizacao(
+      foto({ ingredientes: [noAparelho] }),
+      foto({ ingredientes: [naNuvem] }),
+      AGORA,
+    )
 
     expect(diferencaVazia(plano.paraNuvem)).toBe(true)
   })
@@ -186,7 +211,9 @@ describe('exclusões (lápides)', () => {
     const plano = planejarSincronizacao(local, nuvem, AGORA)
 
     expect(plano.paraLocal.receitas.apagar).toEqual([ID_R])
-    expect(plano.paraLocal.ingredientesReceita.apagar).toEqual([{ receitaId: ID_R, ingredienteId: ID_A }])
+    expect(plano.paraLocal.ingredientesReceita.apagar).toEqual([
+      { receitaId: ID_R, ingredienteId: ID_A },
+    ])
     expect(plano.paraNuvem.receitas.gravar).toEqual([])
     expect(plano.lapidesParaNuvem).toEqual([]) // a nuvem já tem
   })
@@ -195,7 +222,11 @@ describe('exclusões (lápides)', () => {
     const lapide = { tabela: 'receitas' as const, id: ID_R, apagadoEm: ONTEM }
     const editada = receita(ID_R, 'Molho', HOJE)
 
-    const plano = planejarSincronizacao(foto({ receitas: [editada] }), foto({ exclusoes: [lapide] }), AGORA)
+    const plano = planejarSincronizacao(
+      foto({ receitas: [editada] }),
+      foto({ exclusoes: [lapide] }),
+      AGORA,
+    )
 
     expect(plano.mesclado.receitas).toEqual([editada])
     expect(plano.paraNuvem.receitas.gravar).toEqual([editada])
@@ -204,7 +235,11 @@ describe('exclusões (lápides)', () => {
 
 describe('receitas e ligações viajam juntas', () => {
   it('a lista de ingredientes da versão vencedora substitui a outra', () => {
-    const ingredientes = [ingrediente(ID_A, 'Alface'), ingrediente(ID_B, 'Tomate'), ingrediente(ID_C, 'Cebola')]
+    const ingredientes = [
+      ingrediente(ID_A, 'Alface'),
+      ingrediente(ID_B, 'Tomate'),
+      ingrediente(ID_C, 'Cebola'),
+    ]
     const local = foto({
       ingredientes,
       receitas: [receita(ID_R, 'Salada', ONTEM)],
@@ -219,7 +254,9 @@ describe('receitas e ligações viajam juntas', () => {
     const plano = planejarSincronizacao(local, nuvem, AGORA)
 
     expect(plano.paraLocal.ingredientesReceita.gravar).toEqual([ligacao(ID_R, ID_C, 1)])
-    expect(plano.paraLocal.ingredientesReceita.apagar).toEqual([{ receitaId: ID_R, ingredienteId: ID_B }])
+    expect(plano.paraLocal.ingredientesReceita.apagar).toEqual([
+      { receitaId: ID_R, ingredienteId: ID_B },
+    ])
     expect(diferencaVazia(plano.paraNuvem)).toBe(true)
   })
 })
@@ -244,13 +281,20 @@ describe('ingrediente duplicado entre aparelhos', () => {
     // A receita mudou (a ligação), então ganha carimbo novo.
     expect(plano.mesclado.receitas[0].atualizadoEm).toBe(AGORA)
     // O tomate B vira lápide, para os outros aparelhos também o apagarem.
-    expect(plano.lapidesParaNuvem).toContainEqual({ tabela: 'ingredientes', id: ID_B, apagadoEm: AGORA })
+    expect(plano.lapidesParaNuvem).toContainEqual({
+      tabela: 'ingredientes',
+      id: ID_B,
+      apagadoEm: AGORA,
+    })
     expect(plano.paraLocal.ingredientes.apagar).toEqual([ID_B])
     expect(plano.paraLocal.ingredientes.gravar.map((i) => i.id)).toEqual([ID_A])
   })
 
   it('tomate na geladeira dos dois aparelhos: fica UM item (o mais novo)', () => {
-    const local = foto({ ingredientes: [ingrediente(ID_B, 'Tomate')], despensa: [item(ID_D, ID_B, ONTEM)] })
+    const local = foto({
+      ingredientes: [ingrediente(ID_B, 'Tomate')],
+      despensa: [item(ID_D, ID_B, ONTEM)],
+    })
     const nuvem = foto({
       ingredientes: [ingrediente(ID_A, 'Tomate')],
       despensa: [item(ID_C, ID_A, HOJE, { validade: '2026-12-20' })],
@@ -262,7 +306,11 @@ describe('ingrediente duplicado entre aparelhos', () => {
     expect(plano.mesclado.despensa).toHaveLength(1)
     expect(plano.mesclado.despensa[0].id).toBe(ID_D)
     // ...e o C vira lápide.
-    expect(plano.lapidesParaNuvem).toContainEqual({ tabela: 'despensa', id: ID_C, apagadoEm: AGORA })
+    expect(plano.lapidesParaNuvem).toContainEqual({
+      tabela: 'despensa',
+      id: ID_C,
+      apagadoEm: AGORA,
+    })
   })
 
   it('aparelho atrasado ainda aponta para o tomate que outro aparelho já fundiu', () => {
@@ -272,7 +320,10 @@ describe('ingrediente duplicado entre aparelhos', () => {
       exclusoes: [{ tabela: 'ingredientes', id: ID_B, apagadoEm: HOJE }],
     })
     // Neste aparelho, a geladeira ainda aponta para o B.
-    const local = foto({ ingredientes: [ingrediente(ID_B, 'Tomate', ONTEM)], despensa: [item(ID_C, ID_B)] })
+    const local = foto({
+      ingredientes: [ingrediente(ID_B, 'Tomate', ONTEM)],
+      despensa: [item(ID_C, ID_B)],
+    })
 
     const plano = planejarSincronizacao(local, nuvem, AGORA)
 

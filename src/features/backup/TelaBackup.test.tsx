@@ -97,7 +97,9 @@ describe('TelaBackup', () => {
     expect(confirmacao).toHaveTextContent('1 receita e 1 item na geladeira')
     await usuario.click(within(confirmacao).getByRole('button', { name: 'Restaurar' }))
 
-    expect(await screen.findByText('Backup restaurado: 1 receita e 1 item na geladeira.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Backup restaurado: 1 receita e 1 item na geladeira.'),
+    ).toBeInTheDocument()
     expect((await listarDespensa()).map(({ ingrediente }) => ingrediente.nome)).toEqual(['Ovo'])
     expect((await listarReceitas()).map(({ receita }) => receita.nome)).toEqual(['Omelete'])
   })
@@ -122,9 +124,14 @@ describe('TelaBackup', () => {
     const usuarioSemFiltro = userEvent.setup({ applyAccept: false })
 
     render(<TelaBackup />)
-    await usuario.upload(screen.getByLabelText('Arquivo de backup'), arquivoJSON('{"app": "outro"}'))
+    await usuario.upload(
+      screen.getByLabelText('Arquivo de backup'),
+      arquivoJSON('{"app": "outro"}'),
+    )
 
-    expect(await screen.findByText('Este arquivo não é um backup do Boteco Tringo.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Este arquivo não é um backup do Boteco Tringo.'),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: 'Confirmar restauração' })).not.toBeInTheDocument()
 
     await usuarioSemFiltro.upload(

@@ -30,16 +30,38 @@ const receitas: ReceitaDoArquivo[] = receitasJson
 const doCatalogo = receitas.filter((r) => r.noCatalogo)
 /** Todos os itens do catálogo, com o id da receita para a mensagem de erro. */
 const itens = doCatalogo.flatMap((r) =>
-  r.ingredientes.flatMap((linha) => (linha.itens ?? []).map((item) => ({ receita: r.id, ...item }))),
+  r.ingredientes.flatMap((linha) =>
+    (linha.itens ?? []).map((item) => ({ receita: r.id, ...item })),
+  ),
 )
 
 /** Unidades aceitas, sempre no singular. Uma nova entra aqui de propósito. */
 const UNIDADES = new Set([
-  'g', 'kg', 'ml', 'xícara',
-  'colher', 'colher de sopa', 'colher de chá', 'colher de sobremesa',
-  'pitada', 'fio', 'a gosto',
-  'dente', 'cabeça', 'fatia', 'espiga', 'ramo', 'lata', 'gema', 'peito', 'raspas', 'grãos',
-  'ml de suco', 'colher de sopa de suco', 'g cozido', 'g por unidade',
+  'g',
+  'kg',
+  'ml',
+  'xícara',
+  'colher',
+  'colher de sopa',
+  'colher de chá',
+  'colher de sobremesa',
+  'pitada',
+  'fio',
+  'a gosto',
+  'dente',
+  'cabeça',
+  'fatia',
+  'espiga',
+  'ramo',
+  'lata',
+  'gema',
+  'peito',
+  'raspas',
+  'grãos',
+  'ml de suco',
+  'colher de sopa de suco',
+  'g cozido',
+  'g por unidade',
 ])
 
 describe('dados do catálogo', () => {
@@ -128,7 +150,10 @@ describe('ligarCatalogo', () => {
     id,
     atualizadoEm: '2026-01-01T00:00:00.000Z',
   })
-  const receita = (itens: ItemDoArquivo[], campos: Partial<ReceitaDoArquivo> = {}): ReceitaDoArquivo => ({
+  const receita = (
+    itens: ItemDoArquivo[],
+    campos: Partial<ReceitaDoArquivo> = {},
+  ): ReceitaDoArquivo => ({
     id: 'teste',
     titulo: 'Teste',
     categoria: 'Doce',
@@ -148,7 +173,8 @@ describe('ligarCatalogo', () => {
     ingredientes: Ingrediente[] = [],
     naDespensa: string[] = [],
     nomesDasReceitas: string[] = [],
-  ) => ligarCatalogo([r], [], { ingredientes, idsNaDespensa: new Set(naDespensa), nomesDasReceitas })
+  ) =>
+    ligarCatalogo([r], [], { ingredientes, idsNaDespensa: new Set(naDespensa), nomesDasReceitas })
 
   it('usa o ingrediente do usuário, ou cria um virtual', () => {
     const [r] = ligar(receita([{ nome: 'ovo' }, { nome: 'leite' }]), [criar('u1', 'Ovos')])

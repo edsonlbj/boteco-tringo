@@ -139,14 +139,18 @@ export async function definirValidade(itemId: Id, validade: string | undefined):
  * `.delete()` apaga todos numa operação só. Devolve quantos foram apagados.
  * Docs: https://dexie.org/docs/WhereClause/WhereClause.anyOf()
  */
-export async function removerIngredientesDaDespensa(ingredienteIds: readonly Id[]): Promise<number> {
+export async function removerIngredientesDaDespensa(
+  ingredienteIds: readonly Id[],
+): Promise<number> {
   if (ingredienteIds.length === 0) return 0
   const apagados = await db.transaction('rw', db.despensa, db.exclusoes, async () => {
     // Primeiro descobrimos QUAIS itens serão apagados, para deixar uma
     // lápide para cada um (Fase 6.4); depois apagamos.
     const itens = await db.despensa.where('ingredienteId').anyOf(ingredienteIds).toArray()
     const apagadoEm = agoraISO()
-    await db.exclusoes.bulkPut(itens.map((item) => ({ tabela: 'despensa' as const, id: item.id, apagadoEm })))
+    await db.exclusoes.bulkPut(
+      itens.map((item) => ({ tabela: 'despensa' as const, id: item.id, apagadoEm })),
+    )
     await db.despensa.bulkDelete(itens.map((item) => item.id))
     return itens.length
   })

@@ -195,15 +195,15 @@ describe('validarReceita', () => {
   })
 
   it('aponta a linha do ingrediente sem nome válido', () => {
-    expect(
-      errosDe({ ...camposValidos(), ingredientes: [linha('Ovo'), linha('!!!')] }),
-    ).toEqual(['Ingrediente 2: digite um nome com letras ou números.'])
+    expect(errosDe({ ...camposValidos(), ingredientes: [linha('Ovo'), linha('!!!')] })).toEqual([
+      'Ingrediente 2: digite um nome com letras ou números.',
+    ])
   })
 
   it('linha com quantidade, mas sem nome, é erro (e não linha em branco)', () => {
-    expect(
-      errosDe({ ...camposValidos(), ingredientes: [linha('', { quantidade: '2' })] }),
-    ).toEqual(['Ingrediente 1: digite um nome com letras ou números.'])
+    expect(errosDe({ ...camposValidos(), ingredientes: [linha('', { quantidade: '2' })] })).toEqual(
+      ['Ingrediente 1: digite um nome com letras ou números.'],
+    )
   })
 
   it('recusa ingrediente repetido, inclusive no plural e por sinônimo', () => {
@@ -219,9 +219,9 @@ describe('validarReceita', () => {
   })
 
   it.each(['0', 'um pouco'])('recusa quantidade = "%s"', (quantidade) => {
-    expect(
-      errosDe({ ...camposValidos(), ingredientes: [linha('Ovo', { quantidade })] }),
-    ).toEqual(['Ingrediente 1: a quantidade deve ser um número maior que zero.'])
+    expect(errosDe({ ...camposValidos(), ingredientes: [linha('Ovo', { quantidade })] })).toEqual([
+      'Ingrediente 1: a quantidade deve ser um número maior que zero.',
+    ])
   })
 
   it('aceita quantidade com vírgula e fração', () => {
