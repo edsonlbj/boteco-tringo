@@ -40,28 +40,26 @@ ficam como estão.
 | Nome do app no celular | `name` e `short_name` (hoje "Tringo") em `vite.config.ts` |
 | Título da aba do navegador | `<title>` em `index.html` |
 | Título no topo do app | `src/App.tsx` |
-| Nome do arquivo de backup e mensagem de erro | `src/domain/backup.ts` |
 | Remetente e texto do e-mail com o código | Brevo e modelos de e-mail do Supabase (painel) |
 | Link | endereço do projeto no Vercel (painel) |
 
 Os testes que conferem esses textos mudam junto.
 
 **Não muda (interno):** nome do repositório, `package.json`, projetos do
-Supabase e, principalmente, estes dois:
+Supabase e, principalmente, este:
 
 - `new Dexie('boteco-tringo')`, em `src/db/db.ts`: é o nome do banco no
   aparelho. Com outro nome, o app abriria um banco **vazio**.
-- `APP_DO_BACKUP`, em `src/domain/backup.ts`: é o que reconhece um backup.
-  Com outro valor, os backups antigos seriam recusados.
 
 **Cuidado com o link.** O navegador guarda o IndexedDB **por origem** (o
 endereço do site). No link novo, o app começa com o banco vazio, mesmo sem
 mudar nada no código; os dados continuam guardados no link antigo. Analogia:
 o mesmo programa rodando em outro chip, com outra memória. Antes da troca:
 
-1. no link antigo, entrar na conta e sincronizar, ou exportar um backup;
-2. abrir o link novo, entrar na conta ou importar o backup, e instalar o app
-   de novo no celular;
+1. no link antigo, entrar na conta e sincronizar (sem conta, não há como levar
+   os dados);
+2. abrir o link novo, entrar na mesma conta e instalar o app de novo no
+   celular;
 3. manter o link antigo no ar até todos terem migrado.
 
 **A verificar:** como um PWA já instalado recebe o nome novo, se o link não
@@ -81,7 +79,7 @@ ingredientes, sair do app logo em seguida, e a mudança não chegar à nuvem.
 | Gatilho | Quando |
 |---|---|
 | Entrar na conta, ou abrir o app já logado | na hora |
-| Mudar os dados (geladeira, receitas, importar backup) | 2 s depois da última mudança |
+| Mudar os dados (geladeira, receitas) | 2 s depois da última mudança |
 | A internet voltar | na hora |
 | O app voltar para a frente da tela | na hora |
 | Botão "Sincronizar agora" | na hora |

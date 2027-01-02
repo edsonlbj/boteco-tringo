@@ -2,16 +2,16 @@
  * migracaoUuid.ts — Converte dados do formato antigo (ids numéricos) para o
  * novo (ids UUID + `atualizadoEm`). Fase 6.
  * ===========================================================================
- * Dados no formato antigo podem aparecer em DOIS lugares:
- *   1. no banco de quem já usava o app antes da Fase 6 (veja db/db.ts, que
- *      chama esta função ao atualizar o banco para a versão nova);
- *   2. num arquivo de backup feito antes da Fase 6 (veja backup.ts).
+ * Dados no formato antigo existem no banco de quem já usava o app antes da
+ * Fase 6. O db/db.ts chama esta função ao atualizar esse banco para a versão
+ * nova. Não apague este arquivo: um aparelho que ficou muito tempo sem abrir
+ * o app ainda pode precisar dele.
  *
- * A conversão é a mesma nos dois casos, então ela mora aqui, como função
- * PURA e testável sem banco. O gerador de ids e o instante atual entram como
- * parâmetros para que o teste possa usar valores previsíveis.
+ * A conversão mora aqui, como função PURA e testável sem banco. O gerador de
+ * ids e o instante atual entram como parâmetros para que o teste possa usar
+ * valores previsíveis.
  * Analogia: um conversor de formato de pacote entre a versão 1 e a 2 de um
- * protocolo, escrito uma vez e instanciado nas duas interfaces que precisam.
+ * protocolo.
  *
  * O que muda:
  *   - cada ingrediente, item da despensa e receita ganha um UUID novo;
@@ -24,7 +24,6 @@
  *   Map: https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Map
  *   Omit: https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys
  */
-import type { DadosDoBackup } from './backup'
 import type { Id, Ingrediente, IngredienteReceita, ItemDespensa, Receita } from './tipos'
 
 /** O id antigo: um número dado pelo banco (auto-incremento). */
@@ -54,6 +53,14 @@ export type DadosV1 = {
   ingredientesReceita: IngredienteReceitaV1[]
 }
 
+/** As mesmas tabelas, já no formato novo: o resultado da conversão. */
+export type DadosConvertidos = {
+  ingredientes: Ingrediente[]
+  despensa: ItemDespensa[]
+  receitas: Receita[]
+  ingredientesReceita: IngredienteReceita[]
+}
+
 /**
  * Converte todas as tabelas do formato antigo para o novo.
  *
@@ -62,13 +69,16 @@ export type DadosV1 = {
  * conversão. Isso não deveria acontecer (as telas nunca criam "órfãos"), mas
  * se acontecer, é melhor o app abrir sem aquele item do que não abrir: um
  * erro aqui, durante a atualização do banco, deixaria o usuário sem acesso a
- * NENHUM dado. Para backups, a validação já recusa órfãos antes de chegar
- * aqui (veja backup.ts).
+ * NENHUM dado.
  *
  * @param gerarId função que devolve um UUID novo a cada chamada
  * @param agora   instante ISO usado em `atualizadoEm`
  */
-export function converterDadosV1(dados: DadosV1, gerarId: () => Id, agora: string): DadosDoBackup {
+export function converterDadosV1(
+  dados: DadosV1,
+  gerarId: () => Id,
+  agora: string,
+): DadosConvertidos {
   // "Dicionários" número antigo → UUID novo. Os ids da despensa não
   // precisam de dicionário: ninguém aponta para um item da despensa.
   const novoIdDoIngrediente = new Map<IdV1, Id>()

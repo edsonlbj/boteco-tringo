@@ -54,8 +54,8 @@ export function agoraISO(): string {
 }
 
 /**
- * Formato de um UUID: 8-4-4-4-12 dígitos hexadecimais. Usado para validar
- * ids que chegam de fora (um arquivo de backup, por exemplo).
+ * Formato de um UUID: 8-4-4-4-12 dígitos hexadecimais. Hoje só os testes o
+ * usam, para conferir que os ids gravados no banco são mesmo UUIDs.
  * Docs de expressões regulares: https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Regular_expressions
  */
 const FORMATO_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

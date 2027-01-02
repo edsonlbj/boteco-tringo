@@ -103,7 +103,8 @@ Decisões da fase:
 - ✅ **Schema e Row Level Security** em `supabase/migrations/`, com chaves
   estrangeiras compostas `(id, user_id)` e teste em `supabase/tests/`. PR 6.2.
 
-Pré-requisito sugerido: o **backup em JSON** da Fase 5. Ele já resolve "troquei
+Pré-requisito sugerido: o **backup em JSON** da Fase 5 (removido em 02/01/2027,
+depois que a sincronização ficou pronta). Ele já resolve "troquei
 de celular" sem servidor e obriga a definir um formato de exportação dos dados,
 que ajuda na sincronização depois.
 

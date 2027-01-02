@@ -92,7 +92,7 @@ export type ItemDespensa = Registro & {
    * Data de validade no formato ISO "AAAA-MM-DD" (ex.: "2026-12-31").
    * Guardamos como texto, e não como objeto Date, porque texto ISO:
    *  - ordena corretamente como string ("2026-01-05" < "2026-02-01");
-   *  - vira JSON sem conversão (útil para o backup da Fase 5);
+   *  - vira JSON sem conversão (útil para enviar à nuvem);
    *  - não sofre com fuso horário (uma validade é um DIA, não um instante).
    */
   validade?: string
