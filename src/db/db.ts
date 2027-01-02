@@ -28,9 +28,8 @@
  *   Migrações (upgrade): https://dexie.org/docs/Version/Version.upgrade()
  */
 import Dexie, { type Table } from 'dexie'
-import type { DadosDoBackup } from '../domain/backup'
 import { agoraISO, novoId } from '../domain/ids'
-import { converterDadosV1, type DadosV1 } from '../domain/migracaoUuid'
+import { converterDadosV1, type DadosConvertidos, type DadosV1 } from '../domain/migracaoUuid'
 import type {
   Exclusao,
   Id,
@@ -142,7 +141,7 @@ db.version(1).stores({
 // atualização, as tabelas que existem são as do momento da migração.
 
 /** O conteúdo da tabela temporária `migracaoUuid` (um único registro). */
-type FotoDaMigracao = { chave: 'dados'; dados: DadosDoBackup }
+type FotoDaMigracao = { chave: 'dados'; dados: DadosConvertidos }
 
 db.version(2)
   .stores({

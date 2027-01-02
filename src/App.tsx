@@ -8,16 +8,15 @@
  * dentro de outros (<Secao ... />) e passa "portas" de entrada chamadas
  * PROPS. Quando as entradas mudam, o React "re-renderiza" a saída.
  *
- * O App tem cinco telas, "Geladeira", "Receitas" (Fase 3), "Sugestões"
- * (Fase 4), "Backup" (Fase 5) e "Conta" (Fase 6.3, login opcional). As
- * quatro primeiras são abas; a Conta, usada só de vez em quando, abre pelo
- * menu ☰ no canto superior esquerdo. (Até a Fase 4 havia também uma seção
- * "Em breve" com o que faltava; com a Fase 5, tudo o que ela listava chegou,
- * e ela saiu.)
+ * O App tem quatro telas, "Geladeira", "Receitas" (Fase 3), "Sugestões"
+ * (Fase 4) e "Conta" (Fase 6.3, login opcional). As três primeiras são abas;
+ * a Conta, usada só de vez em quando, abre pelo menu ☰ no canto superior
+ * esquerdo. (A Fase 5 trouxe também uma tela "Backup", que saiu depois que a
+ * sincronização da Fase 6 passou a guardar uma cópia dos dados na nuvem.)
  *
  * NAVEGAÇÃO SEM BIBLIOTECA: apps maiores usam um "roteador" (ex.: React
  * Router), que liga cada tela a um endereço (/receitas) e faz o botão
- * "voltar" do navegador funcionar. Com só cinco telas, um `useState` com a
+ * "voltar" do navegador funcionar. Com só quatro telas, um `useState` com a
  * tela atual resolve, e evitamos uma dependência. Se o app crescer, trocar
  * por um roteador é uma mudança localizada aqui.
  *
@@ -27,7 +26,6 @@
 
 import { useState, type ComponentType } from 'react'
 import { MenuPrincipal } from './components/MenuPrincipal'
-import { TelaBackup } from './features/backup/TelaBackup'
 import { TelaConta } from './features/conta/TelaConta'
 import { useSessao } from './features/conta/useSessao'
 import { useSincronizacaoAutomatica } from './features/conta/useSincronizacao'
@@ -48,7 +46,6 @@ const ABAS = [
   { id: 'geladeira', emoji: '🧊', rotulo: 'Geladeira' },
   { id: 'receitas', emoji: '📖', rotulo: 'Receitas' },
   { id: 'sugestoes', emoji: '✨', rotulo: 'Sugestões' },
-  { id: 'backup', emoji: '💾', rotulo: 'Backup' },
 ] as const
 
 const ITENS_DO_MENU = [{ id: 'conta', emoji: '👤', rotulo: 'Conta' }] as const
@@ -77,7 +74,6 @@ const COMPONENTE_DA_TELA: Record<IdTela, ComponentType> = {
   geladeira: TelaGeladeira,
   receitas: TelaReceitas,
   sugestoes: TelaSugestoes,
-  backup: TelaBackup,
   conta: TelaConta,
 }
 

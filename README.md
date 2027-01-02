@@ -71,7 +71,7 @@ Detalhes em [`docs/ci.md`](docs/ci.md).
 - [x] **Fase 2**: tela "Minha geladeira" ([guia](docs/fase-2.md))
 - [x] **Fase 3**: cadastro de receitas ([guia](docs/fase-3.md))
 - [x] **Fase 4**: algoritmo e tela de sugestões ← MVP ([guia](docs/fase-4.md))
-- [x] **Fase 5**: validade, "cozinhei", backup em JSON ([guia](docs/fase-5.md))
+- [x] **Fase 5**: validade, "cozinhei" e backup em JSON, este removido depois da Fase 6 ([guia](docs/fase-5.md))
 - [x] **Fase 6**: sincronização na nuvem por usuário ([guia](docs/fase-6.md)):
   login opcional e dados de cada usuário salvos no
   [Supabase](https://supabase.com/) (Postgres + Row Level Security), mantendo

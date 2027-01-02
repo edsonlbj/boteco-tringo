@@ -145,7 +145,8 @@ Docs: <https://docs.github.com/pt/actions/writing-workflows/choosing-when-your-w
 seção 8. A do dono do aparelho (opção C) já tinha sido decidida antes.
 
 - **Ao sair da conta**, os dados ficam no aparelho e a sincronização para.
-- **Importar um backup** não cria lápides; com a conta conectada, ele é
+- **Importar um backup** (recurso removido em 02/01/2027) não cria
+  lápides; com a conta conectada, ele é
   juntado com a nuvem, e nada da nuvem é apagado.
 - **Lápides na nuvem** ficam para sempre (poucos bytes cada).
 - **Última escrita vence**, confiando no relógio dos aparelhos.
@@ -342,6 +343,8 @@ Isso ficou para a PR da sincronização, por dois motivos:
   com o desenho do envio e recebimento.
 
 ### 9. Antes de atualizar o app no seu celular
+
+> A tela de backup foi removida em 02/01/2027; esta seção ficou como registro.
 
 A migração foi testada com o IndexedDB falso (fake-indexeddb). Por
 precaução, antes de abrir a versão nova do app no aparelho onde estão os seus
@@ -1227,7 +1230,8 @@ Limitações conhecidas (aceitas por ora; veja as
 - **Lápides locais sem conta.** Quem nunca entra numa conta acumula uma
   lápide por exclusão no aparelho (poucos bytes cada). Elas só são limpas
   depois de enviadas.
-- **Importar backup** substitui os dados do aparelho, mas não cria lápides.
+- **Importar backup** (recurso removido em 02/01/2027) substitui os dados
+  do aparelho, mas não cria lápides.
   Com a conta conectada, a sincronização seguinte junta o backup com a
   nuvem.
 - **Limitação aceita**: "a última escrita vence" confia no relógio dos
