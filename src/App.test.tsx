@@ -13,9 +13,8 @@
  * papéis de acessibilidade), e não detalhes internos de implementação.
  *
  * Os detalhes de cada tela são testados nos arquivos TelaGeladeira.test.tsx,
- * TelaReceitas.test.tsx, TelaSugestoes.test.tsx, TelaBackup.test.tsx e
- * TelaConta.test.tsx,
- * dentro de features/.
+ * TelaReceitas.test.tsx, TelaSugestoes.test.tsx e TelaConta.test.tsx, dentro
+ * de features/.
  * Aqui só conferimos que o App monta as peças certas e que a navegação
  * entre as telas funciona (um teste de "integração" do topo).
  *
@@ -79,19 +78,6 @@ describe('App', () => {
       'page',
     )
     await screen.findByText(/Sua geladeira está vazia/)
-  })
-
-  it('abre a tela de backup', async () => {
-    const usuario = userEvent.setup()
-    render(<App />)
-    await screen.findByText(/Sua geladeira está vazia/)
-
-    await usuario.click(screen.getByRole('button', { name: 'Backup' }))
-
-    expect(screen.getByRole('heading', { name: /Backup/, level: 2 })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Baixar backup' })).toBeInTheDocument()
-    // A seção "Em breve" saiu na Fase 5: tudo o que ela listava chegou.
-    expect(screen.queryByRole('heading', { name: 'Em breve' })).not.toBeInTheDocument()
   })
 
   it('abre a tela de conta (sem login configurado nos testes)', async () => {

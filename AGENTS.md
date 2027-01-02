@@ -25,6 +25,9 @@ Decisões de produto já tomadas:
 - **Decisões em aberto** ficam registradas na seção "Decisões pendentes" de
   `docs/fase-6.md`. Não tome uma delas por conta própria: pergunte ao
   usuário e, decidida, marque-a como resolvida lá.
+- **Sem backup em arquivo.** A tela de backup em JSON (Fase 5) foi removida em
+  02/01/2027: a cópia dos dados é a sincronização. Consequência: quem
+  usa o app sem conta tem os dados só no aparelho.
 - **PWA**: instalável no celular e funcional offline. Um app nativo, se vier,
   deve reaproveitar o mesmo código (ex.: Capacitor), não reescrevê-lo.
 - **Idioma da interface: português do Brasil.**
@@ -112,7 +115,6 @@ src/
     despensa/  # tela "Minha geladeira"
     receitas/  # cadastro de receitas
     sugestoes/ # tela de sugestões
-    backup/    # exportar/importar JSON
     conta/     # login opcional e estado da sincronização
   components/  # componentes de UI compartilhados
   test/        # setup dos testes

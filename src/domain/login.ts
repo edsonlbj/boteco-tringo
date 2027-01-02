@@ -20,7 +20,7 @@
 
 /**
  * Erro com uma mensagem já pronta para mostrar ao usuário (em português).
- * Mesmo padrão do `ErroDeBackup`: a tela mostra `erro.message` dos erros
+ * A tela mostra `erro.message` dos erros
  * desta classe e uma mensagem genérica para qualquer outro erro.
  *
  * `this.name` ajuda na depuração: aparece no console no lugar de "Error".

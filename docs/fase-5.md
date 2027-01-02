@@ -1,5 +1,17 @@
 # Fase 5: Validade, "Cozinhei!" e backup em JSON (guia de estudo)
 
+> **Atualização (02/01/2027): a tela de backup foi removida.** Com a
+> sincronização da Fase 6, a cópia dos dados passou a ficar na nuvem. Os
+> trechos sobre backup continuam aqui como material de estudo (a lição sobre
+> validar na fronteira vale para qualquer entrada externa), mas os arquivos
+> `backup.*` e `TelaBackup.*` só existem no histórico do git. O exercício 3
+> não funciona mais no app atual.
+>
+> O que não saiu junto: `converterDadosV1` (em `domain/migracaoUuid.ts`), que
+> também atualiza bancos anteriores à Fase 6. Antes de apagar um módulo,
+> procure **quem depende dele**: o tipo das tabelas convertidas e o teste
+> completo da conversão moravam nos arquivos de backup e foram movidos.
+
 Com o MVP pronto (Fase 4), esta fase fecha o ciclo do dia a dia:
 
 - **⏰ Validade**: cada item da geladeira pode ter uma data de validade, e um
