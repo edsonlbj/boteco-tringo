@@ -26,6 +26,7 @@
 
 import { useState, type ComponentType } from 'react'
 import { MenuPrincipal } from './components/MenuPrincipal'
+import { ConviteLogin } from './features/conta/ConviteLogin'
 import { TelaConta } from './features/conta/TelaConta'
 import { useSessao } from './features/conta/useSessao'
 import { useSincronizacaoAutomatica } from './features/conta/useSincronizacao'
@@ -86,7 +87,7 @@ export default function App() {
    * ela precisa funcionar com qualquer tela aberta. O App só sabe "quem está
    * logado"; o resto mora no hook.
    */
-  const { sessao } = useSessao()
+  const { carregando, sessao } = useSessao()
   useSincronizacaoAutomatica(sessao)
   // Nome com letra MAIÚSCULA: no JSX, `<tela />` (minúscula) seria lido como
   // uma tag HTML; `<Tela />` é lido como componente.
@@ -149,6 +150,14 @@ export default function App() {
             ))}
           </ul>
         </nav>
+
+        {/*
+          `!carregando`: enquanto a sessão salva é lida, `sessao` é null mesmo
+          para quem está logado. Sem este teste, o convite piscaria na tela.
+        */}
+        {!carregando && sessao === null && tela !== 'conta' && (
+          <ConviteLogin aoEntrar={() => setTela('conta')} />
+        )}
 
         {/*
           Só a tela escolhida é desenhada. Trocar de tela DESMONTA a outra:

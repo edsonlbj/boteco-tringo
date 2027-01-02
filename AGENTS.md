@@ -27,7 +27,9 @@ Decisões de produto já tomadas:
   usuário e, decidida, marque-a como resolvida lá.
 - **Sem backup em arquivo.** A tela de backup em JSON (Fase 5) foi removida em
   02/01/2027: a cópia dos dados é a sincronização. Consequência: quem
-  usa o app sem conta tem os dados só no aparelho.
+  usa o app sem conta tem os dados só no aparelho. Por isso o app convida a
+  entrar, sem obrigar (`docs/convite-login.md`). Login obrigatório foi
+  avaliado e descartado em 02/01/2027.
 - **PWA**: instalável no celular e funcional offline. Um app nativo, se vier,
   deve reaproveitar o mesmo código (ex.: Capacitor), não reescrevê-lo.
 - **Idioma da interface: português do Brasil.**
