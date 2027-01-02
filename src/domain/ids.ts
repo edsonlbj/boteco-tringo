@@ -54,16 +54,6 @@ export function agoraISO(): string {
 }
 
 /**
- * Um carimbo garantidamente MAIS NOVO que `anterior`: normalmente é o próprio
- * `agora`; se os dois empatarem (ou o relógio tiver andado para trás), é
- * `anterior` + 1 ms. Usado pelo "Desfazer" (db/desfazer.ts), porque na
- * sincronização um empate entre exclusão e edição conta como apagado.
- */
-export function carimboDepoisDe(anterior: string, agora: string): string {
-  return new Date(Math.max(Date.parse(agora), Date.parse(anterior) + 1)).toISOString()
-}
-
-/**
  * Formato de um UUID: 8-4-4-4-12 dígitos hexadecimais. Usado para validar
  * ids que chegam de fora (um arquivo de backup, por exemplo).
  * Docs de expressões regulares: https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Regular_expressions
@@ -73,4 +63,14 @@ const FORMATO_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 /** `true` se o valor é um texto no formato de UUID. */
 export function ehUuid(valor: unknown): valor is Id {
   return typeof valor === 'string' && FORMATO_UUID.test(valor)
+}
+
+/**
+ * Um carimbo garantidamente MAIS NOVO que `anterior`: normalmente é o próprio
+ * `agora`; se os dois empatarem (ou o relógio tiver andado para trás), é
+ * `anterior` + 1 ms. Usado pelo "Desfazer" (db/desfazer.ts), porque na
+ * sincronização um empate entre exclusão e edição conta como apagado.
+ */
+export function carimboDepoisDe(anterior: string, agora: string): string {
+  return new Date(Math.max(Date.parse(agora), Date.parse(anterior) + 1)).toISOString()
 }
