@@ -19,7 +19,7 @@ npm install          # baixa as dependências (cria a pasta node_modules/)
 npm run dev          # servidor de desenvolvimento em http://localhost:5173
 ```
 
-Login e sincronização (opcionais): para a aba **Conta** funcionar, copie
+Login e sincronização (opcionais): para a tela **Conta** (menu ☰) funcionar, copie
 `.env.example` para `.env.local` e preencha com os dados do projeto Supabase.
 Sem isso, o app funciona normalmente, só sem login. Detalhes em
 [`docs/fase-6.md`](docs/fase-6.md#pr-63-login-opcional-por-código-de-e-mail).

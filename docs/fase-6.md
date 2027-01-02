@@ -790,7 +790,7 @@ código do app continuam iguais.
 
 1. `cp .env.example .env.local` e preencha (painel → Project Settings → API
    Keys). Reinicie o `npm run dev`: o Vite só lê `.env*` ao iniciar.
-2. Abra a aba **Conta**, digite seu e-mail, **Enviar código**.
+2. Abra o menu **☰** → **Conta**, digite seu e-mail, **Enviar código**.
 3. Digite o código do e-mail e **Entrar**. A tela mostra o e-mail da conta.
 4. Recarregue a página: continua logado (sessão no localStorage).
 5. Ferramentas do desenvolvedor (F12) → Application → Local Storage: veja a

@@ -9,10 +9,10 @@
  * PROPS. Quando as entradas mudam, o React "re-renderiza" a saída.
  *
  * O App tem quatro telas, "Geladeira", "Receitas" (Fase 3), "Sugestões"
- * (Fase 4) e "Conta" (Fase 6.3, login opcional), e uma barra de navegação
- * para alternar entre elas. (A Fase 5 trouxe também uma tela "Backup", que
- * saiu depois que a sincronização da Fase 6 passou a guardar uma cópia dos
- * dados na nuvem.)
+ * (Fase 4) e "Conta" (Fase 6.3, login opcional). As três primeiras são abas;
+ * a Conta, usada só de vez em quando, abre pelo menu ☰ no canto superior
+ * esquerdo. (A Fase 5 trouxe também uma tela "Backup", que saiu depois que a
+ * sincronização da Fase 6 passou a guardar uma cópia dos dados na nuvem.)
  *
  * NAVEGAÇÃO SEM BIBLIOTECA: apps maiores usam um "roteador" (ex.: React
  * Router), que liga cada tela a um endereço (/receitas) e faz o botão
@@ -25,6 +25,7 @@
  */
 
 import { useState, type ComponentType } from 'react'
+import { MenuPrincipal } from './components/MenuPrincipal'
 import { TelaConta } from './features/conta/TelaConta'
 import { useSessao } from './features/conta/useSessao'
 import { useSincronizacaoAutomatica } from './features/conta/useSincronizacao'
@@ -33,33 +34,36 @@ import { TelaReceitas } from './features/receitas/TelaReceitas'
 import { TelaSugestoes } from './features/sugestoes/TelaSugestoes'
 
 /**
- * As telas do app, como DADOS: para criar uma tela nova, acrescente uma
- * linha aqui e o componente dela em COMPONENTE_DA_TELA, logo abaixo.
+ * As telas do app, como DADOS, separadas por onde se chega a elas: as abas
+ * (uso constante) e o menu ☰ (uso ocasional). Para criar uma tela nova,
+ * acrescente uma linha em uma das duas listas e o componente dela em
+ * COMPONENTE_DA_TELA, logo abaixo.
  * `as const` congela a lista e faz o TypeScript guardar os valores exatos
  * ('geladeira', 'receitas') em vez de só "string".
  * Docs: https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-4.html#const-assertions
  */
-const TELAS = [
+const ABAS = [
   { id: 'geladeira', emoji: '🧊', rotulo: 'Geladeira' },
   { id: 'receitas', emoji: '📖', rotulo: 'Receitas' },
   { id: 'sugestoes', emoji: '✨', rotulo: 'Sugestões' },
-  { id: 'conta', emoji: '👤', rotulo: 'Conta' },
 ] as const
 
+const ITENS_DO_MENU = [{ id: 'conta', emoji: '👤', rotulo: 'Conta' }] as const
+
 /**
- * O tipo "um dos ids da lista acima": 'geladeira' | 'receitas' | ... | 'conta'.
- * `(typeof TELAS)[number]` = o tipo de um item qualquer da lista; `['id']`
- * pega o tipo do campo id. Se uma tela for acrescentada em TELAS, este tipo
- * se atualiza sozinho.
+ * O tipo "um dos ids das listas acima": 'geladeira' | 'receitas' | ... | 'conta'.
+ * `(typeof ABAS)[number]` = o tipo de um item qualquer da lista; `['id']`
+ * pega o tipo do campo id; o `|` junta os ids das duas listas. Se uma tela
+ * for acrescentada em uma delas, este tipo se atualiza sozinho.
  */
-type IdTela = (typeof TELAS)[number]['id']
+type IdTela = (typeof ABAS)[number]['id'] | (typeof ITENS_DO_MENU)[number]['id']
 
 /**
  * Qual componente desenha cada tela. Com duas telas, um `a ? B : C` no JSX
  * bastava; com três, ficaria uma cadeia de ternários difícil de ler.
  *
  * O `Record<IdTela, ...>` traz uma garantia extra: o TypeScript exige UMA
- * entrada para CADA id de TELAS. Acrescentar uma tela em TELAS e esquecer o
+ * entrada para CADA id das listas. Acrescentar uma tela e esquecer o
  * componente dela aqui é erro de compilação. Analogia: um `case` com
  * checagem de completude (como um `unique case` que o lint acusa quando
  * falta um estado da FSM).
@@ -95,6 +99,11 @@ export default function App() {
       {/* mx-auto + max-w-md = centraliza e limita a largura (fica bom no celular e no PC). */}
       <main className="mx-auto max-w-md space-y-10 px-4 py-8">
         <header className="flex items-center gap-3">
+          {/* -ml-2 puxa o botão para a esquerda, alinhando os traços (e não
+              a margem interna do botão) com a borda do conteúdo. */}
+          <div className="-ml-2">
+            <MenuPrincipal itens={ITENS_DO_MENU} atual={tela} aoEscolher={setTela} />
+          </div>
           <img src="/icon.svg" alt="" className="size-12" />
           <div>
             <h1 className="text-2xl font-bold text-stone-900">Boteco Tringo</h1>
@@ -113,13 +122,16 @@ export default function App() {
                 https://tailwindcss.com/docs/hover-focus-and-other-states#aria-states
         */}
         <nav aria-label="Telas do app">
-          {/* 4 colunas, uma por tela: num celular, o emoji fica EM CIMA do
-              rótulo (flex-col), como numa barra de abas de app. No celular
-              o texto fica menor (text-xs) e volta ao normal (sm:text-sm) em
-              telas a partir de 640px: o prefixo `sm:` é um "breakpoint".
-              Docs: https://tailwindcss.com/docs/responsive-design */}
-          <ul className="grid grid-cols-4 gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-orange-100">
-            {TELAS.map(({ id, emoji, rotulo }) => (
+          {/* Uma coluna por aba, todas da mesma largura: grid-flow-col cria
+              as colunas conforme os itens, e auto-cols-fr divide o espaço
+              por igual, seja qual for o número de abas. Num celular, o emoji
+              fica EM CIMA do rótulo (flex-col), e o texto é menor (text-xs);
+              ele volta ao normal (sm:text-sm) em telas a partir de 640px: o
+              prefixo `sm:` é um "breakpoint".
+              Docs: https://tailwindcss.com/docs/grid-auto-columns
+                    https://tailwindcss.com/docs/responsive-design */}
+          <ul className="grid auto-cols-fr grid-flow-col gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-orange-100">
+            {ABAS.map(({ id, emoji, rotulo }) => (
               <li key={id}>
                 <button
                   type="button"
