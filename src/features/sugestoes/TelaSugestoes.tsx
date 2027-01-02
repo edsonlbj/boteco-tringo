@@ -34,6 +34,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type ReactNode } from 'react'
 import { AreaDeAviso, type Aviso } from '../../components/Aviso'
+import { restaurarNaDespensa, type DespensaRemovida } from '../../db/desfazer'
 import { listarDespensa, removerIngredientesDaDespensa } from '../../db/despensa'
 import { listarIngredientes } from '../../db/ingredientes'
 import { listarReceitas, salvarReceita } from '../../db/receitas'
@@ -147,7 +148,9 @@ export function TelaSugestoes({ catalogo = CATALOGO }: { catalogo?: DadosDoCatal
 
   /** "Cozinhei!": tira da geladeira o que acabou e avisa. */
   async function cozinhar(acabou: Ingrediente[]) {
-    await removerIngredientesDaDespensa(acabou.map((ingrediente) => ingrediente.id))
+    const removida = await removerIngredientesDaDespensa(
+      acabou.map((ingrediente) => ingrediente.id),
+    )
     const nomes = acabou.map((ingrediente) => ingrediente.nome)
     // (Não dizemos "Omelete feita": "Bolo feita" erraria a concordância, e o
     // app não sabe o gênero do nome da receita.)
@@ -155,7 +158,25 @@ export function TelaSugestoes({ catalogo = CATALOGO }: { catalogo?: DadosDoCatal
       nomes.length === 0
         ? 'Nada saiu da geladeira.'
         : `${juntarNomes(nomes)} ${nomes.length === 1 ? 'saiu' : 'saíram'} da geladeira.`
-    setAviso({ tipo: 'sucesso', texto: `Bom apetite! ${saiu}` })
+    setAviso({
+      tipo: 'sucesso',
+      texto: `Bom apetite! ${saiu}`,
+      // Só há o que desfazer se algo saiu (`undefined` = aviso sem botão).
+      acao:
+        removida.itens.length > 0
+          ? { rotulo: 'Desfazer', executar: () => desfazer(removida) }
+          : undefined,
+    })
+  }
+
+  /** Devolve à geladeira o que o "Cozinhei!" tirou. */
+  async function desfazer(removida: DespensaRemovida) {
+    try {
+      await restaurarNaDespensa(removida)
+      setAviso({ tipo: 'sucesso', texto: 'Os ingredientes voltaram para a geladeira.' })
+    } catch {
+      setAviso({ tipo: 'erro', texto: 'Não foi possível devolver os ingredientes à geladeira.' })
+    }
   }
 
   /** Copia a receita do catálogo para o banco. O useLiveQuery troca o cartão. */

@@ -25,6 +25,7 @@ import { agoraISO, novoId } from '../domain/ids'
 import type { RascunhoReceita } from '../domain/receitas'
 import type { Id, Ingrediente, IngredienteReceita, Receita } from '../domain/tipos'
 import { db } from './db'
+import type { ReceitaExcluida } from './desfazer'
 import { obterOuCriarIngrediente } from './ingredientes'
 import { avisarMudancaLocal } from './mudancas'
 
@@ -113,14 +114,20 @@ export async function salvarReceita(rascunho: RascunhoReceita, id?: Id): Promise
  *
  * Deixa uma lápide da receita (Fase 6.4). As ligações não precisam de
  * lápide própria: elas pertencem à receita e somem junto com ela.
+ *
+ * Recebe a receita completa (como a tela a mostra) e a devolve com o carimbo
+ * da exclusão: é a foto que o "Desfazer" usa (db/desfazer.ts).
  */
-export async function excluirReceita(id: Id): Promise<void> {
+export async function excluirReceita(completa: ReceitaCompleta): Promise<ReceitaExcluida> {
+  const { id } = completa.receita
+  const apagadoEm = agoraISO()
   await db.transaction('rw', [db.receitas, db.ingredientesReceita, db.exclusoes], async () => {
     await db.ingredientesReceita.where('receitaId').equals(id).delete()
     await db.receitas.delete(id)
-    await db.exclusoes.put({ tabela: 'receitas', id, apagadoEm: agoraISO() })
+    await db.exclusoes.put({ tabela: 'receitas', id, apagadoEm })
   })
   avisarMudancaLocal()
+  return { ...completa, apagadoEm }
 }
 
 /**

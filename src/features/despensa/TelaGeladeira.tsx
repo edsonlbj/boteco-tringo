@@ -35,6 +35,7 @@ import {
   listarDespensa,
   removerDaDespensa,
 } from '../../db/despensa'
+import { restaurarNaDespensa, type DespensaRemovida } from '../../db/desfazer'
 import type { Id } from '../../domain/tipos'
 import { estadoDaValidade, paraDataISO, type SituacaoValidade } from '../../domain/validade'
 import { AreaDeAviso, type Aviso } from '../../components/Aviso'
@@ -77,8 +78,28 @@ export function TelaGeladeira() {
   }
 
   async function remover(itemId: Id, nome: string) {
-    await removerDaDespensa(itemId)
-    setAviso({ tipo: 'info', texto: `${nome} saiu da geladeira.` })
+    const removida = await removerDaDespensa(itemId)
+    // Clique duplo: o segundo não achou nada. Sem este teste, ele trocaria o
+    // "Desfazer" bom por um que não devolve nada.
+    if (removida.itens.length === 0) return
+    setAviso({
+      tipo: 'info',
+      texto: `${nome} saiu da geladeira.`,
+      // A função "lembra" de `removida` e `nome` mesmo depois que `remover`
+      // termina: é uma CLOSURE. A foto vive só dentro dela e some junto com o
+      // aviso, sem precisar de mais um estado na tela.
+      // Docs: https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Closures
+      acao: { rotulo: 'Desfazer', executar: () => desfazer(removida, nome) },
+    })
+  }
+
+  async function desfazer(removida: DespensaRemovida, nome: string) {
+    try {
+      await restaurarNaDespensa(removida)
+      setAviso({ tipo: 'sucesso', texto: `${nome} voltou para a geladeira.` })
+    } catch {
+      setAviso({ tipo: 'erro', texto: `Não foi possível devolver ${nome} à geladeira.` })
+    }
   }
 
   /**

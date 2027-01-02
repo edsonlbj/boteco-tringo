@@ -156,7 +156,7 @@ describe('removerIngredientesDaDespensa', () => {
     const naoEsta = novoId()
     const removidos = await removerIngredientesDaDespensa([ovo.id, leite.id, naoEsta])
 
-    expect(removidos).toBe(2) // `naoEsta` não estava lá: não conta
+    expect(removidos.itens).toHaveLength(2) // `naoEsta` não estava lá: não conta
     expect((await listarDespensa()).map(({ ingrediente }) => ingrediente.nome)).toEqual(['tomate'])
   })
 
@@ -173,7 +173,7 @@ describe('removerIngredientesDaDespensa', () => {
   it('com a lista vazia, não faz nada', async () => {
     await adicionarNaDespensa('ovo')
 
-    expect(await removerIngredientesDaDespensa([])).toBe(0)
+    expect((await removerIngredientesDaDespensa([])).itens).toEqual([])
     expect(await db.despensa.count()).toBe(1)
   })
 })

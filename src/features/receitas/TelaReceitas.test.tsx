@@ -166,6 +166,20 @@ describe('TelaReceitas', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Receita "Omelete" excluída.')
   })
 
+  it('desfaz a exclusão de uma receita', async () => {
+    const usuario = userEvent.setup()
+    await criarOmeleteNoBanco()
+    render(<TelaReceitas />)
+
+    await usuario.click(await screen.findByRole('button', { name: 'Excluir Omelete' }))
+    await usuario.click(screen.getByRole('button', { name: 'Excluir Omelete de vez' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+
+    const cartao = await screen.findByRole('article', { name: 'Omelete' })
+    expect(within(cartao).getByText('Ovos')).toBeInTheDocument()
+    expect(await screen.findByText('Receita "Omelete" recuperada.')).toBeInTheDocument()
+  })
+
   it('cancelar a exclusão mantém a receita', async () => {
     const usuario = userEvent.setup()
     await criarOmeleteNoBanco()

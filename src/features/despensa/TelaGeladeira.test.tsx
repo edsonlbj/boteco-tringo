@@ -102,6 +102,23 @@ describe('TelaGeladeira', () => {
     expect(screen.getByText('básico')).toBeInTheDocument()
   })
 
+  it('desfaz a remoção, com a validade que o item tinha', async () => {
+    const usuario = userEvent.setup()
+    await adicionarNaDespensa('Leite')
+    const [{ item }] = await listarDespensa()
+    await definirValidade(item.id, '2026-12-10')
+    render(<TelaGeladeira />)
+
+    await usuario.click(await screen.findByRole('button', { name: 'Remover Leite' }))
+    await screen.findByText(/Sua geladeira está vazia/)
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+
+    expect(await screen.findByLabelText('Validade de Leite')).toHaveValue('2026-12-10')
+    expect(await screen.findByText('Leite voltou para a geladeira.')).toBeInTheDocument()
+    // Não dá para desfazer duas vezes: o botão saiu com o aviso antigo.
+    expect(screen.queryByRole('button', { name: 'Desfazer' })).not.toBeInTheDocument()
+  })
+
   it('remove um ingrediente', async () => {
     const usuario = userEvent.setup()
     render(<TelaGeladeira />)

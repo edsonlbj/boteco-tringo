@@ -15,6 +15,11 @@
 export type Aviso = {
   tipo: 'sucesso' | 'info' | 'erro'
   texto: string
+  /**
+   * Um botão dentro do aviso (ex.: "Desfazer"). O aviso só sabe desenhar o
+   * botão; o que ele FAZ vem de quem criou o aviso, como uma função.
+   */
+  acao?: { rotulo: string; executar: () => void }
 }
 
 /**
@@ -40,15 +45,30 @@ type AreaDeAvisoProps = {
  * quando ele muda, sem o usuário precisar navegar até ele.
  * Docs: https://developer.mozilla.org/pt-BR/docs/Web/Accessibility/ARIA/Roles/status_role
  * A região existe sempre (mesmo vazia) para o anúncio funcionar.
+ *
+ * Com um botão, a área fica "grudada" no topo ao rolar (`sticky top-2`):
+ * quem remove um item no fim de uma lista longa precisa VER o "Desfazer".
+ * Docs: https://tailwindcss.com/docs/position#sticky-positioning-elements
  */
 export function AreaDeAviso({ aviso }: AreaDeAvisoProps) {
   return (
-    <div role="status">
-      {/* `{aviso && ...}`: só desenha o <p> se houver aviso. */}
+    <div role="status" className={aviso?.acao && 'sticky top-2 z-10'}>
+      {/* `{aviso && ...}`: só desenha a caixa se houver aviso. */}
       {aviso && (
-        <p className={`rounded-xl px-3 py-2 text-sm ring-1 ${CORES_DO_AVISO[aviso.tipo]}`}>
-          {aviso.texto}
-        </p>
+        <div
+          className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm ring-1 ${CORES_DO_AVISO[aviso.tipo]}`}
+        >
+          <p>{aviso.texto}</p>
+          {aviso.acao && (
+            <button
+              type="button"
+              onClick={aviso.acao.executar}
+              className="shrink-0 rounded-lg px-2 py-1 font-semibold underline hover:bg-white/60"
+            >
+              {aviso.acao.rotulo}
+            </button>
+          )}
+        </div>
       )}
     </div>
   )
