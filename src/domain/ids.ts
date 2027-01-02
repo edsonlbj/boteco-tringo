@@ -64,3 +64,13 @@ const FORMATO_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 export function ehUuid(valor: unknown): valor is Id {
   return typeof valor === 'string' && FORMATO_UUID.test(valor)
 }
+
+/**
+ * Um carimbo garantidamente MAIS NOVO que `anterior`: normalmente é o próprio
+ * `agora`; se os dois empatarem (ou o relógio tiver andado para trás), é
+ * `anterior` + 1 ms. Usado pelo "Desfazer" (db/desfazer.ts), porque na
+ * sincronização um empate entre exclusão e edição conta como apagado.
+ */
+export function carimboDepoisDe(anterior: string, agora: string): string {
+  return new Date(Math.max(Date.parse(agora), Date.parse(anterior) + 1)).toISOString()
+}

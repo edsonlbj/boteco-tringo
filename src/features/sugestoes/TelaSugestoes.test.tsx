@@ -172,6 +172,24 @@ describe('TelaSugestoes: Cozinhei! (Fase 5)', () => {
     )
   })
 
+  it('desfazer devolve à geladeira o que o "Cozinhei!" tirou', async () => {
+    const usuario = userEvent.setup()
+    await adicionarNaDespensa('ovo')
+    await adicionarNaDespensa('queijo')
+    await criarReceita('Omelete', ['Ovo', 'Queijo'])
+
+    render(<TelaSugestoes catalogo={SEM_CATALOGO} />)
+    const cartao = await screen.findByRole('article', { name: 'Omelete' })
+    await usuario.click(within(cartao).getByRole('button', { name: /Cozinhei!/ }))
+    await usuario.click(within(cartao).getByRole('button', { name: 'Confirmar' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+
+    expect(
+      await screen.findByText('Os ingredientes voltaram para a geladeira.'),
+    ).toBeInTheDocument()
+    expect(await naGeladeira()).toEqual(['ovo', 'queijo'])
+  })
+
   it('cancelar fecha a pergunta sem mexer na geladeira', async () => {
     const usuario = userEvent.setup()
     await adicionarNaDespensa('ovo')
@@ -203,6 +221,8 @@ describe('TelaSugestoes: Cozinhei! (Fase 5)', () => {
     await usuario.click(within(cartao).getByRole('button', { name: 'Confirmar' }))
 
     expect(await screen.findByText('Bom apetite! Nada saiu da geladeira.')).toBeInTheDocument()
+    // Nada saiu, então não há o que desfazer.
+    expect(screen.queryByRole('button', { name: 'Desfazer' })).not.toBeInTheDocument()
   })
 })
 

@@ -13,6 +13,7 @@
 import { agoraISO, novoId } from '../domain/ids'
 import type { Id, Ingrediente, ItemDespensa } from '../domain/tipos'
 import { db } from './db'
+import type { DespensaRemovida } from './desfazer'
 import { obterOuCriarIngrediente } from './ingredientes'
 import { avisarMudancaLocal } from './mudancas'
 
@@ -71,13 +72,55 @@ export async function adicionarNaDespensa(nome: string): Promise<ResultadoAdicao
  * Desde a Fase 6.4, apagar também deixa uma LÁPIDE na tabela `exclusoes`,
  * na mesma transação: sem ela, a próxima sincronização acharia o item na
  * nuvem e o traria de volta. Veja domain/sincronizacao.ts.
+ *
+ * Devolve a foto do que saiu, para o "Desfazer" (db/desfazer.ts). Se o item
+ * já não estava lá (um clique duplo, por exemplo), a foto vem sem itens.
  */
-export async function removerDaDespensa(itemId: Id): Promise<void> {
-  await db.transaction('rw', db.despensa, db.exclusoes, async () => {
-    await db.despensa.delete(itemId)
-    await db.exclusoes.put({ tabela: 'despensa', id: itemId, apagadoEm: agoraISO() })
+export async function removerDaDespensa(itemId: Id): Promise<DespensaRemovida> {
+  return removerItens(() => db.despensa.where('id').equals(itemId).toArray())
+}
+
+/**
+ * O miolo das duas remoções: acha os itens, tira a foto, apaga e deixa uma
+ * lápide para cada um, tudo na mesma transação. `acharItens` é a única parte
+ * que muda entre elas, e por isso entra como parâmetro (uma função).
+ */
+async function removerItens(acharItens: () => Promise<ItemDespensa[]>): Promise<DespensaRemovida> {
+  const removida = await db.transaction(
+    'rw',
+    db.ingredientes,
+    db.despensa,
+    db.exclusoes,
+    async () => {
+      const itens = await acharItens()
+      const apagadoEm = agoraISO()
+      const foto = await juntarIngredientes(itens)
+      await db.exclusoes.bulkPut(
+        itens.map((item) => ({ tabela: 'despensa' as const, id: item.id, apagadoEm })),
+      )
+      await db.despensa.bulkDelete(itens.map((item) => item.id))
+      return { itens: foto, apagadoEm }
+    },
+  )
+  if (removida.itens.length > 0) avisarMudancaLocal()
+  return removida
+}
+
+/** Junta cada item com o seu ingrediente (o "JOIN" feito à mão). */
+async function juntarIngredientes(itens: ItemDespensa[]): Promise<ItemDaGeladeira[]> {
+  // Busca todos os ingredientes de uma vez (mais eficiente que um por um).
+  // O resultado vem na MESMA ordem dos ids pedidos, então `ingredientes[i]`
+  // corresponde a `itens[i]`.
+  const ingredientes = await db.ingredientes.bulkGet(itens.map((item) => item.ingredienteId))
+
+  const juntos: ItemDaGeladeira[] = []
+  itens.forEach((item, i) => {
+    const ingrediente = ingredientes[i]
+    // Se o ingrediente sumiu do banco (não deveria acontecer), pulamos o
+    // item em vez de quebrar a tela inteira.
+    if (ingrediente) juntos.push({ item, ingrediente })
   })
-  avisarMudancaLocal()
+  return juntos
 }
 
 /**
@@ -90,21 +133,7 @@ export async function removerDaDespensa(itemId: Id): Promise<void> {
  */
 export async function listarDespensa(): Promise<ItemDaGeladeira[]> {
   return db.transaction('r', db.ingredientes, db.despensa, async () => {
-    const itens = await db.despensa.toArray()
-
-    // Busca todos os ingredientes de uma vez (mais eficiente que um por um).
-    // O resultado vem na MESMA ordem dos ids pedidos, então `ingredientes[i]`
-    // corresponde a `itens[i]`.
-    const ingredientes = await db.ingredientes.bulkGet(itens.map((item) => item.ingredienteId))
-
-    const juntos: ItemDaGeladeira[] = []
-    itens.forEach((item, i) => {
-      const ingrediente = ingredientes[i]
-      // Se o ingrediente sumiu do banco (não deveria acontecer), pulamos o
-      // item em vez de quebrar a tela inteira.
-      if (ingrediente) juntos.push({ item, ingrediente })
-    })
-
+    const juntos = await juntarIngredientes(await db.despensa.toArray())
     return juntos.sort((a, b) =>
       a.ingrediente.nome.localeCompare(b.ingrediente.nome, 'pt-BR', { sensitivity: 'base' }),
     )
@@ -135,25 +164,12 @@ export async function definirValidade(itemId: Id, validade: string | undefined):
  * (Fase 5), para tirar o que a receita gastou. Recebe ids de INGREDIENTES
  * (é o que a sugestão conhece), não de itens da despensa.
  *
- * `where('ingredienteId').anyOf(ids)` usa o índice para achar os itens, e
- * `.delete()` apaga todos numa operação só. Devolve quantos foram apagados.
+ * `where('ingredienteId').anyOf(ids)` usa o índice para achar os itens.
+ * Devolve a foto do que saiu, para o "Desfazer" (db/desfazer.ts).
  * Docs: https://dexie.org/docs/WhereClause/WhereClause.anyOf()
  */
 export async function removerIngredientesDaDespensa(
   ingredienteIds: readonly Id[],
-): Promise<number> {
-  if (ingredienteIds.length === 0) return 0
-  const apagados = await db.transaction('rw', db.despensa, db.exclusoes, async () => {
-    // Primeiro descobrimos QUAIS itens serão apagados, para deixar uma
-    // lápide para cada um (Fase 6.4); depois apagamos.
-    const itens = await db.despensa.where('ingredienteId').anyOf(ingredienteIds).toArray()
-    const apagadoEm = agoraISO()
-    await db.exclusoes.bulkPut(
-      itens.map((item) => ({ tabela: 'despensa' as const, id: item.id, apagadoEm })),
-    )
-    await db.despensa.bulkDelete(itens.map((item) => item.id))
-    return itens.length
-  })
-  if (apagados > 0) avisarMudancaLocal()
-  return apagados
+): Promise<DespensaRemovida> {
+  return removerItens(() => db.despensa.where('ingredienteId').anyOf(ingredienteIds).toArray())
 }

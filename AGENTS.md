@@ -163,6 +163,9 @@ Exclusao           { tabela, id, apagadoEm }   # lápide, para a sincronização
   (pura). Toda escrita feita pelo USUÁRIO em `db/` deve chamar
   `avisarMudancaLocal()`, e toda exclusão deve gravar uma lápide na mesma
   transação; senão a mudança não chega à nuvem, ou o registro apagado volta.
+- **Desfazer** (`db/desfazer.ts`): toda exclusão feita pelo usuário devolve
+  uma foto do que saiu, e o registro restaurado leva um carimbo mais novo que
+  a lápide. Guia: `docs/desfazer.md`.
 
 ### Algoritmo de sugestão planejado
 

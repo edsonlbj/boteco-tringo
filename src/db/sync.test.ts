@@ -10,9 +10,10 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { diferencas, fotoVazia, type Diferenca, type Foto } from '../domain/sincronizacao'
 import type { Exclusao } from '../domain/tipos'
 import { db } from './db'
+import { restaurarNaDespensa, restaurarReceita } from './desfazer'
 import { adicionarNaDespensa, listarDespensa, removerDaDespensa } from './despensa'
 import { ErroDeSincronizacao, type Nuvem } from './nuvem'
-import { listarReceitas, salvarReceita } from './receitas'
+import { excluirReceita, listarReceitas, salvarReceita } from './receitas'
 import { sincronizar } from './sync'
 
 beforeEach(async () => {
@@ -124,6 +125,37 @@ describe('sincronizar', () => {
     expect(nuvem.foto.despensa).toEqual([])
     expect(nuvem.foto.exclusoes).toMatchObject([{ tabela: 'despensa', id: item.id }])
     expect(await db.exclusoes.count()).toBe(0) // já está na nuvem
+  })
+
+  it('desfazer vence a lápide que já foi para a nuvem', async () => {
+    await adicionarNaDespensa('Tomate')
+    await salvarReceita({
+      nome: 'Omelete',
+      porcoes: 1,
+      tags: [],
+      modoPreparo: '',
+      ingredientes: [{ nome: 'Ovo', opcional: false }],
+    })
+    const nuvem = new NuvemFalsa()
+    await sincronizar(nuvem)
+    const [{ item }] = await listarDespensa()
+    const [omelete] = await listarReceitas()
+
+    const removida = await removerDaDespensa(item.id)
+    const excluida = await excluirReceita(omelete)
+    await sincronizar(nuvem) // as exclusões chegam à nuvem ANTES do desfazer
+    expect(nuvem.foto.receitas).toEqual([])
+
+    await restaurarNaDespensa(removida)
+    await restaurarReceita(excluida)
+    await sincronizar(nuvem)
+
+    // Voltaram para a nuvem e continuam no aparelho.
+    expect(nuvem.foto.despensa.map((i) => i.id)).toEqual([item.id])
+    expect(nuvem.foto.receitas.map((r) => r.nome)).toEqual(['Omelete'])
+    expect(nuvem.foto.ingredientesReceita).toHaveLength(1)
+    expect(await listarDespensa()).toHaveLength(1)
+    expect(await listarReceitas()).toHaveLength(1)
   })
 
   it('se o usuário mexe no app durante a rodada, o aparelho não é sobrescrito', async () => {

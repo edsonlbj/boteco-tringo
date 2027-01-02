@@ -37,6 +37,13 @@ async function resumo() {
   }))
 }
 
+/** A receita como a tela a conhece (com os ingredientes). */
+async function completa(id: string) {
+  const achada = (await listarReceitas()).find(({ receita }) => receita.id === id)
+  if (!achada) throw new Error(`Receita ${id} não está no banco`)
+  return achada
+}
+
 describe('salvarReceita', () => {
   it('cria a receita, os ingredientes e as ligações entre eles', async () => {
     const id = await salvarReceita(rascunho())
@@ -122,7 +129,7 @@ describe('excluirReceita', () => {
   it('apaga a receita e as ligações, mas mantém os ingredientes', async () => {
     const id = await salvarReceita(rascunho())
 
-    await excluirReceita(id)
+    await excluirReceita(await completa(id))
 
     expect(await db.receitas.count()).toBe(0)
     expect(await db.ingredientesReceita.count()).toBe(0)
@@ -132,7 +139,7 @@ describe('excluirReceita', () => {
   it('deixa uma lápide da receita, para a sincronização (Fase 6.4)', async () => {
     const id = await salvarReceita(rascunho())
 
-    await excluirReceita(id)
+    await excluirReceita(await completa(id))
 
     expect(await db.exclusoes.toArray()).toEqual([
       { tabela: 'receitas', id, apagadoEm: expect.any(String) },
@@ -145,7 +152,7 @@ describe('excluirReceita', () => {
       rascunho({ nome: 'Ovo cozido', ingredientes: [{ nome: 'Ovo', opcional: false }] }),
     )
 
-    await excluirReceita(id)
+    await excluirReceita(await completa(id))
 
     expect(await resumo()).toEqual([{ nome: 'Ovo cozido', ingredientes: ['Ovos'] }])
   })

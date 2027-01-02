@@ -18,6 +18,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { AreaDeAviso, type Aviso } from '../../components/Aviso'
+import { restaurarReceita, type ReceitaExcluida } from '../../db/desfazer'
 import { listarIngredientes } from '../../db/ingredientes'
 import { excluirReceita, listarReceitas, salvarReceita, type ReceitaCompleta } from '../../db/receitas'
 import type { RascunhoReceita } from '../../domain/receitas'
@@ -53,8 +54,23 @@ export function TelaReceitas() {
   }
 
   async function excluir(receita: ReceitaCompleta) {
-    await excluirReceita(receita.receita.id)
-    setAviso({ tipo: 'info', texto: `Receita "${receita.receita.nome}" excluída.` })
+    const excluida = await excluirReceita(receita)
+    setAviso({
+      tipo: 'info',
+      texto: `Receita "${receita.receita.nome}" excluída.`,
+      // A foto da receita fica guardada nesta função até o aviso sumir.
+      acao: { rotulo: 'Desfazer', executar: () => desfazer(excluida) },
+    })
+  }
+
+  async function desfazer(excluida: ReceitaExcluida) {
+    const { nome } = excluida.receita
+    try {
+      await restaurarReceita(excluida)
+      setAviso({ tipo: 'sucesso', texto: `Receita "${nome}" recuperada.` })
+    } catch {
+      setAviso({ tipo: 'erro', texto: `Não foi possível recuperar a receita "${nome}".` })
+    }
   }
 
   function abrirFormulario(novoModo: Modo) {
