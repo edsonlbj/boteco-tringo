@@ -1167,6 +1167,8 @@ meio nunca piore o estado da nuvem:
 - 2 segundos depois de uma mudança (várias mudanças seguidas = uma rodada);
 - quando a internet volta (evento `online`);
 - quando o app volta para a frente da tela (`visibilitychange`);
+- quando o app sai da tela, se houver mudança esperando os 2 segundos
+  (acrescentado em 02/01/2027);
 - pelo botão **Sincronizar agora**, na tela Conta.
 
 O estado ("Sincronizando...", "Dados sincronizados às 14:05", "Sem

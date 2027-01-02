@@ -11,6 +11,8 @@
  *   - quando a internet volta (evento `online`);
  *   - quando o app volta para a frente da tela (evento `visibilitychange`):
  *     é o momento de pegar o que outro aparelho mudou;
+ *   - quando o app SAI da tela, se houver mudança esperando o atraso: envia
+ *     já, porque o celular pode suspender o app antes de os 2 s passarem;
  *   - pelo botão "Sincronizar agora".
  *
  * Uma rodada de cada vez: se um gatilho chega durante uma rodada, ele só
@@ -159,19 +161,43 @@ export function iniciarSincronizacao(nuvem: Nuvem, userId: string): () => void {
   usuarioAtual = userId
   let espera: ReturnType<typeof setTimeout> | undefined
 
+  /**
+   * Encerra a espera e sincroniza. Limpar `espera` importa: enquanto ela tem
+   * valor, existe uma mudança que ainda não virou pedido de sincronização
+   * (como o bit "dirty" de um buffer de escrita).
+   */
+  const enviarMudancas = () => {
+    clearTimeout(espera)
+    espera = undefined
+    void pedirSincronizacao()
+  }
   const aoMudar = () => {
     // Reinicia a contagem a cada mudança (debounce).
     clearTimeout(espera)
-    espera = setTimeout(() => void pedirSincronizacao(), ATRASO_APOS_MUDANCA)
+    espera = setTimeout(enviarMudancas, ATRASO_APOS_MUDANCA)
   }
   const aoVoltarAInternet = () => void pedirSincronizacao()
-  const aoVoltarParaATela = () => {
-    if (document.visibilityState === 'visible') void pedirSincronizacao()
+  /**
+   * O mesmo evento avisa a volta ('visible') e a saída ('hidden': trocar de
+   * app, bloquear a tela, fechar). Na saída, o navegador não garante tempo
+   * para mais nada, e é o último evento confiável no celular. Por isso só
+   * adiantamos o que já ia acontecer: sem mudança esperando, não há rodada.
+   *
+   * Não é garantia: o sistema pode suspender o app no meio do envio. Nada se
+   * perde, porque os dados já estão no aparelho e a próxima rodada os envia.
+   * Analogia: o flush do buffer de escrita antes de desligar o clock.
+   */
+  const aoTrocarVisibilidade = () => {
+    if (document.visibilityState === 'visible') {
+      void pedirSincronizacao()
+    } else if (espera !== undefined) {
+      enviarMudancas()
+    }
   }
 
   const pararDeOuvirMudancas = aoMudarLocal(aoMudar)
   window.addEventListener('online', aoVoltarAInternet)
-  document.addEventListener('visibilitychange', aoVoltarParaATela)
+  document.addEventListener('visibilitychange', aoTrocarVisibilidade)
 
   // `void` diz "não vou esperar esta Promise, de propósito" (e o linter não
   // acusa uma Promise esquecida).
@@ -181,7 +207,7 @@ export function iniciarSincronizacao(nuvem: Nuvem, userId: string): () => void {
     clearTimeout(espera)
     pararDeOuvirMudancas()
     window.removeEventListener('online', aoVoltarAInternet)
-    document.removeEventListener('visibilitychange', aoVoltarParaATela)
+    document.removeEventListener('visibilitychange', aoTrocarVisibilidade)
     nuvemAtual = null
     usuarioAtual = null
     pendente = false

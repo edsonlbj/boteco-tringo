@@ -145,6 +145,86 @@ describe('sincronizador', () => {
   })
 })
 
+describe('ao sair da tela e voltar (visibilitychange)', () => {
+  /** Finge que o app saiu da tela ('hidden') ou voltou ('visible'). */
+  function mudarVisibilidade(estado: DocumentVisibilityState) {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(estado)
+    document.dispatchEvent(new Event('visibilitychange'))
+  }
+
+  /** Liga a sincronização e espera a primeira rodada, que não interessa aqui. */
+  async function ligar() {
+    parar = iniciarSincronizacao(nuvem, ANA)
+    await esperarRodadas()
+    sincronizarFalso.mockClear()
+  }
+
+  /**
+   * Dá tempo para uma rodada indevida aparecer. O `pedirSincronizacao` lê o
+   * banco antes de chamar `sincronizar`; fazer as mesmas leituras aqui
+   * garante que uma rodada já pedida teria chegado lá.
+   */
+  async function assentar() {
+    for (let i = 0; i < 5; i++) await lerDono()
+  }
+
+  it('sair com uma mudança esperando envia na hora, e só uma vez', async () => {
+    await ligar()
+    avisarMudancaLocal()
+
+    mudarVisibilidade('hidden')
+
+    // O relógio falso não andou: a rodada não veio do atraso de 2 s.
+    await vi.waitFor(() => expect(sincronizarFalso).toHaveBeenCalledTimes(1))
+    await esperarRodadas()
+    // E o atraso antigo foi cancelado: não gera uma segunda rodada.
+    await vi.advanceTimersByTimeAsync(ATRASO_APOS_MUDANCA)
+    await assentar()
+    expect(sincronizarFalso).toHaveBeenCalledTimes(1)
+  })
+
+  it('sair sem mudança esperando não faz nada', async () => {
+    await ligar()
+
+    mudarVisibilidade('hidden')
+    await assentar()
+
+    expect(sincronizarFalso).not.toHaveBeenCalled()
+  })
+
+  it('sair depois que a mudança já foi enviada não envia de novo', async () => {
+    await ligar()
+    avisarMudancaLocal()
+    await vi.advanceTimersByTimeAsync(ATRASO_APOS_MUDANCA)
+    await vi.waitFor(() => expect(sincronizarFalso).toHaveBeenCalledTimes(1))
+    await esperarRodadas()
+
+    mudarVisibilidade('hidden')
+    await assentar()
+
+    expect(sincronizarFalso).toHaveBeenCalledTimes(1)
+  })
+
+  it('voltar para a tela sincroniza, mesmo sem mudança', async () => {
+    await ligar()
+
+    mudarVisibilidade('visible')
+
+    await vi.waitFor(() => expect(sincronizarFalso).toHaveBeenCalledTimes(1))
+  })
+
+  it('depois de sair da conta, esconder o app não sincroniza', async () => {
+    await ligar()
+    avisarMudancaLocal()
+    parar()
+
+    mudarVisibilidade('hidden')
+    await assentar()
+
+    expect(sincronizarFalso).not.toHaveBeenCalled()
+  })
+})
+
 describe('dono dos dados do aparelho', () => {
   /** Simula a Ana tendo usado o aparelho antes e saído da conta. */
   async function aparelhoComDadosDaAna() {

@@ -11,7 +11,7 @@ entram em desenvolvimento se ele as aprovar.)
 | # | Feature | Origem | Situação |
 |---|---|---|---|
 | 1.1 | Mudar o nome do aplicativo | dono do projeto | falta escolher o nome |
-| 1.2 | Sincronizar com mais frequência, conforme as ações do usuário | dono do projeto | cenário definido; falta aprovar a solução |
+| 1.2 | Sincronizar com mais frequência, conforme as ações do usuário | dono do projeto | ✅ feito ao sair da tela (02/01/2027); gatilhos periódicos em aberto |
 | 2.1 | Lista de compras | sugestão da IA (Claude) | não avaliada |
 | 2.2 | Navegar pelo catálogo | sugestão da IA (Claude) | não avaliada |
 | 2.3 | Busca e filtros | sugestão da IA (Claude) | não avaliada |
@@ -82,9 +82,10 @@ ingredientes, sair do app logo em seguida, e a mudança não chegar à nuvem.
 | Mudar os dados (geladeira, receitas) | 2 s depois da última mudança |
 | A internet voltar | na hora |
 | O app voltar para a frente da tela | na hora |
+| O app sair da tela com mudança esperando (novo) | na hora |
 | Botão "Sincronizar agora" | na hora |
 
-**O cenário pode acontecer.** A mudança espera 2 s antes de ser enviada. Se o
+**O cenário podia acontecer.** A mudança espera 2 s antes de ser enviada. Se o
 app for fechado ou suspenso nesse intervalo (ou no meio do envio), ela não
 sai naquele momento.
 
@@ -93,7 +94,7 @@ o aparelho inteiro com a nuvem; então ela sobe na próxima vez que o app abrir
 **naquele aparelho**, com internet. O efeito real é **atraso**: até lá, os
 outros aparelhos não veem a mudança.
 
-**Proposta da IA (Claude), a aprovar:** sincronizar também quando o app **sai
+**Solução aprovada e implementada (02/01/2027):** sincronizar também quando o app **sai
 da frente da tela**, se houver mudança esperando os 2 s. O evento é o mesmo
 `visibilitychange` já usado na volta, agora com o estado `hidden`. Analogia:
 um *flush* do buffer de escrita antes de desligar o clock.
@@ -105,7 +106,7 @@ um *flush* do buffer de escrita antes de desligar o clock.
 
 **A definir:**
 
-- [ ] Aprovar a proposta?
+- [x] Aprovar a proposta? Sim, só com o gatilho ao sair da tela.
 - [ ] Incluir outras ações? Ex.: sincronizar ao trocar de tela, ou de tempos
       em tempos com o app aberto. Isso resolve outro problema: **receber**
       mais cedo o que mudou em outro aparelho.
