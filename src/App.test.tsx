@@ -94,16 +94,26 @@ describe('App', () => {
     expect(screen.queryByRole('heading', { name: 'Em breve' })).not.toBeInTheDocument()
   })
 
-  it('abre a tela de conta (sem login configurado nos testes)', async () => {
+  it('abre a tela de conta pelo menu (sem login configurado nos testes)', async () => {
     const usuario = userEvent.setup()
     render(<App />)
     await screen.findByText(/Sua geladeira está vazia/)
 
+    // A Conta não é uma aba: só aparece depois de abrir o menu ☰.
+    expect(screen.queryByRole('button', { name: 'Conta' })).not.toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Menu' }))
     await usuario.click(screen.getByRole('button', { name: 'Conta' }))
 
     expect(screen.getByRole('heading', { name: /Conta/, level: 2 })).toBeInTheDocument()
     // vite.config.ts zera as variáveis do Supabase nos testes: o app mostra
     // o aviso e continua funcionando só local.
     expect(screen.getByText(/login não está configurado/)).toBeInTheDocument()
+    // Nenhuma aba fica marcada como atual.
+    expect(screen.getByRole('button', { name: 'Geladeira' })).not.toHaveAttribute('aria-current')
+
+    // E as abas continuam levando de volta às outras telas.
+    await usuario.click(screen.getByRole('button', { name: 'Geladeira' }))
+    expect(screen.getByRole('heading', { name: /Minha geladeira/ })).toBeInTheDocument()
+    await screen.findByText(/Sua geladeira está vazia/)
   })
 })
