@@ -93,6 +93,7 @@ Detalhes em [`docs/ci.md`](docs/ci.md).
   - [x] receitas em JSON, com ingredientes e quantidades separados
   - [x] usar o catálogo nas sugestões
 - [x] **Desfazer** a remoção de ingredientes e receitas ([guia](docs/desfazer.md))
+- [x] **Convite para entrar na conta**, sem obrigar ([guia](docs/convite-login.md))
 
 **Próximas features** (pedidas pelo dono do projeto e, à parte, sugestões da
 IA): [`docs/proximas-features.md`](docs/proximas-features.md).

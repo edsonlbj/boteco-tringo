@@ -65,12 +65,14 @@ export const db = new Dexie('boteco-tringo') as Dexie & {
 }
 
 /**
- * Um dado SOBRE o banco, e não do usuário (Fase 6.4). Hoje só existe um:
- * `donoDosDados`, o userId da conta dona dos dados deste aparelho (veja
- * db/donoDoAparelho.ts). Uma tabela chave → valor deixa espaço para outros
- * no futuro sem mudar o schema.
+ * Um dado SOBRE o banco, e não do usuário (Fase 6.4). Não é sincronizado.
+ *   - `donoDosDados`: o userId da conta dona dos dados deste aparelho (veja
+ *     db/donoDoAparelho.ts);
+ *   - `conviteDispensadoEm`: quando o usuário tocou em "Agora não" no convite
+ *     de login, em ISO (veja db/conviteLogin.ts).
+ * Uma tabela chave → valor aceita novos dados sem mudar o schema.
  */
-export type Metadado = { chave: 'donoDosDados'; valor: string }
+export type Metadado = { chave: 'donoDosDados' | 'conviteDispensadoEm'; valor: string }
 
 /**
  * Schema, versão 1 (Fases 0 a 5). Em cada string, o PRIMEIRO item é a chave primária e os
